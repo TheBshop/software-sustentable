@@ -13,6 +13,7 @@ import { runWithoutTenant } from '../../lib/tenancy.js';
 import { enviarDocumento } from '../pickups/pickup.routes.js';
 import { clasificadorRouter } from '../normativa/clasificador.js';
 import { datosConstancia, renderConstanciaPdf } from '../certificates/constancia.js';
+import { datosInforme, renderInformePdf } from '../certificates/informe-sustentabilidad.js';
 import { Solicitud, MOTIVOS_NO_REALIZADO } from '../logistica/solicitud.model.js';
 import { Client } from '../clients/client.model.js';
 import { dateInput, objectId } from '../../lib/validation.js';
@@ -186,6 +187,14 @@ portalRouter.get('/constancias/:cliente.pdf', async (req, res) => {
   const d = await datosConstancia(req.params.cliente, anio, { sinTenant: true });
   res.type('application/pdf').setHeader('Content-Disposition', `attachment; filename="constancia-reciclado-${anio}.pdf"`);
   await renderConstanciaPdf(d, res);
+});
+
+portalRouter.get('/informe-sustentabilidad/:cliente.pdf', async (req, res) => {
+  const anio = anioInput.default(anioActual()).parse(req.query.anio);
+  if (!(await misClientes(req)).some((id) => String(id) === req.params.cliente)) throw new HttpError(404, 'Informe no encontrado');
+  const d = await datosInforme(req.params.cliente, anio, { sinTenant: true });
+  res.type('application/pdf').setHeader('Content-Disposition', `attachment; filename="informe-sustentabilidad-${anio}.pdf"`);
+  await renderInformePdf(d, res);
 });
 
 portalRouter.get('/informe-anual.pdf', async (req, res) => {

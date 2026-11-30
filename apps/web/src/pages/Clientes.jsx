@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, fmtPeso, openPdf } from '../api.js';
 import { ConfirmButton, Tag, useLoad } from '../ui.jsx';
+import Ayuda from '../shell/Ayuda.jsx';
 import AccesoPortal from './AccesoPortal.jsx';
 
 const VACIO = { tipo: 'generador', razonSocial: '', cuit: '', email: '', telefono: '', direccion: '', modalidad: 'por_retiro', montoFijo: 0, ggJurisdiccion: '', ggNroRegistro: '', ggCategoria: '', ggCodigoValorizacion: '', ggCategoriaYA: '', ggCategoriaResiduoCABA: '', ggClasificacionResiduo: '' };
@@ -111,6 +112,20 @@ export default function Clientes() {
                       <button className="link" title="Respaldo de la declaración jurada del generador (Ley 25.612)" onClick={() => openPdf(`/clientes/${c._id}/constancia-reciclado.pdf?anio=${new Date().getFullYear()}`).catch(() => alert('No se pudo generar la constancia'))}>
                         Constancia de reciclado {new Date().getFullYear()}
                       </button>
+                    )}
+                    {['generador', 'ambos'].includes(c.tipo) && (
+                      <>
+                        <button className="link" onClick={() => openPdf(`/clientes/${c._id}/informe-sustentabilidad.pdf?anio=${new Date().getFullYear()}`).catch(() => alert('No se pudo generar el informe'))}>
+                          Informe de sustentabilidad {new Date().getFullYear()}
+                        </button>
+                        <Ayuda label="Criterios del informe de sustentabilidad">
+                          <strong>CO₂e evitado:</strong> UK GHG Conversion Factors 2024 (Defra) por fracción de material reciclado vs producción virgen.<br />
+                          <strong>Agua ahorrada:</strong> Water Footprint Network / UNEP 2022 / EPA 2023 — diferencia de consumo hídrico entre producción virgen y reciclada (ej: papel 26 L/kg, metales 44 L/kg).<br />
+                          <strong>Electricidad ahorrada:</strong> EPA WARM Model 2024 / Bureau of International Recycling — diferencia energética virgen vs reciclado (ej: metales 14 kWh/kg, plásticos 5,3 kWh/kg).<br />
+                          <strong>Emisiones generadas:</strong> transporte (Defra, camión mediano), electricidad (mix argentino ~0,4 kg CO₂/kWh), combustible de planta.<br />
+                          <strong>Equivalencias:</strong> 22 kg CO₂/árbol/año, 0,21 kg CO₂/km auto, 2 tn CO₂/hogar/año.
+                        </Ayuda>
+                      </>
                     )}
                     <ConfirmButton onConfirm={() => remove(c._id)} confirmLabel="Sí, dar de baja">Baja</ConfirmButton>
                   </td>
