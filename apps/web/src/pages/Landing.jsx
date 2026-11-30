@@ -49,7 +49,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="land-hero-vid">
-          <video src="/demo.mp4" poster="" controls preload="metadata" playsInline autoPlay muted loop>
+          <video src="/demo.mp4" poster="/hero-reciclaje.jpg" controls preload="none" playsInline muted loop>
             Tu navegador no soporta video embebido. <a href="/demo.mp4">Descargá el video</a>.
           </video>
         </div>
