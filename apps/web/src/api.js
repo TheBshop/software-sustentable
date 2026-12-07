@@ -32,7 +32,8 @@ export async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(`${BASE}/api${path}`, {
     method,
     headers: { 'Content-Type': 'application/json', ...authHeader() },
-    body: body ? JSON.stringify(body) : undefined,
+    // Acepta objetos (lo normal) o un texto que ya es JSON, sin codificarlo dos veces
+    body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
   });
   handle401(res);
   if (res.status === 204) return null;

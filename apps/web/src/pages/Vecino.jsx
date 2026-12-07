@@ -104,7 +104,7 @@ export default function Vecino() {
     setError(null);
     setLoading(true);
     try {
-      await api('/vecino/retiros', { method: 'POST', body: JSON.stringify({ ...retiroForm, pesoEstimadoKg: retiroForm.pesoEstimadoKg ? Number(retiroForm.pesoEstimadoKg) : undefined }), headers: { 'Content-Type': 'application/json' } });
+      await api('/vecino/retiros', { method: 'POST', body: { ...retiroForm, pesoEstimadoKg: retiroForm.pesoEstimadoKg ? Number(retiroForm.pesoEstimadoKg) : undefined } });
       setRetiroForm({ direccion: '', ciudad: '', fechaPreferida: '', franjaHoraria: 'todo_el_dia', materiales: [], observaciones: '', pesoEstimadoKg: '' });
       setCreandoRetiro(false);
       const r = await api('/vecino/retiros');
@@ -125,7 +125,7 @@ export default function Vecino() {
     setLoading(true);
     setError(null);
     try {
-      await api('/vecino/perfil', { method: 'PUT', body: JSON.stringify(perfil), headers: { 'Content-Type': 'application/json' } });
+      await api('/vecino/perfil', { method: 'PUT', body: perfil });
       setEditandoPerfil(false);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }

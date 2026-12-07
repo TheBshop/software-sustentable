@@ -66,7 +66,7 @@ export default function Trazabilidad() {
         transportista: l.transportistaNombre ? { nombre: l.transportistaNombre, patente: l.transportistaPatente } : undefined,
         procesoTransformacion: l.procesoTransformacion || undefined,
       }));
-      await api('/trazabilidad', { method: 'POST', body: JSON.stringify({ ...form, lotes: lotesValidos }), headers: { 'Content-Type': 'application/json' } });
+      await api('/trazabilidad', { method: 'POST', body: { ...form, lotes: lotesValidos } });
       setForm({ nombre: '', descripcion: '', categoria: 'otro' });
       setLotes([{ ...loteVacio }]);
       setVista('lista');
@@ -92,7 +92,7 @@ export default function Trazabilidad() {
     try {
       const { productoId, loteId, ...data } = eventoForm;
       const url = loteId ? `/trazabilidad/${productoId}/lotes/${loteId}/eventos` : `/trazabilidad/${productoId}/eventos`;
-      await api(url, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } });
+      await api(url, { method: 'POST', body: data });
       setEventoForm(null);
       await verDetalle(productoId);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
@@ -110,7 +110,7 @@ export default function Trazabilidad() {
   // ---- Estado ----
   async function cambiarEstado(id, estado) {
     try {
-      await api(`/trazabilidad/${id}/estado`, { method: 'PATCH', body: JSON.stringify({ estado }), headers: { 'Content-Type': 'application/json' } });
+      await api(`/trazabilidad/${id}/estado`, { method: 'PATCH', body: { estado } });
       await cargar();
       if (detalle?._id === id) await verDetalle(id);
     } catch {}
@@ -122,7 +122,7 @@ export default function Trazabilidad() {
     try {
       const mats = calcMateriales.filter((m) => m.tipo && m.pesoKg > 0).map((m) => ({ tipo: m.tipo, pesoKg: Number(m.pesoKg) }));
       if (!mats.length) return;
-      setCalcResultado(await api('/trazabilidad/calcular-huella', { method: 'POST', body: JSON.stringify(mats), headers: { 'Content-Type': 'application/json' } }));
+      setCalcResultado(await api('/trazabilidad/calcular-huella', { method: 'POST', body: mats }));
     } catch (err) { setError(err.message); }
   }
 
