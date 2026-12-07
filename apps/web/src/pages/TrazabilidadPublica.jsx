@@ -11,20 +11,26 @@ const ETAPA_LABELS = { generacion: 'Generación del residuo', recoleccion: 'Reco
 const ETAPA_ICONOS = { generacion: '📋', recoleccion: '🚛', transporte: '🛣️', recepcion: '🏭', clasificacion: '🔍', transformacion: '♻️', producto_final: '✅', entrega: '📦' };
 const ETAPA_COLORES = { generacion: '#6b7280', recoleccion: '#d97706', transporte: '#2563eb', recepcion: '#7c3aed', clasificacion: '#0891b2', transformacion: '#0f766e', producto_final: '#16a34a', entrega: '#4f46e5' };
 
-export default function TrazabilidadPublica() {
+const SELLO = {
+  integra: { titulo: 'Cadena íntegra', texto: 'Cada paso quedó sellado con una huella digital encadenada a la anterior. Ningún dato fue modificado después de registrarse.', bg: '#f0fdf4', borde: '#86efac', color: '#166534' },
+  rota: { titulo: 'Cadena con alteraciones', texto: 'Algún dato de este recorrido cambió después de registrarse. La información puede no ser confiable.', bg: '#fef2f2', borde: '#fca5a5', color: '#991b1b' },
+  sin_sellar: { titulo: 'Recorrido sin sellar', texto: 'Este producto se registró antes de que existieran los sellos de integridad.', bg: '#f5f7f8', borde: '#e2e8ea', color: '#5f7177' },
+};
+
+export default function TrazabilidadPublica({ tipo }) {
   const { token } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [seccion, setSeccion] = useState('impacto');
+  const [seccion, setSeccion] = useState(tipo === 'lote' ? 'materiales' : 'impacto');
 
   useEffect(() => {
-    fetch(`${BASE}/api/public/trazabilidad/${token}`)
-      .then((r) => { if (!r.ok) throw new Error('Producto no encontrado'); return r.json(); })
+    fetch(`${BASE}/api/public/trazabilidad/${tipo === 'lote' ? 'lote/' : ''}${token}`)
+      .then((r) => { if (!r.ok) throw new Error(tipo === 'lote' ? 'Lote no encontrado' : 'Producto no encontrado'); return r.json(); })
       .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [token]);
+  }, [token, tipo]);
 
   if (loading) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7f8' }}><p>Cargando trazabilidad...</p></div>;
   if (error) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f7f8' }}><p style={{ color: '#dc2626' }}>{error}</p></div>;
@@ -36,7 +42,7 @@ export default function TrazabilidadPublica() {
     <div style={{ minHeight: '100vh', background: '#f5f7f8' }}>
       {/* Header */}
       <header style={{ background: '#0f766e', color: '#fff', padding: '24px 20px', textAlign: 'center' }}>
-        <p style={{ margin: '0 0 4px', fontSize: 13, opacity: 0.8, letterSpacing: 0.5 }}>GESTIÓN RSU — TRAZABILIDAD VERIFICADA</p>
+        <p style={{ margin: '0 0 4px', fontSize: 13, opacity: 0.8 }}>Gestión RSU · trazabilidad{data.loteDestacado ? ` · lote ${data.loteDestacado}` : ''}</p>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>{data.nombre}</h1>
         {data.descripcion && <p style={{ margin: '8px 0 0', fontSize: 14, opacity: 0.9 }}>{data.descripcion}</p>}
         {data.certificadoPorNombre && (
@@ -56,6 +62,20 @@ export default function TrazabilidadPublica() {
               <b style={{ fontSize: 15 }}>{data.cooperativa.nombre}</b>
               {data.cooperativa.cuit && <p style={{ margin: 0, fontSize: 13, color: '#5f7177' }}>CUIT: {data.cooperativa.cuit}</p>}
             </div>
+          </div>
+        )}
+
+        {/* Sello de integridad */}
+        {data.integridad && SELLO[data.integridad.estado] && (
+          <div style={{ background: SELLO[data.integridad.estado].bg, border: `1px solid ${SELLO[data.integridad.estado].borde}`, color: SELLO[data.integridad.estado].color, borderRadius: 12, padding: 16 }}>
+            <b style={{ fontSize: 15 }}>{SELLO[data.integridad.estado].titulo}</b>
+            <p style={{ margin: '4px 0 0', fontSize: 13 }}>{SELLO[data.integridad.estado].texto}</p>
+            {data.integridad.retroactivo && (
+              <p style={{ margin: '6px 0 0', fontSize: 12 }}>Sellado el {fmtFecha(data.integridad.selladoEn)}. Lo registrado antes de esa fecha se selló después.</p>
+            )}
+            {data.integridad.huellaFinal && (
+              <p style={{ margin: '6px 0 0', fontSize: 11, fontFamily: 'ui-monospace, monospace', wordBreak: 'break-all', opacity: 0.8 }}>Huella: {data.integridad.huellaFinal}</p>
+            )}
           </div>
         )}
 
@@ -143,17 +163,20 @@ export default function TrazabilidadPublica() {
         {seccion === 'materiales' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {data.lotes?.map((l, i) => (
-              <div key={i} style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8ea', padding: 16 }}>
+              <div key={i} style={{ background: '#fff', borderRadius: 12, border: l.codigo && l.codigo === data.loteDestacado ? '2px solid #0f766e' : '1px solid #e2e8ea', padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <b style={{ fontSize: 15 }}>{l.material}</b>
+                  <div>
+                    {l.codigo && <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, color: '#5f7177' }}>{l.codigo}{l.codigo === data.loteDestacado ? ' · el lote que escaneaste' : ''}</div>}
+                    <b style={{ fontSize: 15 }}>{l.material}</b>
+                  </div>
                   <span style={{ fontSize: 14, color: '#0f766e', fontWeight: 600 }}>{fmtKg(l.pesoKg)} kg</span>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 16px', fontSize: 13 }}>
                   <div style={{ color: '#5f7177' }}>Origen: <b style={{ color: '#0f172a' }}>{l.origen}{l.origenDetalle ? ` — ${l.origenDetalle}` : ''}</b></div>
                   <div style={{ color: '#5f7177' }}>Recolección: <b style={{ color: '#0f172a' }}>{fmtFecha(l.fechaRecoleccion)}</b></div>
-                  {l.generador?.nombre && <div style={{ color: '#5f7177' }}>Generador: <b style={{ color: '#0f172a' }}>{l.generador.nombre}</b></div>}
-                  {l.transportista?.nombre && <div style={{ color: '#5f7177' }}>Transporte: <b style={{ color: '#0f172a' }}>{l.transportista.nombre}{l.transportista.patente ? ` (${l.transportista.patente})` : ''}</b></div>}
+                  {l.generador?.ciudad && <div style={{ color: '#5f7177' }}>Ciudad de origen: <b style={{ color: '#0f172a' }}>{l.generador.ciudad}</b></div>}
+                  {l.transportista?.nombre && <div style={{ color: '#5f7177' }}>Transporte: <b style={{ color: '#0f172a' }}>{l.transportista.nombre}</b></div>}
                   {l.fechaRecepcion && <div style={{ color: '#5f7177' }}>Recepción: <b style={{ color: '#0f172a' }}>{fmtFecha(l.fechaRecepcion)}</b></div>}
                   {l.procesoTransformacion && <div style={{ color: '#5f7177' }}>Transformación: <b style={{ color: '#0f172a' }}>{l.procesoTransformacion}</b></div>}
                 </div>

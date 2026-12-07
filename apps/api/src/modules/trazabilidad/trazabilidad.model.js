@@ -16,11 +16,21 @@ const eventoSchema = new mongoose.Schema({
   ubicacion: { direccion: String, ciudad: String, lat: Number, lng: Number },
   observaciones: String,
   evidencia: String, // URL de foto o documento adjunto
+  // Datos extra sellados con el evento (p. ej. qué lotes se incorporaron al producto)
+  datos: mongoose.Schema.Types.Mixed,
+  // Sello: posición en la cadena, huella del evento anterior y huella propia (SHA-256)
+  secuencia: Number,
+  hashPrevio: String,
+  hash: String,
 }, { _id: true, timestamps: false });
 
 // ---- Lote de material (cada flujo de residuo trazado) ----
 
 const loteSchema = new mongoose.Schema({
+  // Código legible y único por organización (p. ej. CNV-2026-000123) para la etiqueta del bolsón o fardo
+  codigo: String,
+  // Token de la etiqueta QR del lote (página pública)
+  qrToken: String,
   tipo: { type: String, required: true },
   pesoKg: { type: Number, required: true },
   unidad: { type: String, default: 'kg' },
@@ -85,11 +95,15 @@ const productoSchema = new mongoose.Schema({
 
   // Auditoría general del producto
   eventos: [eventoSchema],
+  // Cuándo se selló la cadena por primera vez (si es posterior a la creación, el sello es retroactivo)
+  selladoEn: Date,
 }, { timestamps: true });
 
 productoSchema.plugin(tenantPlugin);
 
 productoSchema.index({ qrToken: 1 });
+productoSchema.index({ 'lotes.qrToken': 1 }, { sparse: true });
+productoSchema.index({ 'lotes.codigo': 1 }, { sparse: true });
 productoSchema.index({ estado: 1 });
 productoSchema.index({ createdAt: -1 });
 

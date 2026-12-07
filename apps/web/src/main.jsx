@@ -127,6 +127,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/register" element={<Register />} />
         <Route path="/register-vecino" element={<RegisterVecino />} />
         <Route path="/trazabilidad/:token" element={<TrazabilidadPublica />} />
+        <Route path="/trazabilidad/lote/:token" element={<TrazabilidadPublica tipo="lote" />} />
         <Route path="/calculadora-carbono" element={<CalculadoraCarbono />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />

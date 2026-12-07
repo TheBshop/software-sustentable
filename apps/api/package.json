@@ -20,7 +20,8 @@
     "crear-piloto": "node --env-file-if-exists=.env src/scripts/crear-piloto.js",
     "altas-piloto": "node --env-file-if-exists=.env src/scripts/altas-piloto.js",
     "backup": "node --env-file-if-exists=.env src/scripts/backup-mongo.js",
-    "smoke-test": "node src/scripts/smoke-test.js"
+    "smoke-test": "node src/scripts/smoke-test.js",
+    "sellar-trazabilidad": "node --env-file-if-exists=.env src/scripts/sellar-trazabilidad.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1168.0",
