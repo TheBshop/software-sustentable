@@ -22,7 +22,7 @@ export default function Vecino() {
   const user = getUser();
   const fileRef = useRef(null);
 
-  const [vista, setVista] = useState(() => (new URLSearchParams(window.location.search).get('vista') === 'entregas' ? 'entregas' : 'inicio'));
+  const [vista, setVista] = useState(() => (new URLSearchParams(window.location.search).get('vista') === 'inicio' ? 'inicio' : 'entregas'));
   const [stats, setStats] = useState(null);
   const [guia, setGuia] = useState(null);
 
@@ -161,7 +161,7 @@ export default function Vecino() {
   const inp = { width: '100%', padding: '10px 12px', border: '1px solid var(--borde, #e2e8ea)', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' };
   const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--gris, #5f7177)', marginBottom: 2 };
 
-  const TABS = [['inicio', 'Inicio'], ['entregas', 'Mis entregas'], ['identificar', 'Identificar'], ['historial', 'Historial'], ['retiros', 'Retiros'], ['perfil', 'Mi perfil']];
+  const TABS = [['entregas', 'Mis entregas'], ['inicio', 'Resumen'], ['identificar', 'Identificar'], ['historial', 'Historial'], ['retiros', 'Retiros'], ['perfil', 'Mi perfil']];
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--fondo, #f5f7f8)' }}>

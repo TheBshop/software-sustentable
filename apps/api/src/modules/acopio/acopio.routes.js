@@ -165,3 +165,30 @@ entregasVecinoRouter.get('/entregas', async (req, res) => {
     })),
   });
 });
+
+// ======================= Público =======================
+
+/** Puntos de acopio activos y kilos recuperados en cada uno (página de inicio para vecinos). */
+export const acopioPublicoRouter = Router();
+
+acopioPublicoRouter.get('/puntos', async (_req, res) => {
+  const puntos = await PuntoAcopio.find({ activo: true }).select('nombre tipo direccion horario lat lng coop').lean();
+  const kilos = await EntregaVecino.aggregate([
+    { $match: { estado: 'validada' } },
+    { $group: { _id: '$punto', kg: { $sum: '$kgAsignados' }, vecinos: { $addToSet: '$usuario' } } },
+  ]);
+  const porPunto = new Map(kilos.map((k) => [String(k._id), k]));
+  const coops = await Organization.find({ _id: { $in: [...new Set(puntos.map((p) => String(p.coop)))] } }).select('nombre').lean();
+  const nombreCoop = new Map(coops.map((c) => [String(c._id), c.nombre]));
+  const items = puntos.map((p) => {
+    const k = porPunto.get(String(p._id));
+    return {
+      nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, horario: p.horario, lat: p.lat, lng: p.lng,
+      cooperativa: nombreCoop.get(String(p.coop)) ?? null,
+      kgRecuperados: Math.round((k?.kg ?? 0) * 10) / 10,
+      vecinos: k?.vecinos.length ?? 0,
+    };
+  }).sort((a, b) => b.kgRecuperados - a.kgRecuperados);
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ items });
+});
