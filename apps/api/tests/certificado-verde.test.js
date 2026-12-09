@@ -22,7 +22,10 @@ const send = (who, method, p, b) => request(app)[method](`/api${p}`).set(ctx.as(
 describe('Clasificador de residuos', () => {
   it('catálogo con los casos comunes', async () => {
     const { body } = await get(NV, '/clasificador/catalogo').expect(200);
-    expect(body.catalogo.length).toBe(40);
+    // El catálogo crece con el tiempo: se exige un mínimo y que no haya residuos repetidos
+    expect(body.catalogo.length).toBeGreaterThanOrEqual(40);
+    const nombres = body.catalogo.map((c) => (c.nombre ?? c.id ?? JSON.stringify(c)).toLowerCase());
+    expect(new Set(nombres).size).toBe(nombres.length);
     expect(body.caracteristicasH.H3).toBe('Líquido inflamable');
   });
 

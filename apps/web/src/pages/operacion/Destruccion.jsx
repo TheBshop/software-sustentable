@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { api, apiForm, fileUrl } from '../../api.js';
+import { api, apiForm, fileUrl, getToken } from '../../api.js';
+
+const BASE = import.meta.env.VITE_API_URL ?? '';
 
 const TIPOS = [
   { value: 'disco_rigido', label: 'Disco rígido (HDD)' },
@@ -83,9 +85,8 @@ export default function Destruccion() {
 
   async function descargarPdf(id, numero) {
     try {
-      const token = localStorage.getItem('token');
-      const base = import.meta.env.VITE_API || '';
-      const res = await fetch(`${base}/api/destruccion/${id}/pdf`, { headers: { Authorization: `Bearer ${token}` } });
+      // Antes usaba VITE_API (variable inexistente) y pedía el PDF al sitio web en vez de a la API
+      const res = await fetch(`${BASE}/api/destruccion/${id}/pdf`, { headers: { Authorization: `Bearer ${getToken()}` } });
       if (!res.ok) throw new Error('Error al generar el PDF');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -94,7 +95,9 @@ export default function Destruccion() {
       a.download = `certificado-destruccion-${String(numero).padStart(6, '0')}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch {}
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   const formOk = form.clienteNombre.trim() && form.responsable.trim() && form.fechaDestruccion && dispositivos.length > 0 && dispositivos.every((d) => d.numeroSerie.trim());
