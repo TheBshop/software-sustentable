@@ -2,6 +2,7 @@ import request from 'supertest';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { seedDatabase, SEED_USUARIOS } from '../src/seed-data.js';
+import { OWNER_EMAIL } from '../src/middleware/auth.js';
 
 /** Mongo en memoria + datos de ejemplo multi-organización. Devuelve helpers de login. */
 export async function setupSeed(app) {
@@ -27,4 +28,4 @@ export const EMPRESA = 'empresa@elpuente.local';
 export const MUNICIPIO = 'municipio@ejemplo.local';
 export const RECICLADORA = 'admin@recicladora.local';
 export const MUNI_OPERADOR = 'ambiente@municipiooperador.local';
-export const SUPERADMIN = 'superadmin@plataforma.local';
+export const SUPERADMIN = OWNER_EMAIL; // el superadmin real es solo el dueño de la plataforma

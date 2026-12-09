@@ -101,7 +101,6 @@ const productoSchema = new mongoose.Schema({
 
 productoSchema.plugin(tenantPlugin);
 
-productoSchema.index({ qrToken: 1 });
 productoSchema.index({ 'lotes.qrToken': 1 }, { sparse: true });
 productoSchema.index({ 'lotes.codigo': 1 }, { sparse: true });
 productoSchema.index({ estado: 1 });
