@@ -95,4 +95,12 @@ describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
     const res = await request(app).post('/api/vecino/entregas').set(ctx.as(NV)).send({ codigo: punto.codigo, materiales: ['plastico'], tamano: 'bolsa_chica' });
     expect(res.status).toBe(403);
   });
+
+  it('la página pública lista los puntos con sus kilos recuperados, sin el código del QR', async () => {
+    const res = await request(app).get('/api/public/acopio/puntos');
+    expect(res.status).toBe(200);
+    const club = res.body.items.find((p) => p.nombre === 'Club Echagüe');
+    expect(club).toMatchObject({ kgRecuperados: 8, vecinos: 2, horario: 'Sábados 9 a 12' });
+    expect(club.codigo).toBeUndefined();
+  });
 });
