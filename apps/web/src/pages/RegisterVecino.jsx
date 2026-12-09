@@ -56,17 +56,18 @@ export default function RegisterVecino() {
       <section className="login-hero">
         <span className="eyebrow">Gestión RSU</span>
         <h1>Sumate como vecino</h1>
-        <p>Sacale foto a tus residuos y te decimos cómo separarlos. Gratis, sin compromiso.</p>
+        <p>Gratis. Separá en casa, llevalo a un punto del barrio y mirá a dónde va.</p>
         <ul>
-          <li>Identificación automática de residuos con IA</li>
-          <li>Guía de reciclaje personalizada</li>
-          <li>Historial de reportes y ubicación</li>
+          <li>Registrá tus entregas escaneando el QR del punto</li>
+          <li>Mirá los kilos reales que pesó la cooperativa</li>
+          <li>Sumá puntos para comercios adheridos y para tu club</li>
+          <li>¿No sabés dónde va algo? Sacale una foto</li>
         </ul>
       </section>
       <div className="login-form-col">
         <form className="card login" onSubmit={onSubmit}>
           <h2>Crear cuenta vecino</h2>
-          <p className="muted">Registrate para empezar a identificar y separar tus residuos.</p>
+          <p className="muted">Solo te pedimos lo necesario para registrar tus entregas.</p>
 
           <label>
             Nombre completo
@@ -105,7 +106,7 @@ export default function RegisterVecino() {
           <button type="submit" disabled={loading || !formOk}>{loading ? 'Creando cuenta…' : 'Crear cuenta'}</button>
           <p style={{ textAlign: 'center', marginTop: 12 }}>
             <span style={{ fontSize: 13, color: '#6b7280' }}>¿Ya tenés cuenta? </span>
-            <Link to="/login" style={{ fontSize: 13 }}>Ingresar</Link>
+            <Link to={`/login${window.location.search}`} style={{ fontSize: 13 }}>Ingresar</Link>
             <span style={{ fontSize: 13, color: '#6b7280' }}> · </span>
             <Link to="/register" style={{ fontSize: 13 }}>Registrar organización</Link>
           </p>

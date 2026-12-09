@@ -36,27 +36,27 @@ export default function Login() {
     <div className="login-pant">
       <section className="login-hero">
         <span className="eyebrow">Gestión RSU</span>
-        <h1>Gestión legal de residuos, en orden y al día</h1>
-        <p>Para cooperativas, empresas recicladoras y municipios: registros, trazabilidad y cumplimiento según tu actividad y tu jurisdicción.</p>
+        <h1>Separá en casa y mirá a dónde va tu bolsa</h1>
+        <p>Registrá tus entregas en los puntos del barrio, mirá los kilos reales que recuperaste y sumá beneficios.</p>
         <div className="hero-features">
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-clasificacion.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Clasificación y trazabilidad</strong>Registros de cada día, con quién cargó qué</div>
+            <div className="hero-feat-text"><strong>Llevalo a un punto</strong>Clubes, escuelas y comercios del barrio con QR</div>
           </div>
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-contenedores.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Cumplimiento normativo</strong>Obligaciones nacionales, provinciales y municipales</div>
+            <div className="hero-feat-text"><strong>Nada se mezcla</strong>La cooperativa pesa cada lote y te muestra los kilos</div>
           </div>
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-materiales.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Documentación lista</strong>Certificados, remitos e informes para presentar</div>
+            <div className="hero-feat-text"><strong>Sumá beneficios</strong>Puntos para comercios adheridos y para tu club</div>
           </div>
         </div>
       </section>
       <div className="login-form-col">
       <form className="card login" onSubmit={onSubmit}>
         <h2>Ingresar</h2>
-        <p className="muted">Con el usuario que te dio tu organización.</p>
+        <p className="muted">Con el email y la contraseña de tu cuenta.</p>
         <label>
           Email
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
@@ -73,7 +73,10 @@ export default function Login() {
         <p style={{ textAlign: 'center', marginTop: 12 }}><Link to="/forgot-password" style={{ fontSize: 13, color: '#6b7280' }}>Olvidé mi contraseña</Link></p>
         <p style={{ textAlign: 'center', marginTop: 4 }}>
           <span style={{ fontSize: 13, color: '#6b7280' }}>¿No tenés cuenta? </span>
-          <Link to="/register" style={{ fontSize: 13 }}>Crear cuenta</Link>
+          <Link to={`/register-vecino${window.location.search}`} style={{ fontSize: 13 }}>Crear cuenta gratis</Link>
+        </p>
+        <p style={{ textAlign: 'center', marginTop: 4 }}>
+          <Link to="/register" style={{ fontSize: 12, color: '#6b7280' }}>¿Sos cooperativa, municipio o empresa? Registrá tu organización</Link>
         </p>
       </form>
       </div>
