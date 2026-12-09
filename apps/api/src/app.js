@@ -54,6 +54,7 @@ import { identificacionRouter } from './modules/identificacion/identificacion.ro
 import { destruccionRouter } from './modules/destruccion/destruccion.routes.js';
 import { reacondicionamientoRouter } from './modules/reacondicionamiento/reacondicionamiento.routes.js';
 import { eprRouter } from './modules/epr/epr.routes.js';
+import { acopioRouter, entregasVecinoRouter } from './modules/acopio/acopio.routes.js';
 import { trazabilidadRouter, trazabilidadPublicaRouter } from './modules/trazabilidad/trazabilidad.routes.js';
 import { vecinoRouter } from './modules/vecino/vecino.routes.js';
 import { snigeiPublicoRouter } from './modules/snigei/snigei-publico.routes.js';
@@ -184,6 +185,7 @@ export function createApp(config = {}) {
   app.use('/api/v1/portal', portalRouter);
 
   // Zona vecinos: ciudadanos que reportan residuos
+  app.use('/api/vecino', entregasVecinoRouter); // entregas en puntos de acopio (QR)
   app.use('/api/vecino', vecinoRouter);
 
   // Zona de gestión: organizaciones operadoras (cooperativa, recicladora o municipio).
@@ -222,6 +224,7 @@ export function createApp(config = {}) {
   coopApi.use('/destruccion', destruccionRouter); // destrucción segura de datos con certificado
   coopApi.use('/reacondicionamiento', reacondicionamientoRouter); // reacondicionamiento de equipos
   coopApi.use('/epr', eprRouter); // reportes EPR para marcas/productores
+  coopApi.use('/acopio', acopioRouter); // puntos de acopio, lotes y pesaje que valida puntos de vecinos
   coopApi.use('/trazabilidad', trazabilidadRouter); // productos reciclados con QR y calculadora de huella
   coopApi.use('/mi-organizacion/exportar', exportarRouter); // export ZIP de todos los datos (Ley 25.326)
   coopApi.use('/mi-organizacion', miOrganizacionRouter); // datos fiscales y edición de la propia org

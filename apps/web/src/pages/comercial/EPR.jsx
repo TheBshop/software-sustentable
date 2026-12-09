@@ -54,9 +54,9 @@ export default function EPR() {
     setLoading(true);
     try {
       if (editMarca) {
-        await api(`/epr/marcas/${editMarca}`, { method: 'PATCH', body: JSON.stringify(marcaForm), headers: { 'Content-Type': 'application/json' } });
+        await api(`/epr/marcas/${editMarca}`, { method: 'PATCH', body: marcaForm });
       } else {
-        await api('/epr/marcas', { method: 'POST', body: JSON.stringify(marcaForm), headers: { 'Content-Type': 'application/json' } });
+        await api('/epr/marcas', { method: 'POST', body: marcaForm });
       }
       setMarcaForm({ nombre: '', cuit: '', direccion: '' });
       setEditMarca(null);
@@ -81,11 +81,10 @@ export default function EPR() {
     try {
       await api('/epr', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           ...form,
           lineas: lineas.filter((l) => l.pesoKg > 0).map((l) => ({ ...l, pesoKg: Number(l.pesoKg), co2EvitadoKg: l.co2EvitadoKg ? Number(l.co2EvitadoKg) : undefined })),
-        }),
+        },
       });
       setForm({ marca: '', desde: '', hasta: '', observaciones: '' });
       setLineas([lineaVacia()]);

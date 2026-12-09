@@ -31,6 +31,7 @@ export const SECCIONES = [
       { to: '/operacion/registros', label: 'Registros' },
       { to: '/operacion/agenda', label: 'Agenda de retiros', perfiles: PLANTA, roles: GESTIONA },
       { to: '/operacion/retiros', label: 'Retiros', perfiles: PLANTA },
+      { to: '/operacion/acopio', label: 'Puntos de acopio', perfiles: PLANTA },
       { to: '/operacion/planta', label: 'Ingresos y stock', perfiles: PLANTA },
       { to: '/operacion/rutinas', label: 'Rutinas', perfiles: PLANTA },
       { to: '/operacion/tratamientos', label: 'Tratamientos' },

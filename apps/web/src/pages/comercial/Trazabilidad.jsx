@@ -11,6 +11,29 @@ const ETAPA_ICONOS = { generacion: '📋', recoleccion: '🚛', transporte: '�
 const fmtKg = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 1 });
 const fmtL = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
 const fmtFecha = (d) => d ? new Date(d).toLocaleDateString('es-AR') : '-';
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const INTEGRIDAD = {
+  integra: { label: 'Cadena íntegra', texto: 'Ningún dato registrado fue modificado.', bg: '#f0fdf4', borde: '#86efac', color: '#166534', icono: '🔒' },
+  rota: { label: 'Cadena alterada', texto: 'Algún dato cambió después de registrarse.', bg: '#fef2f2', borde: '#fca5a5', color: '#991b1b', icono: '⚠️' },
+  sin_sellar: { label: 'Sin sellar', texto: 'Este producto se cargó antes de los sellos. Se sella con el próximo cambio.', bg: '#f5f7f8', borde: '#e2e8ea', color: '#5f7177', icono: '•' },
+};
+
+/** Abre la etiqueta del lote lista para imprimir y pegar en el bolsón o fardo. */
+function imprimirEtiqueta(e) {
+  const w = window.open('', '_blank', 'width=420,height=560');
+  if (!w) return;
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(e.codigo)}</title>
+    <style>body{font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh}
+    .et{border:2px solid #111;border-radius:10px;padding:16px 20px;text-align:center;width:300px}
+    .c{font:700 22px ui-monospace,monospace;letter-spacing:.04em;margin:6px 0}
+    img{width:220px;height:220px}p{margin:2px 0;font-size:14px}@media print{.et{border-width:1px}}</style></head>
+    <body><div class="et"><p>Lote de material</p><div class="c">${esc(e.codigo)}</div>
+    <img src="${esc(e.qr)}" alt="QR"><p><b>${esc(e.material)}</b> · ${esc(fmtKg(e.pesoKg))} kg</p>
+    <p style="font-size:12px;color:#555">Escaneá para ver su recorrido</p></div></body></html>`);
+  w.document.close();
+  w.onload = () => w.print();
+}
+
 const fmtFechaHora = (d) => d ? new Date(d).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 
 export default function Trazabilidad() {
@@ -31,6 +54,8 @@ export default function Trazabilidad() {
 
   // QR modal
   const [qrData, setQrData] = useState(null);
+  const [integridad, setIntegridad] = useState(null);
+  const [etiqueta, setEtiqueta] = useState(null);
 
   // Calculadora
   const [calcMateriales, setCalcMateriales] = useState([{ tipo: '', pesoKg: '' }]);
@@ -66,7 +91,7 @@ export default function Trazabilidad() {
         transportista: l.transportistaNombre ? { nombre: l.transportistaNombre, patente: l.transportistaPatente } : undefined,
         procesoTransformacion: l.procesoTransformacion || undefined,
       }));
-      await api('/trazabilidad', { method: 'POST', body: JSON.stringify({ ...form, lotes: lotesValidos }), headers: { 'Content-Type': 'application/json' } });
+      await api('/trazabilidad', { method: 'POST', body: { ...form, lotes: lotesValidos } });
       setForm({ nombre: '', descripcion: '', categoria: 'otro' });
       setLotes([{ ...loteVacio }]);
       setVista('lista');
@@ -77,9 +102,14 @@ export default function Trazabilidad() {
   // ---- Detalle + auditoría ----
   async function verDetalle(id) {
     try {
-      const [prod, aud] = await Promise.all([api(`/trazabilidad/${id}`), api(`/trazabilidad/${id}/auditoria`)]);
+      const [prod, aud, ver] = await Promise.all([
+        api(`/trazabilidad/${id}`),
+        api(`/trazabilidad/${id}/auditoria`),
+        api(`/trazabilidad/${id}/verificar`).catch(() => null),
+      ]);
       setDetalle(prod);
       setAuditoria(aud);
+      setIntegridad(ver);
       setVista('detalle');
     } catch {}
   }
@@ -92,7 +122,7 @@ export default function Trazabilidad() {
     try {
       const { productoId, loteId, ...data } = eventoForm;
       const url = loteId ? `/trazabilidad/${productoId}/lotes/${loteId}/eventos` : `/trazabilidad/${productoId}/eventos`;
-      await api(url, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } });
+      await api(url, { method: 'POST', body: data });
       setEventoForm(null);
       await verDetalle(productoId);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
@@ -107,10 +137,19 @@ export default function Trazabilidad() {
     } catch {}
   }
 
+  // ---- Etiqueta del lote ----
+  async function verEtiqueta(productoId, loteId) {
+    try {
+      setEtiqueta(await api(`/trazabilidad/${productoId}/lotes/${loteId}/etiqueta`));
+      // La primera etiqueta de un lote viejo le asigna código: se recarga para mostrarlo
+      if (!detalle?.lotes?.find((l) => l._id === loteId)?.codigo) await verDetalle(productoId);
+    } catch (err) { setError(err.message); }
+  }
+
   // ---- Estado ----
   async function cambiarEstado(id, estado) {
     try {
-      await api(`/trazabilidad/${id}/estado`, { method: 'PATCH', body: JSON.stringify({ estado }), headers: { 'Content-Type': 'application/json' } });
+      await api(`/trazabilidad/${id}/estado`, { method: 'PATCH', body: { estado } });
       await cargar();
       if (detalle?._id === id) await verDetalle(id);
     } catch {}
@@ -122,7 +161,7 @@ export default function Trazabilidad() {
     try {
       const mats = calcMateriales.filter((m) => m.tipo && m.pesoKg > 0).map((m) => ({ tipo: m.tipo, pesoKg: Number(m.pesoKg) }));
       if (!mats.length) return;
-      setCalcResultado(await api('/trazabilidad/calcular-huella', { method: 'POST', body: JSON.stringify(mats), headers: { 'Content-Type': 'application/json' } }));
+      setCalcResultado(await api('/trazabilidad/calcular-huella', { method: 'POST', body: mats }));
     } catch (err) { setError(err.message); }
   }
 
@@ -156,6 +195,23 @@ export default function Trazabilidad() {
             <div style={{ marginTop: 16, display: 'flex', gap: 8, justifyContent: 'center' }}>
               <a href={qrData.qr} download="qr-trazabilidad.png" style={{ ...btn, textDecoration: 'none', display: 'inline-block' }}>Descargar QR</a>
               <button onClick={() => setQrData(null)} style={btnSec}>Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Etiqueta del lote */}
+      {etiqueta && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }} onClick={() => setEtiqueta(null)}>
+          <div style={{ ...card, padding: 28, maxWidth: 360, textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>Etiqueta del lote</p>
+            <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 22, fontWeight: 700, letterSpacing: '.04em', margin: '6px 0 10px' }}>{etiqueta.codigo}</div>
+            <img src={etiqueta.qr} alt={`QR del lote ${etiqueta.codigo}`} style={{ width: 220, height: 220 }} />
+            <p style={{ margin: '8px 0 0', fontSize: 14 }}><b>{etiqueta.material}</b> · {fmtKg(etiqueta.pesoKg)} kg</p>
+            <div style={{ marginTop: 16, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button onClick={() => imprimirEtiqueta(etiqueta)} style={btn}>Imprimir</button>
+              <a href={etiqueta.qr} download={`${etiqueta.codigo}.png`} style={{ ...btnSec, textDecoration: 'none', display: 'inline-block' }}>Descargar QR</a>
+              <button onClick={() => setEtiqueta(null)} style={btnSec}>Cerrar</button>
             </div>
           </div>
         </div>
@@ -268,6 +324,22 @@ export default function Trazabilidad() {
             </div>
           </div>
 
+          {/* Integridad de la cadena */}
+          {integridad && INTEGRIDAD[integridad.estado] && (
+            <div style={{ ...card, background: INTEGRIDAD[integridad.estado].bg, borderColor: INTEGRIDAD[integridad.estado].borde, color: INTEGRIDAD[integridad.estado].color }}>
+              <b style={{ fontSize: 14 }}>{INTEGRIDAD[integridad.estado].icono} {INTEGRIDAD[integridad.estado].label}</b>
+              <p style={{ margin: '2px 0 0', fontSize: 13 }}>{INTEGRIDAD[integridad.estado].texto}</p>
+              {integridad.problemas?.length > 0 && (
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 13 }}>
+                  {integridad.problemas.map((pr, i) => <li key={i}>{pr}</li>)}
+                </ul>
+              )}
+              {integridad.selladoEn && new Date(integridad.selladoEn) - new Date(integridad.creadoEn) > 60000 && (
+                <p style={{ margin: '4px 0 0', fontSize: 12 }}>Sellado el {fmtFechaHora(integridad.selladoEn)}: lo cargado antes de esa fecha no tiene la misma garantía.</p>
+              )}
+            </div>
+          )}
+
           {/* Stats */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
             {[
@@ -303,8 +375,14 @@ export default function Trazabilidad() {
               {detalle.lotes?.map((l, i) => (
                 <div key={l._id ?? i} style={{ background: 'var(--fondo, #f5f7f8)', borderRadius: 10, padding: 14 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <b style={{ fontSize: 15 }}>{factores[l.tipo]?.label ?? l.tipo} — {fmtKg(l.pesoKg)} kg</b>
-                    <button onClick={() => setEventoForm({ productoId: detalle._id, loteId: l._id, etapa: '', observaciones: '' })} style={{ ...btnSec, fontSize: 12, padding: '4px 10px' }}>+ Evento</button>
+                    <div>
+                      {l.codigo && <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, color: 'var(--gris)', letterSpacing: '.03em' }}>{l.codigo}</div>}
+                      <b style={{ fontSize: 15 }}>{factores[l.tipo]?.label ?? l.tipo} — {fmtKg(l.pesoKg)} kg</b>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button onClick={() => verEtiqueta(detalle._id, l._id)} style={{ ...btnSec, fontSize: 12, padding: '4px 10px' }}>Etiqueta</button>
+                      <button onClick={() => setEventoForm({ productoId: detalle._id, loteId: l._id, etapa: '', observaciones: '' })} style={{ ...btnSec, fontSize: 12, padding: '4px 10px' }}>+ Evento</button>
+                    </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 13, color: 'var(--gris)' }}>

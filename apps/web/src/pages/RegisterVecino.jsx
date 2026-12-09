@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, setToken, setUser } from '../api.js';
 
+// Solo se vuelve a páginas propias conocidas (QR de un punto de acopio)
+const volverSeguro = (v) => (/^\/entregar\/[a-z0-9]+$/.test(v ?? '') ? v : null);
+
 const PROVINCIAS = [
   'Buenos Aires', 'CABA', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes',
   'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones',
@@ -40,7 +43,7 @@ export default function RegisterVecino() {
       });
       setToken(token);
       setUser(user);
-      navigate('/vecino', { replace: true });
+      navigate(volverSeguro(new URLSearchParams(window.location.search).get('volver')) ?? '/vecino', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

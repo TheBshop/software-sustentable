@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import crypto from 'node:crypto';
+import { sellarProducto, verificarProducto } from './sellos.js';
 import QRCode from 'qrcode';
 import { ProductoReciclado, ETAPAS } from './trazabilidad.model.js';
 import { calcularHuella, FACTORES_HUELLA, TIPOS_MATERIAL } from './huella.js';
@@ -67,6 +68,15 @@ function crearEvento(data, req) {
   };
 }
 
+const responsableDe = (req) => ({ responsable: req.user.sub, responsableNombre: req.user.nombre ?? req.user.email });
+
+/** Sella lo nuevo y guarda. Todas las escrituras pasan por acá para que la cadena no tenga huecos. */
+async function sellarYGuardar(doc, req) {
+  await sellarProducto(doc, responsableDe(req));
+  await doc.save();
+  return doc;
+}
+
 // ---- Rutas autenticadas (cooperativa) ----
 
 export const trazabilidadRouter = Router();
@@ -108,13 +118,14 @@ trazabilidadRouter.post('/', async (req, res) => {
 
   const totales = recalcularTotales(lotes);
 
-  const doc = await ProductoReciclado.create({
+  const doc = new ProductoReciclado({
     ...data,
     lotes,
     qrToken,
     ...totales,
     eventos: [crearEvento({ etapa: 'generacion', observaciones: `Producto creado: ${data.nombre}` }, req)],
   });
+  await sellarYGuardar(doc, req);
 
   res.status(201).json(doc);
 });
@@ -147,7 +158,7 @@ trazabilidadRouter.post('/:id/lotes', async (req, res) => {
 
   Object.assign(doc, recalcularTotales(doc.lotes));
   doc.eventos.push(crearEvento({ etapa: 'transformacion', observaciones: `${nuevos.length} lote(s) agregado(s)` }, req));
-  await doc.save();
+  await sellarYGuardar(doc, req);
   res.json(doc);
 });
 
@@ -167,7 +178,7 @@ trazabilidadRouter.post('/:id/lotes/:loteId/eventos', async (req, res) => {
   if (data.etapa === 'clasificacion' && !lote.fechaClasificacion) lote.fechaClasificacion = new Date(data.fecha || Date.now());
   if (data.etapa === 'transformacion' && !lote.fechaTransformacion) lote.fechaTransformacion = new Date(data.fecha || Date.now());
 
-  await doc.save();
+  await sellarYGuardar(doc, req);
   res.json(doc);
 });
 
@@ -178,7 +189,7 @@ trazabilidadRouter.post('/:id/eventos', async (req, res) => {
   if (!doc) throw new HttpError(404, 'Producto no encontrado');
 
   doc.eventos.push(crearEvento(data, req));
-  await doc.save();
+  await sellarYGuardar(doc, req);
   res.json(doc);
 });
 
@@ -207,7 +218,7 @@ trazabilidadRouter.patch('/:id/estado', async (req, res) => {
     doc.eventos.push(crearEvento({ etapa: 'entrega', observaciones: `Entregado${entregadoANombre ? ` a ${entregadoANombre}` : ''}` }, req));
   }
 
-  await doc.save();
+  await sellarYGuardar(doc, req);
   res.json(doc);
 });
 
@@ -227,6 +238,26 @@ trazabilidadRouter.get('/:id/auditoria', async (req, res) => {
   }
   eventos.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
   res.json({ producto: doc.nombre, eventos });
+});
+
+// Verificar que la cadena de custodia no fue alterada
+trazabilidadRouter.get('/:id/verificar', async (req, res) => {
+  const doc = await ProductoReciclado.findById(req.params.id).lean();
+  if (!doc) throw new HttpError(404, 'Producto no encontrado');
+  res.json({ ...verificarProducto(doc), selladoEn: doc.selladoEn, creadoEn: doc.createdAt });
+});
+
+// Etiqueta de un lote: código legible + QR a su página pública
+trazabilidadRouter.get('/:id/lotes/:loteId/etiqueta', async (req, res) => {
+  const doc = await ProductoReciclado.findById(req.params.id);
+  if (!doc) throw new HttpError(404, 'Producto no encontrado');
+  // Datos anteriores a los códigos: se completan y sellan la primera vez que se pide la etiqueta
+  if (!doc.lotes.id(req.params.loteId)?.codigo) await sellarYGuardar(doc, req);
+  const lote = doc.lotes.id(req.params.loteId);
+  if (!lote) throw new HttpError(404, 'Lote no encontrado');
+  const url = `${env.publicWebUrl}/trazabilidad/lote/${lote.qrToken}`;
+  const qr = await QRCode.toDataURL(url, { width: 400, margin: 2 });
+  res.json({ codigo: lote.codigo, material: FACTORES_HUELLA[lote.tipo]?.label ?? lote.tipo, pesoKg: lote.pesoKg, url, qr });
 });
 
 // Generar QR
@@ -267,40 +298,59 @@ trazabilidadRouter.get('/etapas/lista', (_req, res) => {
 
 export const trazabilidadPublicaRouter = Router();
 
+// Página pública de un lote (etiqueta del bolsón o fardo): muestra el producto del que forma parte
+trazabilidadPublicaRouter.get('/lote/:token', async (req, res) => {
+  const doc = await ProductoReciclado.findOne({ 'lotes.qrToken': req.params.token }).populate('coop', 'nombre cuit').lean();
+  if (!doc) throw new HttpError(404, 'Lote no encontrado');
+  const lote = doc.lotes.find((l) => l.qrToken === req.params.token);
+  res.json({ ...vistaPublica(doc), loteDestacado: lote?.codigo });
+});
+
 trazabilidadPublicaRouter.get('/:token', async (req, res) => {
   const doc = await ProductoReciclado.findOne({ qrToken: req.params.token })
-    .populate('_coop', 'nombre cuit')
+    .populate('coop', 'nombre cuit')
     .lean();
 
   if (!doc) throw new HttpError(404, 'Producto no encontrado');
+  res.json(vistaPublica(doc));
+});
 
+/**
+ * Lo que ve cualquiera que escanea un QR. No incluye datos personales ni comerciales:
+ * del generador solo la ciudad, y del transportista solo el nombre (sin patente).
+ */
+function vistaPublica(doc) {
   const todosEventos = [];
   for (const e of (doc.eventos ?? [])) {
     todosEventos.push({ ...e, contexto: 'producto' });
   }
   for (const lote of (doc.lotes ?? [])) {
     for (const e of (lote.eventos ?? [])) {
-      todosEventos.push({ ...e, contexto: 'lote', materialLabel: FACTORES_HUELLA[lote.tipo]?.label ?? lote.tipo, pesoKg: lote.pesoKg });
+      todosEventos.push({ ...e, contexto: 'lote', loteCodigo: lote.codigo, materialLabel: FACTORES_HUELLA[lote.tipo]?.label ?? lote.tipo, pesoKg: lote.pesoKg });
     }
   }
   todosEventos.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
 
-  res.json({
+  // La verificación necesita el documento tal como está guardado (antes de quitarle datos)
+  const integridad = verificarProducto(doc);
+
+  return {
     nombre: doc.nombre,
     descripcion: doc.descripcion,
     categoria: doc.categoria,
     estado: doc.estado,
-    cooperativa: doc._coop ? { nombre: doc._coop.nombre, cuit: doc._coop.cuit } : null,
+    cooperativa: doc.coop?.nombre ? { nombre: doc.coop.nombre, cuit: doc.coop.cuit } : null,
     lotes: doc.lotes.map((l) => ({
       id: l._id,
+      codigo: l.codigo,
       material: FACTORES_HUELLA[l.tipo]?.label ?? l.tipo,
       tipo: l.tipo,
       pesoKg: l.pesoKg,
       descripcion: l.descripcion,
       origen: l.origenTipo?.replace(/_/g, ' '),
       origenDetalle: l.origenDetalle,
-      generador: l.generador,
-      transportista: l.transportista ? { nombre: l.transportista.nombre, patente: l.transportista.patente } : null,
+      generador: l.generador?.ciudad ? { ciudad: l.generador.ciudad } : null,
+      transportista: l.transportista?.nombre ? { nombre: l.transportista.nombre } : null,
       fechaRecoleccion: l.fechaRecoleccion,
       fechaRecepcion: l.fechaRecepcion,
       procesoTransformacion: l.procesoTransformacion,
@@ -312,6 +362,7 @@ trazabilidadPublicaRouter.get('/:token', async (req, res) => {
         responsableNombre: e.responsableNombre,
         ubicacion: e.ubicacion,
         observaciones: e.observaciones,
+        hash: e.hash,
       })),
     })),
     cadena: todosEventos.map((e) => ({
@@ -322,7 +373,9 @@ trazabilidadPublicaRouter.get('/:token', async (req, res) => {
       observaciones: e.observaciones,
       contexto: e.contexto,
       materialLabel: e.materialLabel,
+      loteCodigo: e.loteCodigo,
       pesoKg: e.pesoKg,
+      hash: e.hash,
     })),
     pesoTotalKg: doc.pesoTotalKg,
     co2EvitadoKg: doc.co2EvitadoKg,
@@ -331,8 +384,16 @@ trazabilidadPublicaRouter.get('/:token', async (req, res) => {
     fechaCertificacion: doc.fechaCertificacion,
     fechaCreacion: doc.createdAt,
     fechaEntrega: doc.fechaEntrega,
-  });
-});
+    integridad: {
+      estado: integridad.estado,
+      problemas: integridad.problemas.length,
+      selladoEn: doc.selladoEn,
+      // Sellado después de crear el producto: los datos previos al sello no tienen la misma garantía
+      retroactivo: !!doc.selladoEn && new Date(doc.selladoEn) - new Date(doc.createdAt) > 60_000,
+      huellaFinal: doc.eventos?.at(-1)?.hash,
+    },
+  };
+}
 
 function recalcularTotales(lotes) {
   return {

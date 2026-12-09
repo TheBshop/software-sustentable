@@ -22,7 +22,7 @@ export default function Vecino() {
   const user = getUser();
   const fileRef = useRef(null);
 
-  const [vista, setVista] = useState('inicio');
+  const [vista, setVista] = useState(() => (new URLSearchParams(window.location.search).get('vista') === 'entregas' ? 'entregas' : 'inicio'));
   const [stats, setStats] = useState(null);
   const [guia, setGuia] = useState(null);
 
@@ -34,6 +34,10 @@ export default function Vecino() {
 
   // Historial
   const [historial, setHistorial] = useState([]);
+
+  // Entregas en puntos de acopio
+  const [entregas, setEntregas] = useState({ resumen: null, items: [] });
+  const [codigoPunto, setCodigoPunto] = useState('');
 
   // Retiros
   const [retiros, setRetiros] = useState([]);
@@ -51,17 +55,19 @@ export default function Vecino() {
 
   async function cargarTodo() {
     try {
-      const [s, g, h, r, p] = await Promise.all([
+      const [s, g, h, r, p, en] = await Promise.all([
         api('/vecino/stats').catch(() => null),
         api('/vecino/guia').catch(() => null),
         api('/vecino/identificaciones').catch(() => ({ items: [] })),
         api('/vecino/retiros').catch(() => ({ items: [] })),
         api('/vecino/perfil').catch(() => null),
+        api('/vecino/entregas').catch(() => ({ resumen: null, items: [] })),
       ]);
       if (s) setStats(s);
       if (g) setGuia(g);
       setHistorial(h.items ?? []);
       setRetiros(r.items ?? []);
+      setEntregas(en ?? { resumen: null, items: [] });
       if (p) setPerfil({ telefono: p.telefono ?? '', dni: p.dni ?? '', direccion: p.direccion ?? '', ciudad: p.ciudad ?? '', provincia: p.provincia ?? '', fechaNacimiento: p.fechaNacimiento ? new Date(p.fechaNacimiento).toISOString().slice(0, 10) : '' });
     } catch {}
   }
@@ -104,7 +110,7 @@ export default function Vecino() {
     setError(null);
     setLoading(true);
     try {
-      await api('/vecino/retiros', { method: 'POST', body: JSON.stringify({ ...retiroForm, pesoEstimadoKg: retiroForm.pesoEstimadoKg ? Number(retiroForm.pesoEstimadoKg) : undefined }), headers: { 'Content-Type': 'application/json' } });
+      await api('/vecino/retiros', { method: 'POST', body: { ...retiroForm, pesoEstimadoKg: retiroForm.pesoEstimadoKg ? Number(retiroForm.pesoEstimadoKg) : undefined } });
       setRetiroForm({ direccion: '', ciudad: '', fechaPreferida: '', franjaHoraria: 'todo_el_dia', materiales: [], observaciones: '', pesoEstimadoKg: '' });
       setCreandoRetiro(false);
       const r = await api('/vecino/retiros');
@@ -125,7 +131,7 @@ export default function Vecino() {
     setLoading(true);
     setError(null);
     try {
-      await api('/vecino/perfil', { method: 'PUT', body: JSON.stringify(perfil), headers: { 'Content-Type': 'application/json' } });
+      await api('/vecino/perfil', { method: 'PUT', body: perfil });
       setEditandoPerfil(false);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }
@@ -155,7 +161,7 @@ export default function Vecino() {
   const inp = { width: '100%', padding: '10px 12px', border: '1px solid var(--borde, #e2e8ea)', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' };
   const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--gris, #5f7177)', marginBottom: 2 };
 
-  const TABS = [['inicio', 'Inicio'], ['identificar', 'Identificar'], ['historial', 'Historial'], ['retiros', 'Retiros'], ['perfil', 'Mi perfil']];
+  const TABS = [['inicio', 'Inicio'], ['entregas', 'Mis entregas'], ['identificar', 'Identificar'], ['historial', 'Historial'], ['retiros', 'Retiros'], ['perfil', 'Mi perfil']];
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--fondo, #f5f7f8)' }}>
@@ -177,6 +183,55 @@ export default function Vecino() {
 
       <main style={{ maxWidth: 640, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {error && <p style={{ background: '#fef2f2', color: '#dc2626', padding: 12, borderRadius: 8, fontSize: 14, margin: 0 }}>{error}</p>}
+
+        {/* ======== ENTREGAS EN PUNTOS DE ACOPIO ======== */}
+        {vista === 'entregas' && (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+              {[
+                [entregas.resumen?.puntosValidados ?? 0, 'Puntos'],
+                [`${fmtKg(entregas.resumen?.kgValidados)} kg`, 'Kilos reales'],
+                [entregas.resumen?.pendientes ?? 0, 'Pendientes'],
+              ].map(([v, l]) => (
+                <div key={l} style={{ ...card, textAlign: 'center', padding: 16 }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--verde, #0f766e)' }}>{v}</div>
+                  <div style={{ fontSize: 12, color: 'var(--gris)', marginTop: 4 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+            {entregas.resumen?.pendientes > 0 && (
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>Tenés unos {entregas.resumen.puntosEstimados} puntos en camino: se confirman con el peso real cuando la cooperativa pese el lote.</p>
+            )}
+
+            <div style={card}>
+              <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>Entregar en un punto</h3>
+              <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--gris)' }}>Escaneá el QR del club o comercio con la cámara del celular. Si no podés, escribí el código que figura debajo del QR.</p>
+              <form onSubmit={(e) => { e.preventDefault(); const c = codigoPunto.trim().toLowerCase().split('/').pop(); if (c) navigate(`/entregar/${c}`); }} style={{ display: 'flex', gap: 8 }}>
+                <input style={inp} value={codigoPunto} onChange={(e) => setCodigoPunto(e.target.value)} placeholder="Código del punto" />
+                <button type="submit" style={btn}>Ir</button>
+              </form>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {entregas.items.length === 0 && <p style={{ margin: 0, color: 'var(--gris)', fontSize: 14 }}>Todavía no registraste entregas.</p>}
+              {entregas.items.map((e) => {
+                const est = { pendiente: ['Pendiente de pesaje', '#fef3c7', '#92400e'], validada: ['Validada', '#dcfce7', '#166534'], rechazada: ['Rechazada', '#fee2e2', '#991b1b'] }[e.estado];
+                return (
+                  <div key={e._id} style={{ ...card, padding: 12, display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
+                    <div style={{ fontSize: 14 }}>
+                      <strong>{e.punto}</strong>
+                      <div style={{ fontSize: 12, color: 'var(--gris)' }}>{fmtFecha(e.fecha)}{e.lote ? ` · Lote ${e.lote}` : ''}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{ background: est[1], color: est[2], borderRadius: 999, padding: '2px 8px', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{est[0]}</span>
+                      {e.estado === 'validada' && <div style={{ fontSize: 13, marginTop: 4 }}>{fmtKg(e.kg)} kg · {e.puntos} pts</div>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
 
         {/* ======== INICIO ======== */}
         {vista === 'inicio' && (
