@@ -92,6 +92,16 @@ function Zona({ portal, children }) {
   return <PortalShell />;
 }
 
+/**
+ * Puerta a la zona de vecinos. Tiene que ser un componente: si la condición se evalúa al armar las rutas,
+ * queda fija desde que carga la página y, después de ingresar o registrarse, devuelve al login.
+ */
+function GateVecino({ children }) {
+  const user = getUser();
+  if (!getToken() || user?.organizacion?.rol !== 'vecino') return <Navigate to="/login" replace />;
+  return children;
+}
+
 /** Puerta a la administración de la plataforma. */
 function GateAdmin({ children }) {
   const user = getUser();
@@ -137,7 +147,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/primera-vez" element={<PrimerIngreso />} />
-        <Route path="/vecino" element={(() => { const u = getUser(); if (!getToken() || u?.organizacion?.rol !== 'vecino') return <Navigate to="/login" replace />; return <Vecino />; })()} />
+        <Route path="/vecino" element={<GateVecino><Vecino /></GateVecino>} />
         <Route path="/plataforma" element={<GateAdmin><Plataforma /></GateAdmin>} />
         {/* Selector de prototipos: solo responde con la API en modo demostración */}
         <Route path="/demo" element={<main className="demo-main"><Demo /></main>} />
