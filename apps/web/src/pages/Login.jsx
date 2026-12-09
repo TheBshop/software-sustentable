@@ -36,20 +36,20 @@ export default function Login() {
     <div className="login-pant">
       <section className="login-hero">
         <span className="eyebrow">Gestión RSU</span>
-        <h1>Separá en casa y mirá a dónde va tu bolsa</h1>
-        <p>Registrá tus entregas en los puntos del barrio, mirá los kilos reales que recuperaste y sumá beneficios.</p>
+        <h1>Reciclar en tu ciudad, del vecino a la industria</h1>
+        <p>Separá, entregá y seguí cada kilo. Una sola plataforma para vecinos, comercios, clubes, cooperativas y municipios.</p>
         <div className="hero-features">
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-clasificacion.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Llevalo a un punto</strong>Clubes, escuelas y comercios del barrio con QR</div>
+            <div className="hero-feat-text"><strong>Vecinos</strong>Entregá en un punto del barrio, mirá tus kilos y sumá beneficios</div>
           </div>
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-contenedores.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Nada se mezcla</strong>La cooperativa pesa cada lote y te muestra los kilos</div>
+            <div className="hero-feat-text"><strong>Cooperativas</strong>Recibí, pesá y vendé material trazado, lote por lote</div>
           </div>
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-materiales.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Sumá beneficios</strong>Puntos para comercios adheridos y para tu club</div>
+            <div className="hero-feat-text"><strong>Comercios, clubes y municipios</strong>Beneficios, puntos de acopio y datos de lo que se recupera</div>
           </div>
         </div>
       </section>

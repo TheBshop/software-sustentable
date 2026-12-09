@@ -8,7 +8,18 @@ const BASE = import.meta.env.VITE_API_URL || '';
 const WPP = 'https://wa.me/5493435254141?text=';
 const WPP_COMERCIO = WPP + encodeURIComponent('Hola! Tengo un comercio y quiero sumarme a Gestión RSU con beneficios para vecinos que reciclan.');
 const WPP_CLUB = WPP + encodeURIComponent('Hola! Quiero que mi club / escuela sea punto de acopio de Gestión RSU.');
+const WPP_DEMO = WPP + encodeURIComponent('Hola! Quiero ver una demo de Gestión RSU para mi empresa / municipio.');
 const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 'Vecinal', otro: 'Punto' };
+
+// "¿Qué querés hacer?": cada perfil entra directo a lo suyo
+const PERFILES = [
+  { t: 'Vecinos', s: 'Entregá tus reciclables en un punto del barrio, mirá los kilos reales y sumá beneficios.', cta: 'Empezá a reciclar', to: '/register-vecino', fondo: '#e6f4f1', tinta: '#0f5e57' },
+  { t: 'Comercios', s: 'Ofrecé un beneficio a quien recicla y recibí clientes del barrio.', cta: 'Quiero adherirme', href: WPP_COMERCIO, fondo: '#fdf1e3', tinta: '#8a4b0f' },
+  { t: 'Clubes y escuelas', s: 'Sé punto de entrega: los kilos de tus socios suman para metas del club.', cta: 'Quiero ser punto', href: WPP_CLUB, fondo: '#eef3fd', tinta: '#23467f' },
+  { t: 'Cooperativas y recuperadores', s: 'Recibí material separado, pesá cada lote y vendé con trazabilidad.', cta: 'Ver la plataforma', to: '/organizaciones', fondo: '#eef7e6', tinta: '#3b6212' },
+  { t: 'Empresas', s: 'Mostrá a dónde van tus residuos con registros verificables, lote por lote.', cta: 'Pedir una demo', href: WPP_DEMO, fondo: '#f4eefb', tinta: '#5b3a85' },
+  { t: 'Municipios', s: 'Datos de lo que se recupera en cada barrio y lo que deja de ir al relleno.', cta: 'Pedir una demo', href: WPP_DEMO, fondo: '#fbf6dc', tinta: '#6b5a0b' },
+];
 
 const PASOS = [
   { t: '1. Separá en casa', s: 'Cartón, papel, plástico, vidrio y latas: limpios y secos. ¿No sabés dónde va algo? Sacale una foto y te lo decimos.' },
@@ -32,6 +43,7 @@ export default function Landing() {
           <img src="/logo.svg" alt="Gestión RSU" height="40" style={{ display: 'block' }} />
         </Link>
         <nav className="land-nav">
+          <a href="#perfiles">¿Qué querés hacer?</a>
           <a href="#como">Cómo funciona</a>
           <a href="#puntos">Puntos</a>
           <Link to="/organizaciones">Organizaciones</Link>
@@ -41,16 +53,36 @@ export default function Landing() {
 
       <section className="land-hero">
         <div className="land-hero-txt">
-          <span className="land-eyebrow">Reciclaje en tu barrio — Paraná</span>
-          <h1>Separá en casa y mirá a dónde va tu bolsa.</h1>
-          <p className="land-lead">Llevá tus reciclables a un punto del barrio, la cooperativa los pesa y vos ves los <strong>kilos reales</strong> que recuperaste. Sumás puntos para <strong>beneficios en comercios</strong> y para <strong>tu club</strong>. Es gratis.</p>
+          <span className="land-eyebrow">Reciclaje con trazabilidad — Paraná</span>
+          <h1>Reciclar, fácil y a la vista.</h1>
+          <p className="land-lead">Separá en casa, llevalo a un punto del barrio y seguí cada kilo <strong>del vecino a la industria</strong>. La cooperativa lo pesa, vos ves a dónde fue y sumás <strong>beneficios en comercios</strong> y para <strong>tu club</strong>. Gratis para vecinos.</p>
           <div className="land-ctas">
-            <Link to="/register-vecino" className="primary button">Crear mi cuenta gratis</Link>
-            <a href="#puntos" className="secondary button">Ver puntos de entrega</a>
+            <Link to="/register-vecino" className="primary button">Empezá a reciclar</Link>
+            <a href="#perfiles" className="secondary button">¿Qué querés hacer?</a>
           </div>
+          <p className="muted" style={{ marginTop: 12 }}>¿Cooperativa, empresa o municipio? <Link to="/organizaciones">Conocé la plataforma</Link></p>
         </div>
         <div className="land-hero-vid">
           <img src="/hero-reciclaje.jpg" alt="Materiales reciclables separados" loading="eager" style={{ width: '100%', borderRadius: 12, display: 'block' }} />
+        </div>
+      </section>
+
+      <section id="perfiles" className="land-prod">
+        <h2>¿Qué querés hacer?</h2>
+        <p className="muted" style={{ maxWidth: 1240, margin: '0 auto 20px' }}>Elegí tu perfil y entrá directo a lo tuyo.</p>
+        <div className="land-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+          {PERFILES.map((p) => {
+            const estilo = { display: 'inline-block', marginTop: 10, fontWeight: 650, color: p.tinta, textDecoration: 'none' };
+            return (
+              <article key={p.t} style={{ background: p.fondo, borderColor: 'transparent' }}>
+                <h3 style={{ color: p.tinta }}>{p.t}</h3>
+                <p style={{ margin: 0 }}>{p.s}</p>
+                {p.to
+                  ? <Link to={p.to} style={estilo}>{p.cta} →</Link>
+                  : <a href={p.href} target="_blank" rel="noreferrer" style={estilo}>{p.cta} →</a>}
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -62,27 +94,6 @@ export default function Landing() {
       </section>
 
       <Puntos />
-
-      <section className="land-prod">
-        <h2>¿Tenés un comercio o un club?</h2>
-        <div className="land-grid">
-          <article>
-            <h3>Comercios adheridos</h3>
-            <p>Ofrecé un beneficio a los vecinos que reciclan y recibí clientes del barrio. Aparecés en la app como comercio que acompaña el reciclaje.</p>
-            <a href={WPP_COMERCIO} target="_blank" rel="noreferrer" className="secondary button">Quiero sumar mi comercio</a>
-          </article>
-          <article>
-            <h3>Clubes y escuelas</h3>
-            <p>Sé punto de entrega: tus socios y familias llevan sus reciclables y los kilos suman para metas del club.</p>
-            <a href={WPP_CLUB} target="_blank" rel="noreferrer" className="secondary button">Quiero ser punto de acopio</a>
-          </article>
-          <article>
-            <h3>Cooperativas, municipios y empresas</h3>
-            <p>Pesaje, trazabilidad sellada, certificados y reportes para toda la cadena.</p>
-            <Link to="/organizaciones" className="secondary button">Ver la plataforma</Link>
-          </article>
-        </div>
-      </section>
 
       <footer className="land-foot">
         <span>Gestión RSU — Argentina, {new Date().getFullYear()}</span>
