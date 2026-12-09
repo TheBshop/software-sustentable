@@ -54,7 +54,7 @@ import { identificacionRouter } from './modules/identificacion/identificacion.ro
 import { destruccionRouter } from './modules/destruccion/destruccion.routes.js';
 import { reacondicionamientoRouter } from './modules/reacondicionamiento/reacondicionamiento.routes.js';
 import { eprRouter } from './modules/epr/epr.routes.js';
-import { acopioRouter, entregasVecinoRouter } from './modules/acopio/acopio.routes.js';
+import { acopioRouter, entregasVecinoRouter, acopioPublicoRouter } from './modules/acopio/acopio.routes.js';
 import { trazabilidadRouter, trazabilidadPublicaRouter } from './modules/trazabilidad/trazabilidad.routes.js';
 import { vecinoRouter } from './modules/vecino/vecino.routes.js';
 import { snigeiPublicoRouter } from './modules/snigei/snigei-publico.routes.js';
@@ -171,6 +171,7 @@ export function createApp(config = {}) {
   // Recepción pública de manifiestos (QR del PDF → firma + geolocalización)
   app.use('/api/public/manifiestos', (_req, _res, next) => runWithoutTenant(next), manifiestosPublicosRouter);
   app.use('/api/public/snigei', snigeiPublicoRouter);
+  app.use('/api/public/acopio', (_req, _res, next) => runWithoutTenant(next), acopioPublicoRouter);
   app.use('/api/public/trazabilidad', (_req, _res, next) => runWithoutTenant(next), trazabilidadPublicaRouter);
   if (env.demoMode) app.use('/api/demo', (_req, _res, next) => runWithoutTenant(next), demoRouter);
 

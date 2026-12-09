@@ -68,6 +68,7 @@ import PortalUsuarios from './pages/portal/Usuarios.jsx';
 import PortalShell from './pages/portal/PortalShell.jsx';
 import Plataforma from './pages/plataforma/Plataforma.jsx';
 import Landing from './pages/Landing.jsx';
+import LandingOrganizaciones from './pages/LandingOrganizaciones.jsx';
 import PrimerIngreso from './pages/PrimerIngreso.jsx';
 import Register from './pages/Register.jsx';
 import RegisterVecino from './pages/RegisterVecino.jsx';
@@ -125,6 +126,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/organizaciones" element={<LandingOrganizaciones />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/register-vecino" element={<RegisterVecino />} />
