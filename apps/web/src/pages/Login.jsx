@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, setToken, setUser, esOperador } from '../api.js';
 
+// Solo se vuelve a páginas propias conocidas (QR de un punto de acopio)
+const volverSeguro = (v) => (/^\/entregar\/[a-z0-9]+$/.test(v ?? '') ? v : null);
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,6 +22,8 @@ export default function Login() {
       setToken(token);
       setUser(user);
       if (user.debeCambiarPassword) return navigate('/primera-vez', { replace: true });
+      const volver = volverSeguro(new URLSearchParams(window.location.search).get('volver'));
+      if (volver && user.organizacion?.rol === 'vecino') return navigate(volver, { replace: true });
       navigate(user.organizacion?.rol === 'plataforma' ? '/plataforma' : user.organizacion?.rol === 'vecino' ? '/vecino' : esOperador(user) ? '/panel' : '/portal');
     } catch (err) {
       setError(err.message);

@@ -1,0 +1,98 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { setupSeed, NV, LITORAL } from './helpers.js';
+
+const app = createApp();
+let ctx;
+let vecino;
+let vecino2;
+
+async function nuevoVecino(email) {
+  const res = await request(app).post('/api/auth/register-vecino')
+    .send({ nombre: email.split('@')[0], email, password: 'Vecino1234!', provincia: 'Entre Ríos', municipio: 'Paraná' });
+  expect(res.status).toBe(201);
+  return { Authorization: `Bearer ${res.body.token}` };
+}
+
+beforeAll(async () => {
+  ctx = await setupSeed(app);
+  vecino = await nuevoVecino('ana@vecinos.local');
+  vecino2 = await nuevoVecino('beto@vecinos.local');
+});
+afterAll(() => ctx.teardown());
+
+describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
+  let punto;
+  let loteId;
+
+  it('la cooperativa crea un punto de acopio con QR', async () => {
+    const res = await request(app).post('/api/acopio/puntos').set(ctx.as(NV)).send({ nombre: 'Club Echagüe', tipo: 'club', horario: 'Sábados 9 a 12' });
+    expect(res.status).toBe(201);
+    expect(res.body.url).toMatch(/\/entregar\/[a-z0-9]+$/);
+    punto = res.body;
+    const qr = await request(app).get(`/api/acopio/puntos/${punto._id}/qr`).set(ctx.as(NV));
+    expect(qr.body.qr).toMatch(/^data:image\/png;base64,/);
+  });
+
+  it('el vecino ve el punto al escanear y registra entregas pendientes', async () => {
+    const info = await request(app).get(`/api/vecino/punto/${punto.codigo}`).set(vecino);
+    expect(info.status).toBe(200);
+    expect(info.body).toMatchObject({ nombre: 'Club Echagüe', cooperativa: expect.any(String) });
+
+    const a = await request(app).post('/api/vecino/entregas').set(vecino).send({ codigo: punto.codigo, materiales: ['carton_papel'], tamano: 'bolsa_consorcio' });
+    expect(a.status).toBe(201);
+    expect(a.body.estado).toBe('pendiente');
+    const b = await request(app).post('/api/vecino/entregas').set(vecino2).send({ codigo: punto.codigo, materiales: ['plastico'], tamano: 'bolsa_chica' });
+    expect(b.status).toBe(201);
+
+    const mias = await request(app).get('/api/vecino/entregas').set(vecino);
+    expect(mias.body.resumen).toMatchObject({ pendientes: 1, puntosEstimados: 30, puntosValidados: 0 });
+  });
+
+  it('otra cooperativa no ve ni pesa el lote', async () => {
+    const lotes = await request(app).get('/api/acopio/lotes?estado=abierto').set(ctx.as(LITORAL));
+    expect(lotes.body.items).toHaveLength(0);
+    const propios = await request(app).get('/api/acopio/lotes?estado=abierto').set(ctx.as(NV));
+    expect(propios.body.items).toHaveLength(1);
+    expect(propios.body.items[0]).toMatchObject({ entregas: 2, codigo: expect.stringMatching(/^ACO-\d{4}-\d{6}$/) });
+    loteId = propios.body.items[0]._id;
+    const ajeno = await request(app).post(`/api/acopio/lotes/${loteId}/pesar`).set(ctx.as(LITORAL)).send({ pesos: [{ material: 'carton_papel', kg: 10 }] });
+    expect(ajeno.status).toBe(409);
+  });
+
+  it('el pesaje reparte los kilos netos y valida los puntos', async () => {
+    const res = await request(app).post(`/api/acopio/lotes/${loteId}/pesar`).set(ctx.as(NV))
+      .send({ pesos: [{ material: 'carton_papel', kg: 9 }, { material: 'plastico', kg: 3 }], rechazoKg: 4 });
+    expect(res.status).toBe(200);
+    expect(res.body.lote).toMatchObject({ estado: 'pesado', netoKg: 8, entregasAceptadas: 2, puntosRepartidos: 80 });
+
+    const ana = await request(app).get('/api/vecino/entregas').set(vecino);
+    expect(ana.body.resumen).toMatchObject({ pendientes: 0, validadas: 1, kgValidados: 6, puntosValidados: 60 });
+    const beto = await request(app).get('/api/vecino/entregas').set(vecino2);
+    expect(beto.body.resumen).toMatchObject({ kgValidados: 2, puntosValidados: 20 });
+
+    const otraVez = await request(app).post(`/api/acopio/lotes/${loteId}/pesar`).set(ctx.as(NV)).send({ pesos: [{ material: 'plastico', kg: 1 }] });
+    expect(otraVez.status).toBe(409);
+  });
+
+  it('la siguiente entrega abre un lote nuevo y una entrega rechazada no suma', async () => {
+    await request(app).post('/api/vecino/entregas').set(vecino).send({ codigo: punto.codigo, materiales: ['vidrio'], tamano: 'caja' });
+    const abiertos = await request(app).get('/api/acopio/lotes?estado=abierto').set(ctx.as(NV));
+    expect(abiertos.body.items).toHaveLength(1);
+    const nuevo = abiertos.body.items[0];
+    expect(nuevo._id).not.toBe(loteId);
+    const detalle = await request(app).get(`/api/acopio/lotes/${nuevo._id}`).set(ctx.as(NV));
+    const entregaId = detalle.body.entregasDetalle[0]._id;
+    const res = await request(app).post(`/api/acopio/lotes/${nuevo._id}/pesar`).set(ctx.as(NV))
+      .send({ pesos: [{ material: 'vidrio', kg: 5 }], entregasRechazadas: [entregaId] });
+    expect(res.body.lote.puntosRepartidos).toBe(0);
+    const ana = await request(app).get('/api/vecino/entregas').set(vecino);
+    expect(ana.body.resumen).toMatchObject({ rechazadas: 1, puntosValidados: 60 });
+  });
+
+  it('solo una cuenta de vecino registra entregas', async () => {
+    const res = await request(app).post('/api/vecino/entregas').set(ctx.as(NV)).send({ codigo: punto.codigo, materiales: ['plastico'], tamano: 'bolsa_chica' });
+    expect(res.status).toBe(403);
+  });
+});

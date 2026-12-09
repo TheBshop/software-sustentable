@@ -1,0 +1,167 @@
+import { Router } from 'express';
+import { randomBytes } from 'node:crypto';
+import { z } from 'zod';
+import mongoose from 'mongoose';
+import QRCode from 'qrcode';
+import { env } from '../../config/env.js';
+import { HttpError } from '../../middleware/error.js';
+import { requireRole } from '../../middleware/auth.js';
+import { runWithTenant, runWithoutTenant } from '../../lib/tenancy.js';
+import { Organization } from '../organizations/organization.model.js';
+import { PuntoAcopio, LoteAcopio, EntregaVecino, TIPOS_PUNTO, MATERIALES_ENTREGA } from './acopio.model.js';
+import { loteAbierto, pesarLote } from './acopio.service.js';
+import { TAMANOS, PUNTOS_POR_KG, volumenDe } from './reparto.js';
+
+const GESTIONA = ['admin', 'administracion', 'operador_planta'];
+const urlEntrega = (codigo) => `${env.publicWebUrl}/entregar/${codigo}`;
+const nuevoCodigo = () => randomBytes(5).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, 'x');
+const MAX_ENTREGAS_DIA = 5;
+
+// ======================= Cooperativa =======================
+
+export const acopioRouter = Router();
+
+const puntoInput = z.object({
+  nombre: z.string().trim().min(2),
+  tipo: z.enum(TIPOS_PUNTO).optional(),
+  direccion: z.string().optional(),
+  horario: z.string().optional(),
+  lat: z.number().nullish(),
+  lng: z.number().nullish(),
+  activo: z.boolean().optional(),
+});
+
+acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES_ENTREGA, tipos: TIPOS_PUNTO }); });
+
+acopioRouter.get('/puntos', async (_req, res) => {
+  const puntos = await PuntoAcopio.find().sort('nombre').lean();
+  const abiertos = await LoteAcopio.find({ estado: 'abierto' }).select('punto entregas codigo').lean();
+  const porPunto = new Map(abiertos.map((l) => [String(l.punto), l]));
+  res.json({ items: puntos.map((p) => ({ ...p, url: urlEntrega(p.codigo), loteAbierto: porPunto.get(String(p._id)) ?? null })) });
+});
+
+acopioRouter.post('/puntos', requireRole(...GESTIONA), async (req, res) => {
+  const data = puntoInput.parse(req.body);
+  const punto = await PuntoAcopio.create({ ...data, codigo: nuevoCodigo() });
+  res.status(201).json({ ...punto.toObject(), url: urlEntrega(punto.codigo) });
+});
+
+acopioRouter.patch('/puntos/:id', requireRole(...GESTIONA), async (req, res) => {
+  const data = puntoInput.partial().parse(req.body);
+  const punto = await PuntoAcopio.findOneAndUpdate({ _id: req.params.id }, data, { new: true });
+  if (!punto) throw new HttpError(404, 'Punto no encontrado');
+  res.json(punto);
+});
+
+/** Cartel con el QR para imprimir y pegar en el punto. */
+acopioRouter.get('/puntos/:id/qr', async (req, res) => {
+  const punto = await PuntoAcopio.findOne({ _id: req.params.id }).lean();
+  if (!punto) throw new HttpError(404, 'Punto no encontrado');
+  const url = urlEntrega(punto.codigo);
+  res.json({ nombre: punto.nombre, horario: punto.horario, url, qr: await QRCode.toDataURL(url, { width: 500, margin: 2 }) });
+});
+
+acopioRouter.get('/lotes', async (req, res) => {
+  const filtro = {};
+  if (['abierto', 'pesado'].includes(req.query.estado)) filtro.estado = req.query.estado;
+  const lotes = await LoteAcopio.find(filtro).sort('-updatedAt').limit(100).populate('punto', 'nombre tipo').lean();
+  res.json({ items: lotes });
+});
+
+acopioRouter.get('/lotes/:id', async (req, res) => {
+  const lote = await LoteAcopio.findOne({ _id: req.params.id }).populate('punto', 'nombre tipo').lean();
+  if (!lote) throw new HttpError(404, 'Lote no encontrado');
+  const entregas = await EntregaVecino.find({ lote: lote._id }).sort('createdAt').populate({ path: 'usuario', select: 'nombre', options: { sinTenant: true } }).lean();
+  res.json({ ...lote, entregasDetalle: entregas.map((e) => ({ ...e, vecino: e.usuario?.nombre ?? 'Vecino' , usuario: undefined })) });
+});
+
+const pesajeInput = z.object({
+  pesos: z.array(z.object({ material: z.enum(MATERIALES_ENTREGA), kg: z.number().positive() })).min(1, 'Cargá al menos un peso'),
+  rechazoKg: z.number().min(0).optional(),
+  entregasRechazadas: z.array(z.string()).optional(),
+  observaciones: z.string().optional(),
+});
+
+acopioRouter.post('/lotes/:id/pesar', requireRole(...GESTIONA), async (req, res) => {
+  const datos = pesajeInput.parse(req.body);
+  const { lote, reparto } = await pesarLote(req.params.id, datos, req.user.sub);
+  res.json({ lote, reparto });
+});
+
+// ======================= Vecino =======================
+
+export const entregasVecinoRouter = Router();
+
+async function puntoPorCodigo(codigo) {
+  const punto = await PuntoAcopio.findOne({ codigo: String(codigo), activo: true }).setOptions({ sinTenant: true }).lean();
+  if (!punto) throw new HttpError(404, 'Punto de acopio no encontrado');
+  return punto;
+}
+
+/** Datos del punto al escanear el QR. */
+entregasVecinoRouter.get('/punto/:codigo', async (req, res) => {
+  const punto = await puntoPorCodigo(req.params.codigo);
+  const coop = await Organization.findById(punto.coop).select('nombre').lean();
+  res.json({
+    nombre: punto.nombre, tipo: punto.tipo, direccion: punto.direccion, horario: punto.horario,
+    cooperativa: coop?.nombre ?? null, tamanos: TAMANOS, materiales: MATERIALES_ENTREGA, puntosPorKg: PUNTOS_POR_KG,
+  });
+});
+
+const entregaInput = z.object({
+  codigo: z.string().min(1),
+  materiales: z.array(z.enum(MATERIALES_ENTREGA)).min(1, 'Elegí al menos un material'),
+  tamano: z.enum(Object.keys(TAMANOS)),
+  cantidad: z.number().int().min(1).max(10).optional(),
+});
+
+entregasVecinoRouter.post('/entregas', async (req, res) => {
+  if (req.user.orgRol !== 'vecino') throw new HttpError(403, 'Las entregas se registran con una cuenta de vecino');
+  const data = entregaInput.parse(req.body);
+  const punto = await puntoPorCodigo(data.codigo);
+
+  const entrega = await runWithTenant(punto.coop, async () => {
+    const desde = new Date(Date.now() - 24 * 3600 * 1000);
+    const hoy = await EntregaVecino.countDocuments({ usuario: req.user.sub, punto: punto._id, createdAt: { $gte: desde } });
+    if (hoy >= MAX_ENTREGAS_DIA) throw new HttpError(429, 'Llegaste al máximo de entregas por día en este punto');
+    const lote = await loteAbierto(punto._id);
+    const cantidad = data.cantidad ?? 1;
+    const doc = await EntregaVecino.create({
+      usuario: req.user.sub, punto: punto._id, lote: lote._id,
+      materiales: data.materiales, tamano: data.tamano, cantidad, volumen: volumenDe(data.tamano, cantidad),
+    });
+    await LoteAcopio.updateOne({ _id: lote._id }, { $inc: { entregas: 1 } });
+    return doc;
+  });
+
+  res.status(201).json({ _id: entrega._id, estado: entrega.estado, punto: punto.nombre, puntosEstimados: Math.round(entrega.volumen * PUNTOS_POR_KG) });
+});
+
+/** Entregas del vecino y su saldo: pendientes (estimado) y validados (con kilos reales). */
+entregasVecinoRouter.get('/entregas', async (req, res) => {
+  const items = await runWithoutTenant(async () => await EntregaVecino.find({ usuario: req.user.sub }).sort('-createdAt').limit(100)
+    .populate('punto', 'nombre').populate('lote', 'codigo estado pesadoEn').lean());
+
+  // Totales sobre todas las entregas (no solo las últimas 100 del listado)
+  const grupos = await runWithoutTenant(async () => await EntregaVecino.aggregate([
+    { $match: { usuario: new mongoose.Types.ObjectId(req.user.sub) } },
+    { $group: { _id: '$estado', n: { $sum: 1 }, volumen: { $sum: '$volumen' }, puntos: { $sum: '$puntos' }, kg: { $sum: { $ifNull: ['$kgAsignados', 0] } } } },
+  ]));
+  const g = Object.fromEntries(grupos.map((x) => [x._id, x]));
+  const resumen = {
+    pendientes: g.pendiente?.n ?? 0,
+    puntosEstimados: Math.round((g.pendiente?.volumen ?? 0) * PUNTOS_POR_KG),
+    validadas: g.validada?.n ?? 0,
+    puntosValidados: g.validada?.puntos ?? 0,
+    kgValidados: Math.round((g.validada?.kg ?? 0) * 100) / 100,
+    rechazadas: g.rechazada?.n ?? 0,
+  };
+
+  res.json({
+    resumen,
+    items: items.map((e) => ({
+      _id: e._id, fecha: e.createdAt, punto: e.punto?.nombre, materiales: e.materiales, tamano: e.tamano, cantidad: e.cantidad,
+      estado: e.estado, kg: e.kgAsignados ?? null, puntos: e.puntos, lote: e.lote?.codigo, pesadoEn: e.lote?.pesadoEn ?? null,
+    })),
+  });
+});

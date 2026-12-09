@@ -53,6 +53,8 @@ import RecibirManifiesto from './pages/RecibirManifiesto.jsx';
 import Manifiestos from './pages/operacion/Manifiestos.jsx';
 import Identificacion from './pages/operacion/Identificacion.jsx';
 import Destruccion from './pages/operacion/Destruccion.jsx';
+import Acopio from './pages/operacion/Acopio.jsx';
+import EntregarPunto from './pages/EntregarPunto.jsx';
 import Reacondicionamiento from './pages/operacion/Reacondicionamiento.jsx';
 import EPR from './pages/comercial/EPR.jsx';
 import Trazabilidad from './pages/comercial/Trazabilidad.jsx';
@@ -128,6 +130,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/register-vecino" element={<RegisterVecino />} />
         <Route path="/trazabilidad/:token" element={<TrazabilidadPublica />} />
         <Route path="/trazabilidad/lote/:token" element={<TrazabilidadPublica tipo="lote" />} />
+        <Route path="/entregar/:codigo" element={<EntregarPunto />} />
         <Route path="/calculadora-carbono" element={<CalculadoraCarbono />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
@@ -150,6 +153,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/operacion/tratamientos" element={<Tratamientos />} />
           <Route path="/operacion/manifiestos" element={<Manifiestos />} />
           <Route path="/operacion/identificacion" element={<Identificacion />} />
+          <Route path="/operacion/acopio" element={<Acopio />} />
           <Route path="/operacion/destruccion" element={<Destruccion />} />
           <Route path="/operacion/reacondicionamiento" element={<Reacondicionamiento />} />
           <Route path="/comercial/remitos" element={<Remitos />} />
