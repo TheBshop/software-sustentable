@@ -104,4 +104,14 @@ describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
     expect(club).toMatchObject({ kgRecuperados: 8, vecinos: 2, horario: 'Sábados 9 a 12' });
     expect(club.codigo).toBeUndefined();
   });
+
+  it('la página de impacto suma los kilos pesados por material, sin datos personales', async () => {
+    const res = await request(app).get('/api/public/acopio/impacto');
+    expect(res.status).toBe(200);
+    // Dos lotes pesados: 12 kg brutos − 4 de rechazo = 8 netos, y 5 kg de vidrio (su única entrega fue rechazada)
+    expect(res.body).toMatchObject({ lotes: 2, kgRecuperados: 13, kgRechazados: 4, vecinos: 2, puntosRepartidos: 111 });
+    expect(res.body.porMaterial.map((m) => m.material)).toEqual(['carton_papel', 'vidrio', 'plastico']);
+    expect(res.body.porMes).toHaveLength(1);
+    expect(JSON.stringify(res.body)).not.toMatch(/@/);
+  });
 });

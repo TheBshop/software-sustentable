@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { esOperador, getToken, getUser } from '../api.js';
+import { PiePublico } from './publico/Marco.jsx';
 
 const BASE = import.meta.env.VITE_API_URL || '';
 const MapaPublico = lazy(() => import('./MapaPublico.jsx'));
@@ -45,8 +46,8 @@ export default function Landing() {
         </Link>
         <nav className="land-nav">
           <a href="#perfiles">¿Qué querés hacer?</a>
-          <a href="#como">Cómo funciona</a>
-          <a href="#mapa">Mapa</a>
+          <Link to="/donde-va">¿Dónde va esto?</Link>
+          <Link to="/parana">Paraná</Link>
           <Link to="/organizaciones">Organizaciones</Link>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>
@@ -96,11 +97,7 @@ export default function Landing() {
 
       <MapaYComercios />
 
-      <footer className="land-foot">
-        <span>Gestión RSU — Argentina, {new Date().getFullYear()}</span>
-        <Link to="/organizaciones">Para organizaciones</Link>
-        <Link to="/login">Entrar</Link>
-      </footer>
+      <PiePublico />
     </div>
   );
 }
