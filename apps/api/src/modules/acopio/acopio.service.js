@@ -1,7 +1,7 @@
 import { nextSeq } from '../../lib/counters.js';
 import { HttpError } from '../../middleware/error.js';
 import { LoteAcopio, EntregaVecino } from './acopio.model.js';
-import { repartir } from './reparto.js';
+import { repartir, puntosPorKgLote } from './reparto.js';
 
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -47,7 +47,8 @@ export async function pesarLote(loteId, datos, usuarioId) {
 
   const entregas = await EntregaVecino.find({ lote: lote._id, estado: 'pendiente' }).lean();
   const rechazadas = new Set((datos.entregasRechazadas ?? []).map(String));
-  const reparto = repartir(netoKg, entregas.map((e) => ({ id: String(e._id), volumen: e.volumen, rechazada: rechazadas.has(String(e._id)) })));
+  const puntosPorKg = Math.round(puntosPorKgLote(datos.pesos) * 100) / 100;
+  const reparto = repartir(netoKg, entregas.map((e) => ({ id: String(e._id), volumen: e.volumen, rechazada: rechazadas.has(String(e._id)) })), puntosPorKg);
 
   const ahora = new Date();
   if (reparto.length) {
@@ -73,6 +74,7 @@ export async function pesarLote(loteId, datos, usuarioId) {
   lote.entregas = reparto.length;
   lote.entregasAceptadas = aceptadas.length;
   lote.puntosRepartidos = aceptadas.reduce((s, r) => s + r.puntos, 0);
+  lote.puntosPorKg = puntosPorKg;
   await lote.save();
 
   return { lote, reparto };

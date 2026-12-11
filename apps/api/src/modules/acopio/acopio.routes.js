@@ -10,7 +10,7 @@ import { runWithTenant, runWithoutTenant } from '../../lib/tenancy.js';
 import { Organization } from '../organizations/organization.model.js';
 import { PuntoAcopio, LoteAcopio, EntregaVecino, TIPOS_PUNTO, MATERIALES_ENTREGA } from './acopio.model.js';
 import { loteAbierto, pesarLote } from './acopio.service.js';
-import { TAMANOS, PUNTOS_POR_KG, volumenDe } from './reparto.js';
+import { TAMANOS, PUNTOS_POR_KG, MATERIALES, volumenDe, puntosEstimados } from './reparto.js';
 
 const GESTIONA = ['admin', 'administracion', 'operador_planta'];
 const urlEntrega = (codigo) => `${env.publicWebUrl}/entregar/${codigo}`;
@@ -31,7 +31,7 @@ const puntoInput = z.object({
   activo: z.boolean().optional(),
 });
 
-acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES_ENTREGA, tipos: TIPOS_PUNTO }); });
+acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES, tipos: TIPOS_PUNTO }); });
 
 acopioRouter.get('/puntos', async (_req, res) => {
   const puntos = await PuntoAcopio.find().sort('nombre').lean();
@@ -104,7 +104,7 @@ entregasVecinoRouter.get('/punto/:codigo', async (req, res) => {
   const coop = await Organization.findById(punto.coop).select('nombre').lean();
   res.json({
     nombre: punto.nombre, tipo: punto.tipo, direccion: punto.direccion, horario: punto.horario,
-    cooperativa: coop?.nombre ?? null, tamanos: TAMANOS, materiales: MATERIALES_ENTREGA, puntosPorKg: PUNTOS_POR_KG,
+    cooperativa: coop?.nombre ?? null, tamanos: TAMANOS, materiales: MATERIALES, puntosPorKg: PUNTOS_POR_KG,
   });
 });
 
@@ -134,7 +134,7 @@ entregasVecinoRouter.post('/entregas', async (req, res) => {
     return doc;
   });
 
-  res.status(201).json({ _id: entrega._id, estado: entrega.estado, punto: punto.nombre, puntosEstimados: Math.round(entrega.volumen * PUNTOS_POR_KG) });
+  res.status(201).json({ _id: entrega._id, estado: entrega.estado, punto: punto.nombre, puntosEstimados: puntosEstimados(entrega.volumen, entrega.materiales) });
 });
 
 /** Entregas del vecino y su saldo: pendientes (estimado) y validados (con kilos reales). */
@@ -148,9 +148,10 @@ entregasVecinoRouter.get('/entregas', async (req, res) => {
     { $group: { _id: '$estado', n: { $sum: 1 }, volumen: { $sum: '$volumen' }, puntos: { $sum: '$puntos' }, kg: { $sum: { $ifNull: ['$kgAsignados', 0] } } } },
   ]));
   const g = Object.fromEntries(grupos.map((x) => [x._id, x]));
+  const pendientes = await runWithoutTenant(async () => await EntregaVecino.find({ usuario: req.user.sub, estado: 'pendiente' }).select('volumen materiales').lean());
   const resumen = {
     pendientes: g.pendiente?.n ?? 0,
-    puntosEstimados: Math.round((g.pendiente?.volumen ?? 0) * PUNTOS_POR_KG),
+    puntosEstimados: pendientes.reduce((s, e) => s + puntosEstimados(e.volumen, e.materiales), 0),
     validadas: g.validada?.n ?? 0,
     puntosValidados: g.validada?.puntos ?? 0,
     kgValidados: Math.round((g.validada?.kg ?? 0) * 100) / 100,

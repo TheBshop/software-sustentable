@@ -65,12 +65,13 @@ describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
     const res = await request(app).post(`/api/acopio/lotes/${loteId}/pesar`).set(ctx.as(NV))
       .send({ pesos: [{ material: 'carton_papel', kg: 9 }, { material: 'plastico', kg: 3 }], rechazoKg: 4 });
     expect(res.status).toBe(200);
-    expect(res.body.lote).toMatchObject({ estado: 'pesado', netoKg: 8, entregasAceptadas: 2, puntosRepartidos: 80 });
+    // 9 kg cartón (10 pts/kg) + 3 kg plástico (25 pts/kg) → 13,75 pts/kg promedio
+    expect(res.body.lote).toMatchObject({ estado: 'pesado', netoKg: 8, entregasAceptadas: 2, puntosRepartidos: 111, puntosPorKg: 13.75 });
 
     const ana = await request(app).get('/api/vecino/entregas').set(vecino);
-    expect(ana.body.resumen).toMatchObject({ pendientes: 0, validadas: 1, kgValidados: 6, puntosValidados: 60 });
+    expect(ana.body.resumen).toMatchObject({ pendientes: 0, validadas: 1, kgValidados: 6, puntosValidados: 83 });
     const beto = await request(app).get('/api/vecino/entregas').set(vecino2);
-    expect(beto.body.resumen).toMatchObject({ kgValidados: 2, puntosValidados: 20 });
+    expect(beto.body.resumen).toMatchObject({ kgValidados: 2, puntosValidados: 28 });
 
     const otraVez = await request(app).post(`/api/acopio/lotes/${loteId}/pesar`).set(ctx.as(NV)).send({ pesos: [{ material: 'plastico', kg: 1 }] });
     expect(otraVez.status).toBe(409);
@@ -88,7 +89,7 @@ describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
       .send({ pesos: [{ material: 'vidrio', kg: 5 }], entregasRechazadas: [entregaId] });
     expect(res.body.lote.puntosRepartidos).toBe(0);
     const ana = await request(app).get('/api/vecino/entregas').set(vecino);
-    expect(ana.body.resumen).toMatchObject({ rechazadas: 1, puntosValidados: 60 });
+    expect(ana.body.resumen).toMatchObject({ rechazadas: 1, puntosValidados: 83 });
   });
 
   it('solo una cuenta de vecino registra entregas', async () => {
