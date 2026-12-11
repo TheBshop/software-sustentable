@@ -5,7 +5,7 @@ import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import mongooseLib from 'mongoose';
 import { env } from './config/env.js';
-import { requireAuth, requireOperador, requireRole } from './middleware/auth.js';
+import { requireAuth, requireOperador, requirePlataforma, requireRole } from './middleware/auth.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { auditoriaRouter } from './modules/admin/auditoria.routes.js';
 import { registrosRouter } from './modules/registros/registro.routes.js';
@@ -54,6 +54,7 @@ import { identificacionRouter } from './modules/identificacion/identificacion.ro
 import { destruccionRouter } from './modules/destruccion/destruccion.routes.js';
 import { reacondicionamientoRouter } from './modules/reacondicionamiento/reacondicionamiento.routes.js';
 import { eprRouter } from './modules/epr/epr.routes.js';
+import { comerciosAdminRouter, comerciosPublicoRouter } from './modules/comercios/comercios.routes.js';
 import { acopioRouter, entregasVecinoRouter, acopioPublicoRouter } from './modules/acopio/acopio.routes.js';
 import { trazabilidadRouter, trazabilidadPublicaRouter } from './modules/trazabilidad/trazabilidad.routes.js';
 import { vecinoRouter } from './modules/vecino/vecino.routes.js';
@@ -171,6 +172,7 @@ export function createApp(config = {}) {
   // Recepción pública de manifiestos (QR del PDF → firma + geolocalización)
   app.use('/api/public/manifiestos', (_req, _res, next) => runWithoutTenant(next), manifiestosPublicosRouter);
   app.use('/api/public/snigei', snigeiPublicoRouter);
+  app.use('/api/public/comercios', comerciosPublicoRouter);
   app.use('/api/public/acopio', (_req, _res, next) => runWithoutTenant(next), acopioPublicoRouter);
   app.use('/api/public/trazabilidad', (_req, _res, next) => runWithoutTenant(next), trazabilidadPublicaRouter);
   if (env.demoMode) app.use('/api/demo', (_req, _res, next) => runWithoutTenant(next), demoRouter);
@@ -181,6 +183,7 @@ export function createApp(config = {}) {
   app.use('/api', requireAuth, withTenant);
   app.use('/api/usuarios', usersRouter);
   // Administración de la plataforma (alta de organizaciones y usuarios)
+  app.use('/api/admin/comercios', requirePlataforma(), comerciosAdminRouter);
   app.use('/api/admin', adminRouter);
   // Portal de clientes generadores (empresas y municipios). Versionado: lo pueden consumir terceros.
   app.use('/api/v1/portal', portalRouter);

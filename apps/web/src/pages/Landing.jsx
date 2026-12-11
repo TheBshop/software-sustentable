@@ -1,10 +1,11 @@
 // Inicio público para vecinos: separá en casa, llevalo a un punto del barrio, mirá a dónde va y sumá beneficios.
 // Las organizaciones (cooperativas, municipios, empresas) tienen su página en /organizaciones.
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { esOperador, getToken, getUser } from '../api.js';
 
 const BASE = import.meta.env.VITE_API_URL || '';
+const MapaPublico = lazy(() => import('./MapaPublico.jsx'));
 const WPP = 'https://wa.me/5493435254141?text=';
 const WPP_COMERCIO = WPP + encodeURIComponent('Hola! Tengo un comercio y quiero sumarme a Gestión RSU con beneficios para vecinos que reciclan.');
 const WPP_CLUB = WPP + encodeURIComponent('Hola! Quiero que mi club / escuela sea punto de acopio de Gestión RSU.');
@@ -33,7 +34,7 @@ export default function Landing() {
         </Link>
         <nav className="land-nav">
           <a href="#como">Cómo funciona</a>
-          <a href="#puntos">Puntos</a>
+          <a href="#mapa">Mapa</a>
           <Link to="/organizaciones">Organizaciones</Link>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>
@@ -61,7 +62,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <Puntos />
+      <MapaYComercios />
 
       <section className="land-prod">
         <h2>¿Tenés un comercio o un club?</h2>
@@ -93,11 +94,49 @@ export default function Landing() {
   );
 }
 
-function Puntos() {
-  const [items, setItems] = useState(null);
+const RUBRO = { almacen: 'Almacén', verduleria: 'Verdulería', panaderia: 'Panadería', carniceria: 'Carnicería', dietetica: 'Dietética', farmacia: 'Farmacia', cafe_bar: 'Café / bar', restaurante: 'Restaurante', indumentaria: 'Indumentaria', libreria: 'Librería', ferreteria: 'Ferretería', servicios: 'Servicios', otro: 'Comercio' };
+const traer = (path) => fetch(`${BASE}${path}`).then((r) => (r.ok ? r.json() : { items: [] })).then((d) => d.items ?? []).catch(() => []);
+
+function MapaYComercios() {
+  const [comercios, setComercios] = useState(null);
+  const [puntos, setPuntos] = useState(null);
   useEffect(() => {
-    fetch(`${BASE}/api/public/acopio/puntos`).then((r) => (r.ok ? r.json() : { items: [] })).then((d) => setItems(d.items ?? [])).catch(() => setItems([]));
+    traer('/api/public/comercios').then(setComercios);
+    traer('/api/public/acopio/puntos').then(setPuntos);
   }, []);
+  const hayMapa = [...(comercios ?? []), ...(puntos ?? [])].some((x) => x.lat != null);
+
+  return (
+    <>
+      <section id="mapa" className="land-prod">
+        <h2>Comercios adheridos y puntos de entrega</h2>
+        {hayMapa && (
+          <div style={{ maxWidth: 1240, margin: '0 auto 24px' }}>
+            <Suspense fallback={<p className="muted">Cargando mapa…</p>}>
+              <MapaPublico comercios={comercios ?? []} puntos={puntos ?? []} />
+            </Suspense>
+          </div>
+        )}
+        {comercios?.length > 0 && (
+          <div className="land-grid">
+            {comercios.map((c) => (
+              <article key={c.id}>
+                <h3>{c.nombre}</h3>
+                <p className="muted" style={{ margin: '0 0 6px' }}>{[RUBRO[c.rubro] ?? 'Comercio', c.direccion].filter(Boolean).join(' · ')}</p>
+                <p style={{ margin: 0 }}><strong>{c.beneficio}</strong> · {c.puntos} puntos</p>
+                {c.condiciones && <p className="muted" style={{ margin: '6px 0 0', fontSize: 13 }}>{c.condiciones}</p>}
+              </article>
+            ))}
+          </div>
+        )}
+        {comercios?.length === 0 && <p className="muted">Estamos sumando los primeros comercios de Paraná.</p>}
+      </section>
+      <Puntos items={puntos} />
+    </>
+  );
+}
+
+function Puntos({ items }) {
   const fmt = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 1 });
 
   return (

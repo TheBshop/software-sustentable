@@ -1,0 +1,34 @@
+import mongoose from 'mongoose';
+
+export const RUBROS = ['almacen', 'verduleria', 'panaderia', 'carniceria', 'dietetica', 'farmacia', 'cafe_bar', 'restaurante', 'indumentaria', 'libreria', 'ferreteria', 'servicios', 'otro'];
+
+// Comercio adherido: ofrece un beneficio canjeable con puntos de reciclaje. Lo da de alta la plataforma.
+const comercioSchema = new mongoose.Schema({
+  nombre: { type: String, required: true, trim: true },
+  rubro: { type: String, enum: RUBROS, default: 'otro' },
+  direccion: { type: String, trim: true },
+  ciudad: { type: String, trim: true, default: 'Paraná' },
+  horario: String,
+  lat: Number,
+  lng: Number,
+  beneficio: { type: String, required: true, trim: true }, // "10% de descuento"
+  puntos: { type: Number, required: true, min: 1 }, // costo del beneficio en puntos
+  topeMensual: { type: Number, min: 1 }, // canjes por mes; vacío = sin tope
+  condiciones: String,
+  instagram: String,
+  web: String,
+  // Datos internos (no se publican)
+  responsable: String,
+  whatsapp: String,
+  notas: String,
+  pilotoDesde: { type: Date, default: Date.now },
+  activo: { type: Boolean, default: true, index: true },
+}, { timestamps: true });
+
+export const ComercioAdherido = mongoose.model('ComercioAdherido', comercioSchema);
+
+/** Lo que se muestra en la web pública (sin responsable, WhatsApp ni notas). */
+export const vistaPublica = (c) => ({
+  id: c._id, nombre: c.nombre, rubro: c.rubro, direccion: c.direccion, ciudad: c.ciudad, horario: c.horario,
+  lat: c.lat, lng: c.lng, beneficio: c.beneficio, puntos: c.puntos, condiciones: c.condiciones, instagram: c.instagram, web: c.web,
+});
