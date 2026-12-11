@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api.js';
 
-const MATERIAL = { carton_papel: 'Cartón y papel', plastico: 'Plástico', vidrio: 'Vidrio', metal: 'Metal', mezcla: 'Mezcla' };
+// De menor a mayor puntos por kg (mismo orden que la API)
+const MATERIAL = { vidrio: 'Vidrio', mezcla: 'Mezcla', carton_papel: 'Cartón y papel', metal: 'Hojalata y metal', plastico: 'Plástico', aluminio: 'Aluminio' };
 const TAMANO = { bolsa_chica: 'Bolsa chica', caja: 'Caja', bolsa_consorcio: 'Bolsa de consorcio' };
 const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 'Vecinal', otro: 'Otro' };
 const fmt = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
@@ -116,7 +117,7 @@ export default function Acopio() {
             {pesados.map((l) => (
               <div key={l._id} className="card" style={{ fontSize: 14 }}>
                 <strong>{l.codigo}</strong> · {l.punto?.nombre} · {fecha(l.pesadoEn)}
-                <div className="muted">Neto {fmt(l.netoKg)} kg (rechazo {fmt(l.rechazoKg)} kg) · {l.entregasAceptadas}/{l.entregas} entregas aceptadas · {l.puntosRepartidos} puntos</div>
+                <div className="muted">Neto {fmt(l.netoKg)} kg (rechazo {fmt(l.rechazoKg)} kg) · {l.entregasAceptadas}/{l.entregas} entregas aceptadas · {l.puntosRepartidos} puntos{l.puntosPorKg ? ` (${fmt(l.puntosPorKg)} pts/kg)` : ''}</div>
               </div>
             ))}
           </div>

@@ -1,11 +1,11 @@
 import mongoose from 'mongoose';
 import { tenantPlugin } from '../../lib/tenancy.js';
-import { TAMANOS } from './reparto.js';
+import { TAMANOS, MATERIALES } from './reparto.js';
 
 const { ObjectId } = mongoose.Schema.Types;
 
 export const TIPOS_PUNTO = ['club', 'escuela', 'comercio', 'vecinal', 'otro'];
-export const MATERIALES_ENTREGA = ['carton_papel', 'plastico', 'vidrio', 'metal', 'mezcla'];
+export const MATERIALES_ENTREGA = MATERIALES.map((m) => m.id);
 
 // Punto de acopio (club, escuela, comercio) con un QR fijo. Lo administra la cooperativa que retira.
 const puntoSchema = new mongoose.Schema({
@@ -37,6 +37,7 @@ const loteAcopioSchema = new mongoose.Schema({
   entregas: { type: Number, default: 0 },
   entregasAceptadas: Number,
   puntosRepartidos: Number,
+  puntosPorKg: Number, // promedio ponderado por material con que se repartió
   pesadoEn: Date,
   pesadoPor: { type: ObjectId, ref: 'User' },
   observaciones: String,

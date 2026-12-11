@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { repartir, volumenDe, PUNTOS_POR_KG } from '../src/modules/acopio/reparto.js';
+import { repartir, volumenDe, PUNTOS_POR_KG, puntosPorKgLote, puntosEstimados, MATERIALES } from '../src/modules/acopio/reparto.js';
 
 const suma = (xs) => Math.round(xs.reduce((s, x) => s + x.kg, 0) * 100) / 100;
 
@@ -35,5 +35,19 @@ describe('reparto de un lote pesado', () => {
     expect(repartir(0, [{ id: 'a', volumen: 1 }])[0]).toMatchObject({ kg: 0, puntos: 0 });
     expect(repartir(10, [{ id: 'a', volumen: 1, rechazada: true }])[0]).toMatchObject({ kg: 0, rechazada: true });
     expect(repartir(10, [])).toEqual([]);
+  });
+
+  it('los puntos por kg dependen del material, de menor a mayor', () => {
+    const valores = MATERIALES.map((m) => m.puntosPorKg);
+    expect(valores).toEqual([...valores].sort((a, b) => a - b));
+    expect(puntosPorKgLote([{ material: 'carton_papel', kg: 9 }, { material: 'plastico', kg: 3 }])).toBeCloseTo(13.75);
+    expect(puntosPorKgLote([{ material: 'aluminio', kg: 1 }])).toBe(150);
+    expect(repartir(2, [{ id: 'a', volumen: 1 }], 150)[0].puntos).toBe(300);
+  });
+
+  it('el estimado de una entrega pendiente usa los materiales declarados', () => {
+    expect(puntosEstimados(3, ['carton_papel'])).toBe(30);
+    expect(puntosEstimados(1, ['vidrio'])).toBe(4);
+    expect(puntosEstimados(1, [])).toBe(PUNTOS_POR_KG);
   });
 });
