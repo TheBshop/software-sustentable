@@ -3,8 +3,6 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getUser, getToken } from '../api.js';
 
-const MATERIAL = { carton_papel: 'Cartón y papel', plastico: 'Plástico', vidrio: 'Vidrio', metal: 'Latas y metal', mezcla: 'Mezcla de secos' };
-
 export default function EntregarPunto() {
   const { codigo } = useParams();
   const navigate = useNavigate();
@@ -65,7 +63,9 @@ export default function EntregarPunto() {
             <legend style={{ fontWeight: 600, marginBottom: 6 }}>¿Qué dejás?</legend>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {punto.materiales.map((m) => (
-                <button key={m} type="button" className={materiales.includes(m) ? '' : 'secondary'} aria-pressed={materiales.includes(m)} onClick={() => toggle(m)}>{MATERIAL[m] ?? m}</button>
+                <button key={m.id} type="button" className={materiales.includes(m.id) ? '' : 'secondary'} aria-pressed={materiales.includes(m.id)} onClick={() => toggle(m.id)}>
+                  {m.label} <span style={{ fontWeight: 400, opacity: 0.8 }}>· {m.puntosPorKg} pts/kg</span>
+                </button>
               ))}
             </div>
           </fieldset>
@@ -83,7 +83,7 @@ export default function EntregarPunto() {
             </label>
           </fieldset>
 
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Traelo limpio y seco. Los puntos se acreditan cuando la cooperativa pesa el lote: {punto.puntosPorKg} puntos por kilo real.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Traelo limpio y seco. Los puntos se acreditan cuando la cooperativa pesa el lote, según los kilos reales de cada material: lo que más vale para reciclar, más puntos suma.</p>
           {error && <p className="error">{error}</p>}
           <button type="submit" disabled={enviando || materiales.length === 0}>{enviando ? 'Registrando…' : 'Registrar entrega'}</button>
         </form>
