@@ -1,4 +1,4 @@
-// Mapa para ubicar un comercio: tocar el mapa pone el pin; también se puede buscar la dirección.
+// Mapa para ubicar un lugar: tocar el mapa pone el pin; también se puede buscar la dirección.
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -40,14 +40,14 @@ export default function SelectorUbicacion({ lat, lng, direccion, ciudad, onCambi
       const q = encodeURIComponent(`${direccion}, ${ciudad || 'Paraná'}, Entre Ríos, Argentina`);
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q=${q}`, { headers: { 'Accept-Language': 'es' } });
       const [hit] = await r.json();
-      if (!hit) { setAviso('No encontré esa dirección. Tocá el mapa donde está el comercio.'); return; }
+      if (!hit) { setAviso('No encontré esa dirección. Tocá el mapa donde está el lugar.'); return; }
       const la = Math.round(Number(hit.lat) * 1e6) / 1e6;
       const ln = Math.round(Number(hit.lon) * 1e6) / 1e6;
       poner(la, ln, true);
       onCambio({ lat: la, lng: ln });
       setAviso('Revisá que el punto esté bien; si no, tocá el mapa para corregirlo.');
     } catch {
-      setAviso('No se pudo buscar la dirección. Tocá el mapa donde está el comercio.');
+      setAviso('No se pudo buscar la dirección. Tocá el mapa donde está el lugar.');
     } finally {
       setBuscando(false);
     }

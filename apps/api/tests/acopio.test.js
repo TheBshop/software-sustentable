@@ -101,8 +101,19 @@ describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
     const res = await request(app).get('/api/public/acopio/puntos');
     expect(res.status).toBe(200);
     const club = res.body.items.find((p) => p.nombre === 'Club Echagüe');
-    expect(club).toMatchObject({ kgRecuperados: 8, vecinos: 2, horario: 'Sábados 9 a 12' });
+    expect(club).toMatchObject({ kgRecuperados: 8, vecinos: 2, horario: 'Sábados 9 a 12', recibe: [{ id: 'secos', especial: false }] });
     expect(club.codigo).toBeUndefined();
+  });
+
+  it('la cooperativa marca la ubicación y el contenedor especial del lugar', async () => {
+    const res = await request(app).patch(`/api/acopio/puntos/${punto._id}`).set(ctx.as(NV)).send({ lat: -31.74, lng: -60.52, recibe: ['secos', 'pilas', 'aceite'] });
+    expect(res.status).toBe(200);
+    const pub = await request(app).get('/api/public/acopio/puntos');
+    const club = pub.body.items.find((p) => p.nombre === 'Club Echagüe');
+    expect(club).toMatchObject({ lat: -31.74 });
+    expect(club.recibe.filter((r) => r.especial).map((r) => r.id)).toEqual(['pilas', 'aceite']);
+    const malo = await request(app).patch(`/api/acopio/puntos/${punto._id}`).set(ctx.as(NV)).send({ recibe: ['uranio'] });
+    expect(malo.status).toBe(400);
   });
 
   it('la página de impacto suma los kilos pesados por material, sin datos personales', async () => {

@@ -58,6 +58,11 @@ export default function Ciudad({ ciudad = 'parana' }) {
                 <h3 style={{ margin: '0 0 4px', fontSize: 17 }}>{p.nombre}</h3>
                 <p className="muted" style={{ margin: '0 0 6px', fontSize: 14 }}>{[TIPO[p.tipo] ?? 'Punto', p.direccion].filter(Boolean).join(' · ')}</p>
                 {p.horario && <p style={{ margin: '0 0 6px', fontSize: 14 }}>{p.horario}</p>}
+                {p.recibe?.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 8px' }}>
+                    {p.recibe.map((r) => <span key={r.id} style={{ fontSize: 12, borderRadius: 99, padding: '2px 8px', background: r.especial ? '#ede9fe' : '#e6f4f1', color: r.especial ? '#5b21b6' : '#0b5a54', fontWeight: 600 }}>{r.label}</span>)}
+                  </div>
+                )}
                 <p style={{ margin: 0, fontSize: 14 }}><strong>{fmt(p.kgRecuperados)} kg</strong> recuperados</p>
               </article>
             ))}

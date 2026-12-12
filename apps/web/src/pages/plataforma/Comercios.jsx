@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { api, fmtFecha } from '../../api.js';
 import { useLoad, ErrorMsg } from '../../ui.jsx';
 
-const SelectorUbicacion = lazy(() => import('./SelectorUbicacion.jsx'));
+const SelectorUbicacion = lazy(() => import('../../components/SelectorUbicacion.jsx'));
 
 const RUBRO = {
   almacen: 'Almacén', verduleria: 'Verdulería', panaderia: 'Panadería', carniceria: 'Carnicería', dietetica: 'Dietética',

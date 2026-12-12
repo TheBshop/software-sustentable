@@ -8,7 +8,7 @@ import { HttpError } from '../../middleware/error.js';
 import { requireRole } from '../../middleware/auth.js';
 import { runWithTenant, runWithoutTenant } from '../../lib/tenancy.js';
 import { Organization } from '../organizations/organization.model.js';
-import { PuntoAcopio, LoteAcopio, EntregaVecino, TIPOS_PUNTO, MATERIALES_ENTREGA } from './acopio.model.js';
+import { PuntoAcopio, LoteAcopio, EntregaVecino, TIPOS_PUNTO, MATERIALES_ENTREGA, RECIBE, ESPECIALES } from './acopio.model.js';
 import { ComercioAdherido } from '../comercios/comercio.model.js';
 import { loteAbierto, pesarLote } from './acopio.service.js';
 import { TAMANOS, PUNTOS_POR_KG, MATERIALES, volumenDe, puntosEstimados } from './reparto.js';
@@ -30,9 +30,10 @@ const puntoInput = z.object({
   lat: z.number().nullish(),
   lng: z.number().nullish(),
   activo: z.boolean().optional(),
+  recibe: z.array(z.enum(Object.keys(RECIBE))).optional(),
 });
 
-acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES, tipos: TIPOS_PUNTO }); });
+acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES, tipos: TIPOS_PUNTO, recibe: RECIBE, especiales: ESPECIALES }); });
 
 acopioRouter.get('/puntos', async (_req, res) => {
   const puntos = await PuntoAcopio.find().sort('nombre').lean();
@@ -178,7 +179,7 @@ entregasVecinoRouter.get('/entregas', async (req, res) => {
 export const acopioPublicoRouter = Router();
 
 acopioPublicoRouter.get('/puntos', async (_req, res) => {
-  const puntos = await PuntoAcopio.find({ activo: true }).select('nombre tipo direccion horario lat lng coop').lean();
+  const puntos = await PuntoAcopio.find({ activo: true }).select('nombre tipo direccion horario lat lng coop recibe').lean();
   const kilos = await EntregaVecino.aggregate([
     { $match: { estado: 'validada' } },
     { $group: { _id: '$punto', kg: { $sum: '$kgAsignados' }, vecinos: { $addToSet: '$usuario' } } },
@@ -190,6 +191,7 @@ acopioPublicoRouter.get('/puntos', async (_req, res) => {
     const k = porPunto.get(String(p._id));
     return {
       nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, horario: p.horario, lat: p.lat, lng: p.lng,
+      recibe: (p.recibe?.length ? p.recibe : ['secos']).map((r) => ({ id: r, label: RECIBE[r] ?? r, especial: ESPECIALES.includes(r) })),
       cooperativa: nombreCoop.get(String(p.coop)) ?? null,
       kgRecuperados: Math.round((k?.kg ?? 0) * 10) / 10,
       vecinos: k?.vecinos.length ?? 0,

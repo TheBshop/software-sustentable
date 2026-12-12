@@ -1,11 +1,20 @@
 // "¿Dónde va esto?": buscador de objetos de uso diario con su destino y, si se recicla, los puntos que suma.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Marco from './Marco.jsx';
+import Marco, { traer } from './Marco.jsx';
 import { GUIA, ESTADO, DESTINO, PUNTOS_POR_KG, buscar } from './guia.js';
+
+// Objetos de la guía que algún lugar de entrega puede recibir en un contenedor especial
+const RECIBE_POR_OBJETO = {
+  'Pilas y baterías': 'pilas', 'Aceite de cocina usado': 'aceite', 'Celulares y computadoras': 'electronicos',
+  'Ropa y telas': 'textil', 'Tapitas de plástico': 'tapitas',
+};
 
 export default function DondeVa() {
   const [q, setQ] = useState('');
+  const [lugares, setLugares] = useState([]);
+  useEffect(() => { traer('/api/public/acopio/puntos').then((d) => setLugares(d?.items ?? [])); }, []);
+  const quienRecibe = (nombre) => { const k = RECIBE_POR_OBJETO[nombre]; return k ? lugares.filter((l) => l.recibe?.some((r) => r.id === k)) : []; };
   const resultados = useMemo(() => buscar(q), [q]);
   const grupos = useMemo(() => {
     const m = new Map();
@@ -42,6 +51,9 @@ export default function DondeVa() {
                   </div>
                   <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>{it.t}</p>
                   <p className="muted" style={{ margin: 0, fontSize: 13 }}>{DESTINO[it.d]}{pts && it.e !== 'no' ? ` · ${pts} puntos por kg` : ''}</p>
+                  {quienRecibe(it.n).length > 0 && (
+                    <p style={{ margin: 0, fontSize: 13, color: '#5b21b6', fontWeight: 600 }}>Lo reciben: {quienRecibe(it.n).map((l) => l.nombre).join(', ')} · <Link to="/parana">ver en el mapa</Link></p>
+                  )}
                 </article>
               );
             })}
