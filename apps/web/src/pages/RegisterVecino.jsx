@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, setToken, setUser } from '../api.js';
 
-// Solo se vuelve a páginas propias conocidas (QR de un punto de acopio)
+// Solo se vuelve a páginas propias conocidas (QR de un lugar de entrega)
 const volverSeguro = (v) => (/^\/entregar\/[a-z0-9]+$/.test(v ?? '') ? v : null);
 
 const PROVINCIAS = [
@@ -56,7 +56,7 @@ export default function RegisterVecino() {
       <section className="login-hero">
         <span className="eyebrow">Gestión RSU</span>
         <h1>Sumate como vecino</h1>
-        <p>Gratis. Separá en casa, llevalo a un punto del barrio y mirá a dónde va.</p>
+        <p>Gratis. Separá en casa, llevalo a un lugar de entrega del barrio y mirá a dónde va.</p>
         <ul>
           <li>Registrá tus entregas escaneando el QR del punto</li>
           <li>Mirá los kilos reales que pesó la cooperativa</li>

@@ -1,8 +1,11 @@
 // Puntos de acopio (clubes, escuelas, comercios) con QR y pesaje de lotes que valida los puntos de los vecinos.
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { api } from '../../api.js';
 
 // De menor a mayor puntos por kg (mismo orden que la API)
+const SelectorUbicacion = lazy(() => import('../../components/SelectorUbicacion.jsx'));
+const RECIBE = { secos: 'Reciclables secos', vidrio: 'Vidrio', tapitas: 'Tapitas', pilas: 'Pilas y baterías', aceite: 'Aceite de cocina usado', electronicos: 'Electrónicos chicos', textil: 'Ropa y textiles' };
+const ESPECIALES = ['pilas', 'aceite', 'electronicos', 'textil'];
 const MATERIAL = { vidrio: 'Vidrio', mezcla: 'Mezcla', carton_papel: 'Cartón y papel', metal: 'Hojalata y metal', plastico: 'Plástico', aluminio: 'Aluminio' };
 const TAMANO = { bolsa_chica: 'Bolsa chica', caja: 'Caja', bolsa_consorcio: 'Bolsa de consorcio' };
 const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 'Vecinal', otro: 'Otro' };
@@ -31,7 +34,10 @@ export default function Acopio() {
     e.preventDefault();
     setError(null);
     try {
-      await api('/acopio/puntos', { method: 'POST', body: nuevo });
+      const { _id, nombre, tipo, direccion, horario, lat, lng, recibe } = nuevo;
+      const body = { nombre, tipo, direccion, horario, lat: lat ?? null, lng: lng ?? null, recibe };
+      if (_id) await api(`/acopio/puntos/${_id}`, { method: 'PATCH', body });
+      else await api('/acopio/puntos', { method: 'POST', body });
       setNuevo(null);
       cargar();
     } catch (err) { setError(err.message); }
@@ -58,7 +64,7 @@ export default function Acopio() {
         <h2 style={{ margin: 0 }}>Puntos de acopio</h2>
         <nav className="tb-tabs" role="tablist">
           <button role="tab" aria-selected={vista === 'lotes'} type="button" className={vista === 'lotes' ? 'active' : ''} onClick={() => setVista('lotes')}>Lotes y pesaje</button>
-          <button role="tab" aria-selected={vista === 'puntos'} type="button" className={vista === 'puntos' ? 'active' : ''} onClick={() => setVista('puntos')}>Puntos y QR</button>
+          <button role="tab" aria-selected={vista === 'puntos'} type="button" className={vista === 'puntos' ? 'active' : ''} onClick={() => setVista('puntos')}>Lugares y QR</button>
         </nav>
       </div>
       <p className="muted" style={{ marginTop: 0 }}>Los vecinos escanean el QR del punto y declaran qué dejan. Cuando retirás y pesás el lote, los kilos netos se reparten entre sus entregas según el tamaño declarado y se les acreditan los puntos.</p>
@@ -66,9 +72,9 @@ export default function Acopio() {
 
       {vista === 'puntos' && (
         <>
-          {!nuevo && <button onClick={() => setNuevo({ nombre: '', tipo: 'club', direccion: '', horario: '' })}>Nuevo punto</button>}
+          {!nuevo && <button onClick={() => setNuevo({ nombre: '', tipo: 'club', direccion: '', horario: '', lat: null, lng: null, recibe: ['secos'] })}>Nuevo lugar de entrega</button>}
           {nuevo && (
-            <form className="card" onSubmit={crearPunto} style={{ display: 'grid', gap: 10, maxWidth: 520 }}>
+            <form key={nuevo._id ?? "nuevo"} className="card" onSubmit={crearPunto} style={{ display: 'grid', gap: 10, maxWidth: 640 }}>
               <label>Nombre<input value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} required placeholder="Club Echagüe" /></label>
               <label>Tipo
                 <select value={nuevo.tipo} onChange={(e) => setNuevo({ ...nuevo, tipo: e.target.value })}>
@@ -77,8 +83,22 @@ export default function Acopio() {
               </label>
               <label>Dirección<input value={nuevo.direccion} onChange={(e) => setNuevo({ ...nuevo, direccion: e.target.value })} /></label>
               <label>Días y horario de entrega<input value={nuevo.horario} onChange={(e) => setNuevo({ ...nuevo, horario: e.target.value })} placeholder="Sábados de 9 a 12" /></label>
+              <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+                <legend style={{ fontWeight: 600, marginBottom: 6 }}>Qué recibe</legend>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
+                  {Object.entries(RECIBE).map(([k, l]) => (
+                    <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 400 }}>
+                      <input type="checkbox" checked={nuevo.recibe?.includes(k) ?? false} onChange={() => setNuevo((x) => ({ ...x, recibe: x.recibe?.includes(k) ? x.recibe.filter((r) => r !== k) : [...(x.recibe ?? []), k] }))} />
+                      {l}{ESPECIALES.includes(k) ? ' (contenedor especial)' : ''}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <Suspense fallback={<p className="muted">Cargando mapa…</p>}>
+                <SelectorUbicacion lat={nuevo.lat} lng={nuevo.lng} direccion={nuevo.direccion} ciudad="Paraná" onCambio={(u) => setNuevo((x) => ({ ...x, ...u }))} />
+              </Suspense>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="submit">Crear</button>
+                <button type="submit">{nuevo._id ? 'Guardar' : 'Crear'}</button>
                 <button type="button" className="secondary" onClick={() => setNuevo(null)}>Cancelar</button>
               </div>
             </form>
@@ -91,8 +111,12 @@ export default function Acopio() {
                   <strong>{p.nombre}</strong> <span className="muted">· {TIPO[p.tipo]}</span>
                   <div className="muted" style={{ fontSize: 13 }}>{[p.direccion, p.horario].filter(Boolean).join(' · ') || 'Sin dirección ni horario'}</div>
                   <div className="muted" style={{ fontSize: 13 }}>{p.loteAbierto ? `Lote abierto ${p.loteAbierto.codigo ?? ''}: ${p.loteAbierto.entregas} entregas` : 'Sin entregas pendientes'}</div>
+                  <div style={{ fontSize: 13 }}>{(p.recibe?.length ? p.recibe : ['secos']).map((r) => RECIBE[r]).join(' · ')}{p.lat == null ? <strong style={{ color: '#b45309' }}> · Sin ubicar en el mapa</strong> : ''}</div>
                 </div>
-                <button className="secondary sm" onClick={() => verCartel(p)}>Cartel con QR</button>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button className="secondary sm" onClick={() => setNuevo({ ...p, recibe: p.recibe?.length ? p.recibe : ['secos'] })}>Editar y ubicar</button>
+                  <button className="secondary sm" onClick={() => verCartel(p)}>Cartel con QR</button>
+                </div>
               </div>
             ))}
           </div>

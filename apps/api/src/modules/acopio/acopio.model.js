@@ -7,6 +7,18 @@ const { ObjectId } = mongoose.Schema.Types;
 export const TIPOS_PUNTO = ['club', 'escuela', 'comercio', 'vecinal', 'otro'];
 export const MATERIALES_ENTREGA = MATERIALES.map((m) => m.id);
 
+/** Qué recibe un lugar de entrega: reciclables secos y, si tiene contenedor especial, residuos especiales. */
+export const RECIBE = {
+  secos: 'Reciclables secos',
+  vidrio: 'Vidrio',
+  tapitas: 'Tapitas',
+  pilas: 'Pilas y baterías',
+  aceite: 'Aceite de cocina usado',
+  electronicos: 'Electrónicos chicos',
+  textil: 'Ropa y textiles',
+};
+export const ESPECIALES = ['pilas', 'aceite', 'electronicos', 'textil'];
+
 // Punto de acopio (club, escuela, comercio) con un QR fijo. Lo administra la cooperativa que retira.
 const puntoSchema = new mongoose.Schema({
   nombre: { type: String, required: true, trim: true },
@@ -16,6 +28,7 @@ const puntoSchema = new mongoose.Schema({
   lat: Number,
   lng: Number,
   codigo: { type: String, required: true }, // va en el QR: /entregar/<codigo>
+  recibe: { type: [{ type: String, enum: Object.keys(RECIBE) }], default: ['secos'] },
   activo: { type: Boolean, default: true },
 }, { timestamps: true });
 puntoSchema.plugin(tenantPlugin);

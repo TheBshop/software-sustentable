@@ -1,10 +1,12 @@
 // Administración de la plataforma: alta de organizaciones y sus usuarios, reset de contraseñas,
 // baja de organizaciones. Lo usan los usuarios `superadmin` de la organización "Plataforma".
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { api, fmtFecha, getUser, logout } from '../../api.js';
 import { useLoad, ErrorMsg, ConfirmButton } from '../../ui.jsx';
 import Ayuda from '../../shell/Ayuda.jsx';
 import { Icono } from '../../shell/Shell.jsx';
+
+const Comercios = lazy(() => import('./Comercios.jsx'));
 
 const TIPOS = { cooperativa: 'Cooperativa', recicladora: 'Empresa recicladora', municipio: 'Municipio' };
 const PROVINCIAS = [
@@ -227,6 +229,7 @@ export default function Plataforma() {
     return q ? items.filter((o) => o.nombre.toLowerCase().includes(q) || (o.cuit ?? '').includes(q)) : items;
   }, [data, filtro]);
   const iniciales = (user?.nombre ?? 'P').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  const [seccion, setSeccion] = useState('orgs');
 
   return (
     <div className="shell">
@@ -236,14 +239,15 @@ export default function Plataforma() {
         </div>
         <nav>
           <span className="nav-sec">Administración</span>
-          <a className="active"><Icono n="comercial" /><span className="nav-txt">Organizaciones</span></a>
+          <a className={seccion === 'orgs' ? 'active' : ''} href="#" onClick={(e) => { e.preventDefault(); setSeccion('orgs'); }}><Icono n="comercial" /><span className="nav-txt">Organizaciones</span></a>
+          <a className={seccion === 'comercios' ? 'active' : ''} href="#" onClick={(e) => { e.preventDefault(); setSeccion('comercios'); }}><Icono n="comercial" /><span className="nav-txt">Comercios adheridos</span></a>
         </nav>
         <button type="button" className="side-salir" onClick={logout}><Icono n="salir" /><span className="nav-txt">Salir</span></button>
       </aside>
       <div className="contenido">
         <header className="appbar">
           <div className="appbar-in">
-            <div className="migas"><b>Organizaciones</b></div>
+            <div className="migas"><b>{seccion === 'comercios' ? 'Comercios adheridos' : 'Organizaciones'}</b></div>
             <span className="org">
               <span className="org-av">{iniciales}</span>
               <span className="org-t"><b>Plataforma</b><span>{user?.nombre} · superadmin</span></span>
@@ -251,6 +255,7 @@ export default function Plataforma() {
           </div>
         </header>
         <main>
+          {seccion === 'comercios' ? <Suspense fallback={<p className="muted">Cargando…</p>}><Comercios /></Suspense> : (
           <div className="stack">
             <ErrorMsg error={error} />
             <div className="page-h">
@@ -272,6 +277,7 @@ export default function Plataforma() {
               </table>
             </div>
           </div>
+          )}
         </main>
       </div>
     </div>

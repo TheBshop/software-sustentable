@@ -8,7 +8,8 @@ import { HttpError } from '../../middleware/error.js';
 import { requireRole } from '../../middleware/auth.js';
 import { runWithTenant, runWithoutTenant } from '../../lib/tenancy.js';
 import { Organization } from '../organizations/organization.model.js';
-import { PuntoAcopio, LoteAcopio, EntregaVecino, TIPOS_PUNTO, MATERIALES_ENTREGA } from './acopio.model.js';
+import { PuntoAcopio, LoteAcopio, EntregaVecino, TIPOS_PUNTO, MATERIALES_ENTREGA, RECIBE, ESPECIALES } from './acopio.model.js';
+import { ComercioAdherido } from '../comercios/comercio.model.js';
 import { loteAbierto, pesarLote } from './acopio.service.js';
 import { TAMANOS, PUNTOS_POR_KG, MATERIALES, volumenDe, puntosEstimados } from './reparto.js';
 
@@ -29,9 +30,10 @@ const puntoInput = z.object({
   lat: z.number().nullish(),
   lng: z.number().nullish(),
   activo: z.boolean().optional(),
+  recibe: z.array(z.enum(Object.keys(RECIBE))).optional(),
 });
 
-acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES, tipos: TIPOS_PUNTO }); });
+acopioRouter.get('/config', (_req, res) => { res.json({ tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG, materiales: MATERIALES, tipos: TIPOS_PUNTO, recibe: RECIBE, especiales: ESPECIALES }); });
 
 acopioRouter.get('/puntos', async (_req, res) => {
   const puntos = await PuntoAcopio.find().sort('nombre').lean();
@@ -140,7 +142,9 @@ entregasVecinoRouter.post('/entregas', async (req, res) => {
 /** Entregas del vecino y su saldo: pendientes (estimado) y validados (con kilos reales). */
 entregasVecinoRouter.get('/entregas', async (req, res) => {
   const items = await runWithoutTenant(async () => await EntregaVecino.find({ usuario: req.user.sub }).sort('-createdAt').limit(100)
-    .populate('punto', 'nombre').populate('lote', 'codigo estado pesadoEn').lean());
+    .populate('punto', 'nombre').populate('lote', 'codigo estado pesadoEn pesos').lean());
+  const coops = await Organization.find({ _id: { $in: [...new Set(items.map((e) => String(e.coop)))] } }).select('nombre').lean();
+  const nombreCoop = new Map(coops.map((c) => [String(c._id), c.nombre]));
 
   // Totales sobre todas las entregas (no solo las últimas 100 del listado)
   const grupos = await runWithoutTenant(async () => await EntregaVecino.aggregate([
@@ -163,6 +167,8 @@ entregasVecinoRouter.get('/entregas', async (req, res) => {
     items: items.map((e) => ({
       _id: e._id, fecha: e.createdAt, punto: e.punto?.nombre, materiales: e.materiales, tamano: e.tamano, cantidad: e.cantidad,
       estado: e.estado, kg: e.kgAsignados ?? null, puntos: e.puntos, lote: e.lote?.codigo, pesadoEn: e.lote?.pesadoEn ?? null,
+      cooperativa: nombreCoop.get(String(e.coop)) ?? null,
+      materialesLote: (e.lote?.pesos ?? []).map((p) => MATERIALES.find((m) => m.id === p.material)?.label ?? p.material),
     })),
   });
 });
@@ -173,7 +179,7 @@ entregasVecinoRouter.get('/entregas', async (req, res) => {
 export const acopioPublicoRouter = Router();
 
 acopioPublicoRouter.get('/puntos', async (_req, res) => {
-  const puntos = await PuntoAcopio.find({ activo: true }).select('nombre tipo direccion horario lat lng coop').lean();
+  const puntos = await PuntoAcopio.find({ activo: true }).select('nombre tipo direccion horario lat lng coop recibe').lean();
   const kilos = await EntregaVecino.aggregate([
     { $match: { estado: 'validada' } },
     { $group: { _id: '$punto', kg: { $sum: '$kgAsignados' }, vecinos: { $addToSet: '$usuario' } } },
@@ -185,6 +191,7 @@ acopioPublicoRouter.get('/puntos', async (_req, res) => {
     const k = porPunto.get(String(p._id));
     return {
       nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, horario: p.horario, lat: p.lat, lng: p.lng,
+      recibe: (p.recibe?.length ? p.recibe : ['secos']).map((r) => ({ id: r, label: RECIBE[r] ?? r, especial: ESPECIALES.includes(r) })),
       cooperativa: nombreCoop.get(String(p.coop)) ?? null,
       kgRecuperados: Math.round((k?.kg ?? 0) * 10) / 10,
       vecinos: k?.vecinos.length ?? 0,
@@ -192,4 +199,49 @@ acopioPublicoRouter.get('/puntos', async (_req, res) => {
   }).sort((a, b) => b.kgRecuperados - a.kgRecuperados);
   res.set('Cache-Control', 'public, max-age=300');
   res.json({ items });
+});
+
+/** Impacto acumulado, con los kilos que pesaron las cooperativas (página /impacto). */
+acopioPublicoRouter.get('/impacto', async (_req, res) => {
+  const desde = new Date();
+  desde.setMonth(desde.getMonth() - 11, 1);
+  desde.setHours(0, 0, 0, 0);
+  const [totales] = await LoteAcopio.aggregate([
+    { $match: { estado: 'pesado' } },
+    { $group: { _id: null, lotes: { $sum: 1 }, netoKg: { $sum: '$netoKg' }, rechazoKg: { $sum: '$rechazoKg' } } },
+  ]);
+  const porMaterial = await LoteAcopio.aggregate([
+    { $match: { estado: 'pesado' } },
+    { $unwind: '$pesos' },
+    { $group: { _id: '$pesos.material', kg: { $sum: '$pesos.kg' } } },
+  ]);
+  const porMes = await LoteAcopio.aggregate([
+    { $match: { estado: 'pesado', pesadoEn: { $gte: desde } } },
+    { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$pesadoEn', timezone: 'America/Argentina/Buenos_Aires' } }, kg: { $sum: '$netoKg' } } },
+    { $sort: { _id: 1 } },
+  ]);
+  const [vecinos] = await EntregaVecino.aggregate([
+    { $match: { estado: 'validada' } },
+    { $group: { _id: null, usuarios: { $addToSet: '$usuario' }, entregas: { $sum: 1 }, puntos: { $sum: '$puntos' } } },
+  ]);
+  const puntosActivos = await PuntoAcopio.countDocuments({ activo: true });
+  const comercios = await ComercioAdherido.countDocuments({ activo: true });
+
+  const r1 = (n) => Math.round((n ?? 0) * 10) / 10;
+  const orden = new Map(MATERIALES.map((m, i) => [m.id, i]));
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({
+    kgRecuperados: r1(totales?.netoKg),
+    kgRechazados: r1(totales?.rechazoKg),
+    lotes: totales?.lotes ?? 0,
+    vecinos: vecinos?.usuarios.length ?? 0,
+    entregas: vecinos?.entregas ?? 0,
+    puntosRepartidos: vecinos?.puntos ?? 0,
+    puntosDeEntrega: puntosActivos,
+    comerciosAdheridos: comercios,
+    porMaterial: porMaterial
+      .map((m) => ({ material: m._id, label: MATERIALES.find((x) => x.id === m._id)?.label ?? m._id, kg: r1(m.kg) }))
+      .sort((a, b) => b.kg - a.kg || (orden.get(a.material) ?? 99) - (orden.get(b.material) ?? 99)),
+    porMes: porMes.map((m) => ({ mes: m._id, kg: r1(m.kg) })),
+  });
 });
