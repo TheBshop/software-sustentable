@@ -24,7 +24,7 @@ const PERFILES = [
 ];
 
 const PASOS = [
-  { t: '1. Separá en casa', s: 'Cartón, papel, plástico, vidrio y latas: limpios y secos. ¿No sabés dónde va algo? Sacale una foto y te lo decimos.' },
+  { t: '1. Separá en casa', s: 'Cartón, papel, plástico, vidrio y latas: limpios y secos. ¿No sabés dónde va algo? Fijate en la guía.' },
   { t: '2. Llevalo a un lugar de entrega', s: 'Dejalo en un club, escuela o comercio del barrio y escaneá el QR. Tu entrega queda registrada.' },
   { t: '3. Mirá a dónde fue', s: 'La cooperativa lo pesa y te avisa cuántos kilos recuperaste. Nada se mezcla: cada lote tiene su código.' },
   { t: '4. Sumá beneficios', s: 'Tus kilos se convierten en puntos para canjear en comercios adheridos o para sumarle a tu club.' },
