@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import GuiaReciclaje from './publico/GuiaReciclaje.jsx';
 import { useNavigate } from 'react-router-dom';
 import { api, apiForm, getUser, getToken, logout } from '../api.js';
 import InicioVecino from './vecino/InicioVecino.jsx';
@@ -227,8 +228,8 @@ export default function Vecino() {
             {/* Quick actions */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <button onClick={() => setVista('identificar')} style={{ ...btn, padding: 20, fontSize: 15, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
-                <span style={{ fontSize: 24 }}>📷</span>
-                Identificar residuos
+                <span style={{ fontSize: 24 }}>♻️</span>
+                ¿Dónde va cada residuo?
               </button>
               <button onClick={() => { setVista('retiros'); setCreandoRetiro(true); }} style={{ ...btnSec, padding: 20, fontSize: 15, borderRadius: 12, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
                 <span style={{ fontSize: 24 }}>🚛</span>
@@ -255,98 +256,8 @@ export default function Vecino() {
           </>
         )}
 
-        {/* ======== IDENTIFICAR ======== */}
-        {vista === 'identificar' && (
-          <>
-            {!preview && (
-              <div style={{ border: '2px dashed var(--borde, #e2e8ea)', borderRadius: 12, padding: 32, textAlign: 'center', background: '#fff' }}>
-                <p style={{ fontSize: 15, marginBottom: 12 }}>Sacale una foto a tus residuos</p>
-                <label style={{ display: 'inline-block', ...btn, padding: '12px 24px', cursor: 'pointer' }}>
-                  Abrir cámara
-                  <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onFoto} style={{ display: 'none' }} />
-                </label>
-                <p style={{ fontSize: 12, color: 'var(--gris, #5f7177)', marginTop: 8 }}>También podés elegir una foto de la galería</p>
-              </div>
-            )}
-
-            {preview && (
-              <div style={{ ...card, overflow: 'hidden', padding: 0 }}>
-                <img src={preview} alt="Foto" style={{ width: '100%', maxHeight: 300, objectFit: 'cover' }} />
-                <div style={{ padding: 16, display: 'flex', gap: 8 }}>
-                  {!resultado && (
-                    <>
-                      <button onClick={analizar} disabled={analizando} style={{ flex: 1, ...btn }}>{analizando ? 'Analizando…' : 'Identificar residuos'}</button>
-                      <button onClick={limpiarFoto} style={btnSec}>✕</button>
-                    </>
-                  )}
-                  {resultado && <button onClick={limpiarFoto} style={{ flex: 1, ...btn }}>Nueva foto</button>}
-                </div>
-              </div>
-            )}
-
-            {resultado && (
-              <div style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 style={{ margin: 0, fontSize: 16 }}>Resultado del análisis</h3>
-                  <span style={{ fontSize: 13, color: 'var(--gris)' }}>~{fmtKg(resultado.pesoEstimadoKg)} kg | CO₂ ~{fmtKg(resultado.co2EvitadoKg)} kg</span>
-                </div>
-                {resultado.items?.map((it, i) => {
-                  const contenedor = it.contenedor || it.guia?.contenedor;
-                  const colorCont = CONTENEDOR_COLOR[contenedor] || '#374151';
-                  return (
-                    <div key={i} style={{ padding: 12, borderRadius: 10, background: '#fff', border: '1px solid var(--borde, #e2e8ea)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <b style={{ fontSize: 15 }}>{it.tipo || it.material}</b>
-                        <div style={{ display: 'flex', gap: 4 }}>
-                          {it.peligroso && <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 20, background: '#fef2f2', color: '#991b1b' }}>Peligroso</span>}
-                          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 20, background: it.reciclable ? '#dcfce7' : '#fef2f2', color: it.reciclable ? '#166534' : '#991b1b' }}>
-                            {it.reciclable ? 'Reciclable' : 'No reciclable'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Contenedor */}
-                      {contenedor && (
-                        <div style={{ padding: 10, borderRadius: 8, background: colorCont + '12', border: `1px solid ${colorCont}30`, display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <div style={{ width: 36, height: 36, borderRadius: 8, background: colorCont, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 16, flexShrink: 0 }}>🗑️</div>
-                          <div>
-                            <b style={{ fontSize: 14, color: colorCont }}>{contenedor}</b>
-                            {it.consejo && <p style={{ margin: '2px 0 0', fontSize: 13, color: '#374151' }}>{it.consejo}</p>}
-                            {!it.consejo && it.guia?.instruccion && <p style={{ margin: '2px 0 0', fontSize: 13, color: '#374151' }}>{it.guia.instruccion}</p>}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Reutilización */}
-                      {it.reutilizacion && (
-                        <div style={{ padding: 10, borderRadius: 8, background: '#fef9c3', border: '1px solid #fde047', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                          <span style={{ fontSize: 16, flexShrink: 0 }}>💡</span>
-                          <div>
-                            <b style={{ fontSize: 13, color: '#854d0e' }}>Idea de reutilización</b>
-                            <p style={{ margin: '2px 0 0', fontSize: 13, color: '#713f12' }}>{it.reutilizacion}</p>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Info adicional */}
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--gris)' }}>
-                        {it.material && <span>Material: {it.material}</span>}
-                        {it.cantidad_estimada && <span>· Cant: {it.cantidad_estimada}</span>}
-                        {it.estado && <span>· Estado: {it.estado}</span>}
-                      </div>
-                    </div>
-                  );
-                })}
-                {resultado.observaciones && <p style={{ fontSize: 13, color: 'var(--gris)', margin: 0 }}>{resultado.observaciones}</p>}
-                {resultado.recomendacion && (
-                  <div style={{ padding: 10, borderRadius: 8, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-                    <span style={{ fontSize: 13 }}>💡 {resultado.recomendacion}</span>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
+        {/* ======== ¿DÓNDE VA? (guía) ======== */}
+        {vista === 'identificar' && <GuiaReciclaje enApp />}
 
         {/* ======== HISTORIAL ======== */}
         {vista === 'historial' && (
