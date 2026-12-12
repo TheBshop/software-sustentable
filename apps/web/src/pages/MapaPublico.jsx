@@ -1,4 +1,4 @@
-// Mapa público de comercios adheridos y puntos de entrega. Se carga aparte (lazy) para no sumar Leaflet al inicio.
+// Mapa público de comercios adheridos y lugares de entrega. Se carga aparte (lazy) para no sumar Leaflet al inicio.
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -34,7 +34,7 @@ export default function MapaPublico({ comercios = [], puntos = [] }) {
       agregar(c.lat, c.lng, '#d97706', `<strong>${esc(c.nombre)}</strong><br>${esc(c.beneficio)} · ${esc(c.puntos)} puntos${c.direccion ? `<br><span style="color:#6b7280">${esc(c.direccion)}</span>` : ''}${c.condiciones ? `<br><span style="color:#6b7280;font-size:12px">${esc(c.condiciones)}</span>` : ''}`);
     }
     for (const p of puntos) {
-      agregar(p.lat, p.lng, '#0f766e', `<strong>${esc(p.nombre)}</strong><br>Punto de entrega${p.horario ? ` · ${esc(p.horario)}` : ''}${p.direccion ? `<br><span style="color:#6b7280">${esc(p.direccion)}</span>` : ''}`);
+      agregar(p.lat, p.lng, '#0f766e', `<strong>${esc(p.nombre)}</strong><br>Lugar de entrega${p.horario ? ` · ${esc(p.horario)}` : ''}${p.direccion ? `<br><span style="color:#6b7280">${esc(p.direccion)}</span>` : ''}`);
     }
     if (marcas.length > 1) mapa.current.fitBounds(marcas, { padding: [30, 30], maxZoom: 15 });
     else if (marcas.length === 1) mapa.current.setView(marcas[0], 15);
@@ -45,7 +45,7 @@ export default function MapaPublico({ comercios = [], puntos = [] }) {
       <div ref={nodo} style={{ height: 380, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--borde, #e2e8ea)' }} />
       <div style={{ display: 'flex', gap: 16, fontSize: 13, marginTop: 8, color: 'var(--gris, #6b7280)' }}>
         <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 99, background: '#d97706', marginRight: 6 }} />Comercios adheridos</span>
-        <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 99, background: '#0f766e', marginRight: 6 }} />Puntos de entrega</span>
+        <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 99, background: '#0f766e', marginRight: 6 }} />Lugares de entrega</span>
       </div>
     </div>
   );

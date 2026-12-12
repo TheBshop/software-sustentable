@@ -16,7 +16,7 @@ export default function DondeVa() {
   return (
     <Marco titulo="¿Dónde va esto?" descripcion="Buscá cualquier objeto y te decimos si se recicla, cómo prepararlo y dónde llevarlo en Paraná.">
       <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(30px, 5vw, 44px)' }}>¿Dónde va esto?</h1>
-      <p className="muted" style={{ margin: '0 0 20px', maxWidth: 640 }}>Buscá un objeto y te decimos si se recicla, cómo prepararlo y dónde llevarlo. Los reciclables se entregan en los <Link to="/parana">puntos de Paraná</Link> y suman puntos.</p>
+      <p className="muted" style={{ margin: '0 0 20px', maxWidth: 640 }}>Buscá un objeto y te decimos si se recicla, cómo prepararlo y dónde llevarlo. Los reciclables se entregan en los <Link to="/parana">lugares de entrega de Paraná</Link> y suman puntos.</p>
 
       <label style={{ display: 'block', maxWidth: 560 }}>
         <span className="sr-only" style={{ position: 'absolute', left: -9999 }}>Buscar un objeto</span>
@@ -51,7 +51,7 @@ export default function DondeVa() {
       {!resultados.length && (
         <p>No encontramos “{q}”. Probá con otra palabra, o <Link to="/register-vecino">creá tu cuenta</Link> y sacale una foto.</p>
       )}
-      <p className="muted" style={{ fontSize: 13, marginTop: 32 }}>Criterio general para Argentina. Cada cooperativa puede recibir más o menos materiales: ante la duda, consultá en tu punto de entrega. Para residuos especiales, consultá en la Municipalidad de Paraná dónde se reciben.</p>
+      <p className="muted" style={{ fontSize: 13, marginTop: 32 }}>Criterio general para Argentina. Cada cooperativa puede recibir más o menos materiales: ante la duda, consultá en tu lugar de entrega. Para residuos especiales, consultá en la Municipalidad de Paraná dónde se reciben.</p>
     </Marco>
   );
 }

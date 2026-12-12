@@ -1,4 +1,4 @@
-// Página que abre el QR de un punto de acopio: el vecino declara qué deja y queda pendiente hasta el pesaje.
+// Página que abre el QR de un lugar de entrega: el vecino declara qué deja y queda pendiente hasta el pesaje.
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getUser, getToken } from '../api.js';

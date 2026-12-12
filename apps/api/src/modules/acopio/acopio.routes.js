@@ -141,7 +141,9 @@ entregasVecinoRouter.post('/entregas', async (req, res) => {
 /** Entregas del vecino y su saldo: pendientes (estimado) y validados (con kilos reales). */
 entregasVecinoRouter.get('/entregas', async (req, res) => {
   const items = await runWithoutTenant(async () => await EntregaVecino.find({ usuario: req.user.sub }).sort('-createdAt').limit(100)
-    .populate('punto', 'nombre').populate('lote', 'codigo estado pesadoEn').lean());
+    .populate('punto', 'nombre').populate('lote', 'codigo estado pesadoEn pesos').lean());
+  const coops = await Organization.find({ _id: { $in: [...new Set(items.map((e) => String(e.coop)))] } }).select('nombre').lean();
+  const nombreCoop = new Map(coops.map((c) => [String(c._id), c.nombre]));
 
   // Totales sobre todas las entregas (no solo las últimas 100 del listado)
   const grupos = await runWithoutTenant(async () => await EntregaVecino.aggregate([
@@ -164,6 +166,8 @@ entregasVecinoRouter.get('/entregas', async (req, res) => {
     items: items.map((e) => ({
       _id: e._id, fecha: e.createdAt, punto: e.punto?.nombre, materiales: e.materiales, tamano: e.tamano, cantidad: e.cantidad,
       estado: e.estado, kg: e.kgAsignados ?? null, puntos: e.puntos, lote: e.lote?.codigo, pesadoEn: e.lote?.pesadoEn ?? null,
+      cooperativa: nombreCoop.get(String(e.coop)) ?? null,
+      materialesLote: (e.lote?.pesos ?? []).map((p) => MATERIALES.find((m) => m.id === p.material)?.label ?? p.material),
     })),
   });
 });

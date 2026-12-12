@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, setToken, setUser, esOperador } from '../api.js';
 
-// Solo se vuelve a páginas propias conocidas (QR de un punto de acopio)
+// Solo se vuelve a páginas propias conocidas (QR de un lugar de entrega)
 const volverSeguro = (v) => (/^\/entregar\/[a-z0-9]+$/.test(v ?? '') ? v : null);
 
 export default function Login() {
@@ -41,7 +41,7 @@ export default function Login() {
         <div className="hero-features">
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-clasificacion.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Vecinos</strong>Entregá en un punto del barrio, mirá tus kilos y sumá beneficios</div>
+            <div className="hero-feat-text"><strong>Vecinos</strong>Entregá en un lugar de entrega del barrio, mirá tus kilos y sumá beneficios</div>
           </div>
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-contenedores.jpg" alt="" />
@@ -49,7 +49,7 @@ export default function Login() {
           </div>
           <div className="hero-feat">
             <img className="hero-feat-img" src="/bg-materiales.jpg" alt="" />
-            <div className="hero-feat-text"><strong>Comercios, clubes y municipios</strong>Beneficios, puntos de acopio y datos de lo que se recupera</div>
+            <div className="hero-feat-text"><strong>Comercios, clubes y municipios</strong>Beneficios, lugares de entrega y datos de lo que se recupera</div>
           </div>
         </div>
       </section>

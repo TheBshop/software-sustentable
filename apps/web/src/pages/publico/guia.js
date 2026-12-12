@@ -1,5 +1,5 @@
 // Guía "¿Dónde va esto?": objetos de uso diario, si se reciclan y dónde van.
-// e: 'si' (reciclable), 'depende', 'no'. d: destino — un material de los puntos de entrega
+// e: 'si' (reciclable), 'depende', 'no'. d: destino — un material de los lugares de entrega
 // (vidrio, carton_papel, metal, plastico, aluminio) o 'organico', 'especial', 'comun'.
 // Criterio general para Argentina; cada cooperativa puede aceptar más o menos materiales.
 
@@ -10,11 +10,11 @@ export const ESTADO = {
 };
 
 export const DESTINO = {
-  carton_papel: 'Punto de entrega · Cartón y papel',
-  plastico: 'Punto de entrega · Plástico',
-  vidrio: 'Punto de entrega · Vidrio',
-  metal: 'Punto de entrega · Latas de conserva y metal',
-  aluminio: 'Punto de entrega · Latas de aluminio',
+  carton_papel: 'Lugar de entrega · Cartón y papel',
+  plastico: 'Lugar de entrega · Plástico',
+  vidrio: 'Lugar de entrega · Vidrio',
+  metal: 'Lugar de entrega · Latas de conserva y metal',
+  aluminio: 'Lugar de entrega · Latas de aluminio',
   organico: 'Orgánicos: compost o residuos húmedos',
   especial: 'Residuo especial: punto de recepción municipal',
   comun: 'Residuos comunes (no reciclables)',
@@ -33,7 +33,7 @@ export const GUIA = [
     ['Sobres', 'si', 'carton_papel', 'Si tienen ventanita de plástico, sacala.'],
     ['Servilletas y papel de cocina usados', 'no', 'comun', 'Sucios no se reciclan. Si solo tienen restos de comida, pueden ir al compost.', 'pañuelos'],
     ['Ticket de compra', 'no', 'comun', 'El papel térmico no se recicla.', 'comprobante papel térmico'],
-    ['Envase de leche o jugo (Tetra Pak)', 'depende', 'carton_papel', 'Enjuagado y aplastado. No todas las cooperativas lo reciben: consultá en tu punto.', 'tetrabrik larga vida cartón multicapa'],
+    ['Envase de leche o jugo (Tetra Pak)', 'depende', 'carton_papel', 'Enjuagado y aplastado. No todas las cooperativas lo reciben: consultá en tu lugar de entrega.', 'tetrabrik larga vida cartón multicapa'],
     ['Vasos de papel de café', 'no', 'comun', 'Tienen una capa plástica por dentro.'],
   ]),
   ...g('Plástico', [
@@ -41,14 +41,14 @@ export const GUIA = [
     ['Bidón de lavandina o detergente', 'si', 'plastico', 'Enjuagado. Es PEAD, uno de los plásticos que mejor se paga.', 'pead envase limpieza'],
     ['Envase de shampoo o crema', 'si', 'plastico', 'Vaciado lo más posible.'],
     ['Tapitas de plástico', 'si', 'plastico', 'Juntalas en una botella. Muchas campañas solidarias también las reciben.', 'tapas'],
-    ['Bolsas de supermercado', 'depende', 'plastico', 'Limpias y secas, todas juntas en una bolsa. Consultá si tu punto las recibe.', 'bolsa camiseta nylon'],
+    ['Bolsas de supermercado', 'depende', 'plastico', 'Limpias y secas, todas juntas en una bolsa. Consultá si tu lugar de entrega las recibe.', 'bolsa camiseta nylon'],
     ['Film y envoltorios', 'depende', 'plastico', 'Limpios y secos. Con restos de comida van a residuos comunes.', 'film streech'],
     ['Pote de yogur o queso crema', 'si', 'plastico', 'Enjuagado.', 'pote'],
     ['Bandeja de telgopor', 'no', 'comun', 'El telgopor (PS expandido) casi no tiene comprador.', 'telgopor poliestireno expandido'],
     ['Paquete de galletitas o snacks', 'no', 'comun', 'Son envoltorios metalizados de varias capas.', 'metalizado papas fritas'],
-    ['Juguetes de plástico', 'depende', 'plastico', 'Si están sanos, donalos. Rotos y sin partes de metal o pilas, consultá en tu punto.'],
+    ['Juguetes de plástico', 'depende', 'plastico', 'Si están sanos, donalos. Rotos y sin partes de metal o pilas, consultá en tu lugar de entrega.'],
     ['Cubiertos y sorbetes descartables', 'no', 'comun', 'Son chicos y livianos: se pierden en la clasificación.', 'pajitas'],
-    ['Caño o envase de PVC', 'depende', 'plastico', 'Consultá en tu punto: no siempre tiene comprador.', 'pvc'],
+    ['Caño o envase de PVC', 'depende', 'plastico', 'Consultá en tu lugar de entrega: no siempre tiene comprador.', 'pvc'],
   ]),
   ...g('Vidrio', [
     ['Botella de vino o cerveza', 'si', 'vidrio', 'Vacía. Si es retornable, devolvela al comercio.', 'botella vidrio'],

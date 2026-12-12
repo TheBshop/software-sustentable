@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, apiForm, getUser, getToken, logout } from '../api.js';
+import InicioVecino from './vecino/InicioVecino.jsx';
+import BeneficiosVecino from './vecino/BeneficiosVecino.jsx';
 
 const BASE = import.meta.env.VITE_API_URL || '';
 
@@ -22,7 +24,9 @@ export default function Vecino() {
   const user = getUser();
   const fileRef = useRef(null);
 
-  const [vista, setVista] = useState(() => (new URLSearchParams(window.location.search).get('vista') === 'inicio' ? 'inicio' : 'entregas'));
+  const [vista, setVista] = useState(() => (new URLSearchParams(window.location.search).get('vista') === 'beneficios' ? 'beneficios' : 'entregas'));
+  const [beneficios, setBeneficios] = useState(null);
+  const recargarBeneficios = () => api('/vecino/beneficios').then(setBeneficios).catch(() => {});
   const [stats, setStats] = useState(null);
   const [guia, setGuia] = useState(null);
 
@@ -37,8 +41,7 @@ export default function Vecino() {
 
   // Entregas en puntos de acopio
   const [entregas, setEntregas] = useState({ resumen: null, items: [] });
-  const [codigoPunto, setCodigoPunto] = useState('');
-
+  
   // Retiros
   const [retiros, setRetiros] = useState([]);
   const [retiroForm, setRetiroForm] = useState({ direccion: '', ciudad: '', fechaPreferida: '', franjaHoraria: 'todo_el_dia', materiales: [], observaciones: '', pesoEstimadoKg: '' });
@@ -62,6 +65,7 @@ export default function Vecino() {
         api('/vecino/retiros').catch(() => ({ items: [] })),
         api('/vecino/perfil').catch(() => null),
         api('/vecino/entregas').catch(() => ({ resumen: null, items: [] })),
+        recargarBeneficios(),
       ]);
       if (s) setStats(s);
       if (g) setGuia(g);
@@ -161,7 +165,8 @@ export default function Vecino() {
   const inp = { width: '100%', padding: '10px 12px', border: '1px solid var(--borde, #e2e8ea)', borderRadius: 8, fontSize: 14, boxSizing: 'border-box' };
   const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--gris, #5f7177)', marginBottom: 2 };
 
-  const TABS = [['entregas', 'Mis entregas'], ['inicio', 'Resumen'], ['identificar', 'Identificar'], ['historial', 'Historial'], ['retiros', 'Retiros'], ['perfil', 'Mi perfil']];
+  // Tres cosas que hace el vecino: entregar, canjear y saber dónde va algo (más su cuenta)
+  const TABS = [['entregas', 'Inicio'], ['beneficios', 'Beneficios'], ['identificar', '¿Dónde va?'], ['perfil', 'Mi cuenta']];
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--fondo, #f5f7f8)' }}>
@@ -177,61 +182,18 @@ export default function Vecino() {
       {/* Tabs */}
       <nav style={{ display: 'flex', gap: 0, background: '#fff', borderBottom: '1px solid var(--borde, #e2e8ea)', overflowX: 'auto' }}>
         {TABS.map(([k, label]) => (
-          <button key={k} onClick={() => { setVista(k); setError(null); }} style={{ flex: '0 0 auto', padding: '12px 16px', border: 'none', borderBottom: vista === k ? '2px solid var(--verde, #0f766e)' : '2px solid transparent', background: 'none', fontWeight: vista === k ? 600 : 400, color: vista === k ? 'var(--verde, #0f766e)' : 'var(--gris, #5f7177)', cursor: 'pointer', fontSize: 14, whiteSpace: 'nowrap' }}>{label}</button>
+          <button key={k} onClick={() => { setVista(k); setError(null); if (k === 'beneficios') recargarBeneficios(); }} style={{ flex: '1 0 auto', padding: '12px 16px', border: 'none', borderBottom: vista === k ? '2px solid var(--verde, #0f766e)' : '2px solid transparent', background: 'none', fontWeight: vista === k ? 600 : 400, color: vista === k ? 'var(--verde, #0f766e)' : 'var(--gris, #5f7177)', cursor: 'pointer', fontSize: 14, whiteSpace: 'nowrap' }}>{label}</button>
         ))}
       </nav>
 
       <main style={{ maxWidth: 640, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {error && <p style={{ background: '#fef2f2', color: '#dc2626', padding: 12, borderRadius: 8, fontSize: 14, margin: 0 }}>{error}</p>}
 
-        {/* ======== ENTREGAS EN PUNTOS DE ACOPIO ======== */}
-        {vista === 'entregas' && (
-          <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-              {[
-                [entregas.resumen?.puntosValidados ?? 0, 'Puntos'],
-                [`${fmtKg(entregas.resumen?.kgValidados)} kg`, 'Kilos reales'],
-                [entregas.resumen?.pendientes ?? 0, 'Pendientes'],
-              ].map(([v, l]) => (
-                <div key={l} style={{ ...card, textAlign: 'center', padding: 16 }}>
-                  <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--verde, #0f766e)' }}>{v}</div>
-                  <div style={{ fontSize: 12, color: 'var(--gris)', marginTop: 4 }}>{l}</div>
-                </div>
-              ))}
-            </div>
-            {entregas.resumen?.pendientes > 0 && (
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>Tenés unos {entregas.resumen.puntosEstimados} puntos en camino: se confirman con el peso real cuando la cooperativa pese el lote.</p>
-            )}
+        {/* ======== INICIO: puntos, entregar y a dónde fue cada entrega ======== */}
+        {vista === 'entregas' && <InicioVecino entregas={entregas} beneficios={beneficios} irABeneficios={() => setVista('beneficios')} />}
 
-            <div style={card}>
-              <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>Entregar en un punto</h3>
-              <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--gris)' }}>Escaneá el QR del club o comercio con la cámara del celular. Si no podés, escribí el código que figura debajo del QR.</p>
-              <form onSubmit={(e) => { e.preventDefault(); const c = codigoPunto.trim().toLowerCase().split('/').pop(); if (c) navigate(`/entregar/${c}`); }} style={{ display: 'flex', gap: 8 }}>
-                <input style={inp} value={codigoPunto} onChange={(e) => setCodigoPunto(e.target.value)} placeholder="Código del punto" />
-                <button type="submit" style={btn}>Ir</button>
-              </form>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {entregas.items.length === 0 && <p style={{ margin: 0, color: 'var(--gris)', fontSize: 14 }}>Todavía no registraste entregas.</p>}
-              {entregas.items.map((e) => {
-                const est = { pendiente: ['Pendiente de pesaje', '#fef3c7', '#92400e'], validada: ['Validada', '#dcfce7', '#166534'], rechazada: ['Rechazada', '#fee2e2', '#991b1b'] }[e.estado];
-                return (
-                  <div key={e._id} style={{ ...card, padding: 12, display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
-                    <div style={{ fontSize: 14 }}>
-                      <strong>{e.punto}</strong>
-                      <div style={{ fontSize: 12, color: 'var(--gris)' }}>{fmtFecha(e.fecha)}{e.lote ? ` · Lote ${e.lote}` : ''}</div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{ background: est[1], color: est[2], borderRadius: 999, padding: '2px 8px', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{est[0]}</span>
-                      {e.estado === 'validada' && <div style={{ fontSize: 13, marginTop: 4 }}>{fmtKg(e.kg)} kg · {e.puntos} pts</div>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        )}
+        {/* ======== BENEFICIOS Y CANJE ======== */}
+        {vista === 'beneficios' && <BeneficiosVecino beneficios={beneficios} recargar={recargarBeneficios} />}
 
         {/* ======== INICIO ======== */}
         {vista === 'inicio' && (

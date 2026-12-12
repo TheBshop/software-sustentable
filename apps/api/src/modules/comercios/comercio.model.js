@@ -21,6 +21,7 @@ const comercioSchema = new mongoose.Schema({
   responsable: String,
   whatsapp: String,
   notas: String,
+  cajaToken: { type: String, select: false, index: { unique: true, sparse: true } }, // link de caja para validar canjes
   pilotoDesde: { type: Date, default: Date.now },
   activo: { type: Boolean, default: true, index: true },
 }, { timestamps: true });

@@ -1,4 +1,4 @@
-// Impacto: kilos que pesaron las cooperativas en los puntos de entrega, por material y por mes.
+// Impacto: kilos que pesaron las cooperativas en los lugares de entrega, por material y por mes.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Marco, { traer } from './Marco.jsx';
@@ -28,7 +28,7 @@ export default function Impacto() {
               [`${fmt(d.kgRecuperados)} kg`, 'recuperados'],
               [fmt(d.vecinos), 'vecinos con entregas validadas'],
               [fmt(d.lotes), 'lotes pesados'],
-              [fmt(d.puntosDeEntrega), 'puntos de entrega'],
+              [fmt(d.puntosDeEntrega), 'lugares de entrega'],
               [fmt(d.comerciosAdheridos), 'comercios adheridos'],
             ].map(([v, l]) => (
               <div key={l} className="card" style={{ padding: 18 }}>
@@ -39,7 +39,7 @@ export default function Impacto() {
           </div>
 
           {d.kgRecuperados === 0 ? (
-            <p>El piloto está arrancando: todavía no hay lotes pesados. <Link to="/parana">Mirá los puntos de entrega</Link> y sumá los primeros kilos.</p>
+            <p>El piloto está arrancando: todavía no hay lotes pesados. <Link to="/parana">Mirá los lugares de entrega</Link> y sumá los primeros kilos.</p>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
               <section className="card" style={{ padding: 20 }}>
@@ -69,7 +69,7 @@ export default function Impacto() {
               </section>
             </div>
           )}
-          <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>Cada lote de un punto de entrega tiene su código, con la fecha de pesaje y los kilos por material.</p>
+          <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>Cada lote de un lugar de entrega tiene su código, con la fecha de pesaje y los kilos por material.</p>
         </>
       )}
     </Marco>

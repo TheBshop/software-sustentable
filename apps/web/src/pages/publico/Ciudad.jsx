@@ -1,4 +1,4 @@
-// "Reciclar en <ciudad>": mapa de puntos de entrega y comercios adheridos, qué llevar y cómo sumarse.
+// "Reciclar en <ciudad>": mapa de lugares de entrega y comercios adheridos, qué llevar y cómo sumarse.
 // Molde por ciudad: sumar una entrada en CIUDADES y su ruta en main.jsx.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -26,9 +26,9 @@ export default function Ciudad({ ciudad = 'parana' }) {
   const hayMapa = [...(puntos ?? []), ...(comercios ?? [])].some((x) => x.lat != null);
 
   return (
-    <Marco titulo={`Reciclar en ${c.nombre}`} descripcion={`Dónde llevar tus reciclables en ${c.nombre}, ${c.provincia}: puntos de entrega, horarios y comercios con beneficios para quienes reciclan.`}>
+    <Marco titulo={`Reciclar en ${c.nombre}`} descripcion={`Dónde llevar tus reciclables en ${c.nombre}, ${c.provincia}: lugares de entrega, horarios y comercios con beneficios para quienes reciclan.`}>
       <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(30px, 5vw, 48px)' }}>Reciclar en {c.nombre}</h1>
-      <p style={{ margin: '0 0 16px', maxWidth: 680, fontSize: 18, lineHeight: 1.5 }}>Separá en casa, llevalo a un punto de entrega del barrio y mirá los kilos reales que recuperaste. Con tus puntos tenés beneficios en comercios de {c.nombre}.</p>
+      <p style={{ margin: '0 0 16px', maxWidth: 680, fontSize: 18, lineHeight: 1.5 }}>Separá en casa, llevalo a un lugar de entrega del barrio y mirá los kilos reales que recuperaste. Con tus puntos tenés beneficios en comercios de {c.nombre}.</p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 28 }}>
         <Link to="/register-vecino" className="primary button">Empezá a reciclar</Link>
         <Link to="/donde-va" className="secondary button">¿Dónde va esto?</Link>
@@ -50,7 +50,7 @@ export default function Ciudad({ ciudad = 'parana' }) {
       </section>
 
       <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 24, margin: '0 0 12px' }}>Puntos de entrega</h2>
+        <h2 style={{ fontSize: 24, margin: '0 0 12px' }}>Lugares de entrega</h2>
         {puntos?.length ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
             {puntos.map((p, i) => (
@@ -83,7 +83,7 @@ export default function Ciudad({ ciudad = 'parana' }) {
 
       <section className="card" style={{ padding: 20 }}>
         <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>Qué llevar</h2>
-        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio: limpios, secos y sin restos de comida. Orgánicos, pilas, aceite y electrónicos no van a los puntos de entrega.</p>
+        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio: limpios, secos y sin restos de comida. Orgánicos, pilas, aceite y electrónicos no van a los lugares de entrega.</p>
         <Link to="/donde-va">Buscá cualquier objeto en ¿Dónde va esto? →</Link>
       </section>
     </Marco>

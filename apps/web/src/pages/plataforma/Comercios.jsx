@@ -10,6 +10,8 @@ const RUBRO = {
   farmacia: 'Farmacia', cafe_bar: 'Café / bar', restaurante: 'Restaurante', indumentaria: 'Indumentaria', libreria: 'Librería',
   ferreteria: 'Ferretería', servicios: 'Servicios', otro: 'Otro',
 };
+// WhatsApp argentino: agrega 549 si el número se cargó sin código de país
+const waNumero = (n) => { const d = String(n).replace(/\D/g, '').replace(/^0/, ''); return d.startsWith('54') ? d : `549${d}`; };
 const VACIO = { nombre: '', rubro: 'otro', direccion: '', ciudad: 'Paraná', horario: '', lat: null, lng: null, beneficio: '', puntos: 300, topeMensual: '', condiciones: '', instagram: '', web: '', responsable: '', whatsapp: '', notas: '' };
 
 function Formulario({ inicial, onListo, onCancelar }) {
@@ -76,6 +78,12 @@ function Formulario({ inicial, onListo, onCancelar }) {
 export default function Comercios() {
   const { data, error, reload } = useLoad('/admin/comercios');
   const [editando, setEditando] = useState(null);
+  const [caja, setCaja] = useState(null);
+
+  async function linkCaja(c, nuevo = false) {
+    const r = await api(`/admin/comercios/${c._id}/caja${nuevo ? '?nuevo=1' : ''}`, { method: 'POST' });
+    setCaja({ comercio: c, url: r.url });
+  }
 
   async function alternar(c) {
     await api(`/admin/comercios/${c._id}`, { method: 'PATCH', body: { activo: !c.activo } });
@@ -95,6 +103,19 @@ export default function Comercios() {
         </div>
         {!editando && <button onClick={() => setEditando({})}>Nuevo comercio</button>}
       </div>
+      {caja && (
+        <div className="card stack">
+          <h3 style={{ margin: 0 }}>Link de caja de {caja.comercio.nombre}</h3>
+          <p className="muted" style={{ margin: 0 }}>Con este link, quien atiende valida los canjes desde el celular, sin usuario ni contraseña. Mandáselo solo al comercio.</p>
+          <input readOnly value={caja.url} onFocus={(e) => e.target.select()} />
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button onClick={() => navigator.clipboard?.writeText(caja.url)}>Copiar</button>
+            {caja.comercio.whatsapp && <a className="button secondary" target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(caja.comercio.whatsapp)}?text=${encodeURIComponent(`Hola! Este es el link de caja de ${caja.comercio.nombre} para validar los canjes de Gestión RSU. Guardalo en el celular de la caja: ${caja.url}`)}`}>Enviar por WhatsApp</a>}
+            <button className="secondary" onClick={() => linkCaja(caja.comercio, true)}>Generar uno nuevo (anula el anterior)</button>
+            <button className="secondary" onClick={() => setCaja(null)}>Cerrar</button>
+          </div>
+        </div>
+      )}
       {editando && <Formulario key={editando._id ?? 'nuevo'} inicial={editando} onListo={() => { setEditando(null); reload(); }} onCancelar={() => setEditando(null)} />}
       <div className="card flush table-wrap">
         <table>
@@ -109,6 +130,7 @@ export default function Comercios() {
                 <td>{c.activo ? 'Activo' : <span className="muted">De baja</span>}</td>
                 <td>{fmtFecha(c.pilotoDesde)}</td>
                 <td className="r" style={{ whiteSpace: 'nowrap' }}>
+                  <button className="secondary sm" onClick={() => linkCaja(c)}>Link de caja</button>{' '}
                   <button className="secondary sm" onClick={() => setEditando(c)}>Editar</button>{' '}
                   <button className="secondary sm" onClick={() => alternar(c)}>{c.activo ? 'Dar de baja' : 'Reactivar'}</button>
                 </td>

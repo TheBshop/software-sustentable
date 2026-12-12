@@ -8,23 +8,24 @@ const SECCIONES = [
   ['Vecinos', [
     ['¿Cuesta algo?', 'No. Crear la cuenta, entregar y canjear es gratis.'],
     ['¿Qué puedo llevar?', <>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio, limpios y secos. Si tenés dudas con un objeto, buscalo en <Link to="/donde-va">¿Dónde va esto?</Link>.</>],
-    ['¿Dónde lo llevo?', <>A un club, escuela o comercio que sea punto de entrega. Están en el <Link to="/parana">mapa de Paraná</Link>, con sus días y horarios.</>],
-    ['¿Cómo registro mi entrega?', 'Escaneá con la cámara del celular el QR del punto, marcá qué materiales dejás y cuánto, y confirmá. La entrega queda pendiente hasta que la cooperativa pesa el lote.'],
+    ['¿Dónde lo llevo?', <>A un club, escuela o comercio que sea lugar de entrega. Están en el <Link to="/parana">mapa de Paraná</Link>, con sus días y horarios.</>],
+    ['¿Cómo registro mi entrega?', 'En tu cuenta tocá «Entregar reciclables» y escaneá el QR del lugar, marcá qué materiales dejás y cuánto, y confirmá. La entrega queda pendiente hasta que la cooperativa pesa el lote.'],
     ['¿Cuántos puntos sumo?', 'Depende de los kilos reales que pesa la cooperativa y del material: vidrio 4 puntos por kg, cartón y papel 10, plástico 25 y latas de aluminio 150. Lo que más vale para reciclar, más suma.'],
-    ['¿Por qué mis puntos están pendientes?', 'Porque todavía no se pesó el lote del punto donde entregaste. Cuando la cooperativa lo retira y lo pesa, ves los kilos reales y los puntos se acreditan.'],
+    ['¿Por qué mis puntos están pendientes?', 'Porque todavía no se pesó el lote del lugar donde entregaste. Cuando la cooperativa lo retira y lo pesa, ves los kilos reales y los puntos se acreditan.'],
     ['¿Por qué me rechazaron una entrega?', 'Porque llegó con basura, restos de comida o materiales que no se reciclan. Mezclado, el material se arruina para todo el lote.'],
-    ['¿Cómo canjeo mis puntos?', 'En los comercios adheridos, con el beneficio que ofrece cada uno. El canje con código en caja se está habilitando en el piloto.'],
+    ['¿Cómo canjeo mis puntos?', 'Cuando estés en el comercio, entrá a Beneficios y tocá «Canjear ahora». Te aparece un código de 4 números que vence a los 10 minutos: mostralo en caja y te aplican el beneficio.'],
     ['¿Qué hacen con mis datos?', 'Usamos tu nombre y email para tu cuenta y tus entregas. En las páginas públicas solo mostramos totales, nunca datos personales.'],
   ]],
   ['Comercios', [
     ['¿Qué gana mi comercio?', 'Clientes del barrio que entran a canjear, aparecer en el mapa con tu beneficio y la imagen de comercio que acompaña el reciclaje.'],
     ['¿Cuánto cuesta sumarse?', 'Durante el piloto de 3 meses no tiene costo ni comisión por canje. Vos definís el beneficio y un tope de canjes por mes.'],
+    ['¿Cómo valido los canjes?', 'Te damos un link de caja para guardar en el celular del local. El vecino te muestra un código de 4 números; lo escribís (o escaneás su QR) y la app te dice qué beneficio aplicar.'],
     ['¿Cómo me sumo?', <>Escribinos por <a href={`${WPP}?text=${encodeURIComponent('Hola! Tengo un comercio y quiero sumarme a Gestión RSU.')}`} target="_blank" rel="noreferrer">WhatsApp</a> y te mandamos la propuesta y la ficha de adhesión.</>],
   ]],
   ['Clubes y escuelas', [
-    ['¿Cómo funciona un punto de entrega?', 'Los socios y familias dejan sus reciclables en un día y horario fijo. La cooperativa retira y pesa, y los kilos suman para las metas del club.'],
+    ['¿Cómo funciona un lugar de entrega?', 'Los socios y familias dejan sus reciclables en un día y horario fijo. La cooperativa retira y pesa, y los kilos suman para las metas del club.'],
     ['¿Qué necesita el club?', 'Un espacio techado para el bolsón, un día y horario de entrega, y una persona de referencia que avise cuando está lleno.'],
-    ['¿Cómo nos sumamos?', <>Escribinos por <a href={`${WPP}?text=${encodeURIComponent('Hola! Quiero que mi club / escuela sea punto de entrega de Gestión RSU.')}`} target="_blank" rel="noreferrer">WhatsApp</a>.</>],
+    ['¿Cómo nos sumamos?', <>Escribinos por <a href={`${WPP}?text=${encodeURIComponent('Hola! Quiero que mi club / escuela sea lugar de entrega de Gestión RSU.')}`} target="_blank" rel="noreferrer">WhatsApp</a>.</>],
   ]],
 ];
 
