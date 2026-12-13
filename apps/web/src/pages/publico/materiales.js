@@ -53,9 +53,9 @@ export const MATERIALES_GUIA = [
   {
     id: 'especial', nombre: 'Residuos especiales', icono: '🔋', color: '#dc2626', puntos: null, grupo: 'Residuos especiales',
     porque: 'Tienen sustancias tóxicas (mercurio, plomo, litio, aceites) que contaminan el suelo y el agua si van a la basura común. Un litro de aceite puede contaminar miles de litros de agua.',
-    preparar: ['Nunca a la basura común ni por la pileta.', 'El aceite, frío y en una botella cerrada.', 'Las pilas, en un frasco cerrado hasta llevarlas.'],
+    preparar: ['Nunca a la basura común ni por la pileta.', 'Llevalos al Centro Municipal de Recepción y Transferencia de RAEE: Fragata Sarmiento 2482, entre Toscanini y Pérez Colman, de lunes a viernes de 7 a 13. Es el único punto habilitado de la ciudad.', 'Las pilas, en un frasco cerrado hasta llevarlas.', 'Para electrodomésticos grandes, la Municipalidad ofrece retiro a domicilio.'],
     si: ['Pilas y baterías', 'Celulares, computadoras y electrónicos', 'Aceite de cocina usado', 'Lamparitas y tubos', 'Medicamentos vencidos (a farmacias)'],
     no: [],
-    proceso: ['Se llevan a un punto con contenedor especial.', 'Los electrónicos se desarman para recuperar metales.', 'El aceite se convierte en biodiésel.', 'Lo que no se recupera va a disposición segura.'],
+    proceso: ['Se reciben en el Centro Municipal RAEE, donde revisan qué se puede reparar y donar.', 'Los electrónicos se desarman para recuperar metales.', 'El aceite se convierte en biodiésel.', 'Lo que no se recupera va a disposición segura.'],
   },
 ];

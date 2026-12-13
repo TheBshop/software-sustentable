@@ -88,7 +88,8 @@ export default function Ciudad({ ciudad = 'parana' }) {
 
       <section className="card" style={{ padding: 20 }}>
         <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>¿Qué llevar?</h2>
-        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio: limpios, secos y sin restos de comida. Orgánicos, pilas, aceite y electrónicos no van a los lugares de entrega.</p>
+        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio: limpios, secos y sin restos de comida. Los orgánicos no van a los lugares de entrega.</p>
+        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}><strong>Pilas, electrónicos, lamparitas y otros residuos especiales</strong> van al <strong>Centro Municipal de Recepción y Transferencia de RAEE</strong>: Fragata Sarmiento 2482, entre Toscanini y Pérez Colman, de lunes a viernes de 7 a 13. Es el único punto habilitado de la ciudad.</p>
         <Link to="/donde-va">Buscá cualquier objeto en ¿Dónde va esto? →</Link>
       </section>
     </Marco>
