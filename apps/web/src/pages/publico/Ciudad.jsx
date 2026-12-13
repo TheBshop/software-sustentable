@@ -23,7 +23,7 @@ export default function Ciudad({ ciudad = 'parana' }) {
     traer('/api/public/comercios').then((d) => setComercios((d?.items ?? []).filter((x) => !x.ciudad || normalizar(x.ciudad) === normalizar(c.nombre))));
     traer('/api/public/acopio/impacto').then(setImpacto);
   }, [c.nombre]);
-  const hayMapa = [...(puntos ?? []), ...(comercios ?? [])].some((x) => x.lat != null);
+  const hayMapa = true; // siempre hay al menos un punto: el Centro RAEE municipal
 
   return (
     <Marco titulo={`Reciclar en ${c.nombre}`} descripcion={`Dónde llevar tus reciclables en ${c.nombre}, ${c.provincia}: lugares de entrega, horarios y comercios con beneficios para quienes reciclan.`}>
@@ -88,8 +88,8 @@ export default function Ciudad({ ciudad = 'parana' }) {
 
       <section className="card" style={{ padding: 20 }}>
         <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>¿Qué llevar?</h2>
-        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio: limpios, secos y sin restos de comida. Los orgánicos no van a los lugares de entrega.</p>
-        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}><strong>Pilas, electrónicos, lamparitas y otros residuos especiales</strong> van al <strong>Centro Municipal de Recepción y Transferencia de RAEE</strong>: Fragata Sarmiento 2482, entre Toscanini y Pérez Colman, de lunes a viernes de 7 a 13. Es el único punto habilitado de la ciudad.</p>
+        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Todo menos los orgánicos: cartón y papel, plástico, vidrio, latas, aluminio y también residuos especiales (pilas, aceite, electrónicos). Llevalo <strong>separado, seco, limpio y cerrado</strong>.</p>
+        <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Los electrónicos y electrodomésticos (RAEE) también se pueden llevar al <strong>Centro Municipal de Recepción y Transferencia de RAEE</strong>: Fragata Sarmiento 2482, entre Toscanini y Pérez Colman, de lunes a viernes de 7 a 13.</p>
         <Link to="/donde-va">Buscá cualquier objeto en ¿Dónde va esto? →</Link>
       </section>
     </Marco>

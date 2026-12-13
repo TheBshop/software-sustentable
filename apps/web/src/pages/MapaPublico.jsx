@@ -1,4 +1,4 @@
-// Mapa público: comercios adheridos, lugares de entrega y lugares con contenedor especial (pilas, aceite, electrónicos, ropa).
+// Mapa público: comercios adheridos, lugares de entrega, contenedores especiales y el Centro RAEE municipal.
 // Se carga aparte (lazy) para no sumar Leaflet al inicio.
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
@@ -10,10 +10,20 @@ const CAPAS = {
   comercios: { label: 'Comercios adheridos', color: '#d97706' },
   lugares: { label: 'Lugares de entrega', color: '#0f766e' },
   especiales: { label: 'Con contenedor especial', color: '#7c3aed' },
+  raee: { label: 'Centro RAEE municipal', color: '#dc2626' },
+};
+
+// Punto fijo: el único centro habilitado de la ciudad para residuos eléctricos y electrónicos.
+export const CENTRO_RAEE = {
+  nombre: 'Centro Municipal de Recepción y Transferencia de RAEE',
+  direccion: 'Fragata Sarmiento 2482, entre Toscanini y Pérez Colman',
+  horario: 'Lunes a viernes de 7 a 13',
+  telefono: '0343 465-3544',
+  lat: -31.7268951, lng: -60.5075351,
 };
 
 /** @param {{ comercios: object[], puntos: object[], inicial?: string[] }} props */
-export default function MapaPublico({ comercios = [], puntos = [], inicial = ['comercios', 'lugares', 'especiales'] }) {
+export default function MapaPublico({ comercios = [], puntos = [], inicial = ['comercios', 'lugares', 'especiales', 'raee'] }) {
   const nodo = useRef(null);
   const mapa = useRef(null);
   const capa = useRef(null);
@@ -50,6 +60,10 @@ export default function MapaPublico({ comercios = [], puntos = [], inicial = ['c
       const color = esEspecial && visibles.has('especiales') ? CAPAS.especiales.color : CAPAS.lugares.color;
       const recibe = (p.recibe ?? []).map((r) => (r.especial ? `<strong>${esc(r.label)}</strong>` : esc(r.label))).join(' · ');
       agregar(p.lat, p.lng, color, `<strong>${esc(p.nombre)}</strong><br>Lugar de entrega${p.horario ? ` · ${esc(p.horario)}` : ''}${recibe ? `<br><span style="font-size:12px">Recibe: ${recibe}</span>` : ''}${p.direccion ? `<br><span style="color:#6b7280">${esc(p.direccion)}</span>` : ''}`, esEspecial ? 10 : 9);
+    }
+    if (visibles.has('raee')) {
+      const r = CENTRO_RAEE;
+      agregar(r.lat, r.lng, CAPAS.raee.color, `<strong>${esc(r.nombre)}</strong><br>Pilas, electrónicos, electrodomésticos y lamparitas<br>${esc(r.horario)} · Tel. ${esc(r.telefono)}<br><span style="color:#6b7280">${esc(r.direccion)}</span>`, 11);
     }
     if (!encuadrado.current && marcas.length) {
       encuadrado.current = true;

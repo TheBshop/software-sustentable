@@ -16,7 +16,7 @@ export const DESTINO = {
   metal: 'Lugar de entrega · Latas de conserva y metal',
   aluminio: 'Lugar de entrega · Latas de aluminio',
   organico: 'Orgánicos: compost o residuos húmedos',
-  especial: 'Centro Municipal RAEE · Fragata Sarmiento 2482 (lun. a vie. de 7 a 13)',
+  especial: 'Lugar de entrega: separado, seco, limpio y cerrado · RAEE también al Centro Municipal (Fragata Sarmiento 2482)',
   comun: 'Residuos comunes (no reciclables)',
 };
 
@@ -56,7 +56,7 @@ export const GUIA = [
     ['Perfume', 'si', 'vidrio', 'Vacío; el atomizador va a residuos comunes.'],
     ['Vidrio de ventana roto', 'no', 'comun', 'Es otro tipo de vidrio. Envolvelo en papel o cartón para no lastimar a nadie.', 'vidrio plano espejo'],
     ['Vasos y platos de vidrio o cerámica', 'no', 'comun', 'Se funden a otra temperatura y arruinan el lote.', 'cerámica loza pyrex'],
-    ['Lamparitas', 'no', 'especial', 'Las de bajo consumo y los tubos tienen mercurio: llevalas al Centro Municipal RAEE.', 'bombita bajo consumo tubo fluorescente led'],
+    ['Lamparitas', 'no', 'especial', 'Tienen mercurio: envolvelas sanas y cerradas y llevalas a un lugar de entrega o al Centro Municipal RAEE.', 'bombita bajo consumo tubo fluorescente led'],
   ]),
   ...g('Metales', [
     ['Lata de gaseosa o cerveza', 'si', 'aluminio', 'Es aluminio: el material que más puntos suma. Aplastala.', 'lata aluminio'],
@@ -75,13 +75,13 @@ export const GUIA = [
     ['Cáscara de huevo', 'no', 'organico', 'Al compost, bien triturada.'],
   ]),
   ...g('Residuos especiales', [
-    ['Pilas y baterías', 'no', 'especial', 'Nunca a la basura común. Juntalas en un frasco cerrado y llevalas al Centro Municipal RAEE.', 'pila batería'],
-    ['Celulares y computadoras', 'no', 'especial', 'Son residuos electrónicos: llevalos al Centro Municipal RAEE. Si funcionan, ahí los reparan y donan.', 'electrónicos raee notebook tablet'],
-    ['Aceite de cocina usado', 'no', 'especial', 'Juntalo frío en una botella cerrada. Nunca por la pileta.', 'aceite vegetal'],
-    ['Medicamentos vencidos', 'no', 'especial', 'Llevalos a una farmacia que los reciba.', 'remedios'],
-    ['Pintura y solventes', 'no', 'especial', 'Son peligrosos: nunca a la basura ni a la pileta. Consultá en el Centro Municipal RAEE.', 'thinner aguarrás'],
+    ['Pilas y baterías', 'no', 'especial', 'Nunca a la basura común. Juntalas en un frasco cerrado y llevalas a un lugar de entrega o al Centro Municipal RAEE.', 'pila batería'],
+    ['Celulares y computadoras', 'no', 'especial', 'Son RAEE: llevalos a un lugar de entrega o al Centro Municipal RAEE, donde reparan y donan los que sirven.', 'electrónicos raee notebook tablet'],
+    ['Aceite de cocina usado', 'no', 'especial', 'Juntalo frío en una botella bien cerrada y llevalo a un lugar de entrega. Nunca por la pileta.', 'aceite vegetal'],
+    ['Medicamentos vencidos', 'no', 'especial', 'En su caja o en una bolsa cerrada, a un lugar de entrega.', 'remedios'],
+    ['Pintura y solventes', 'no', 'especial', 'Son peligrosos: nunca a la basura ni a la pileta. En su envase bien cerrado, a un lugar de entrega.', 'thinner aguarrás'],
     ['Electrodomésticos', 'no', 'especial', 'Si funcionan, donalos. Si no, al Centro Municipal RAEE; la Municipalidad también los retira a domicilio.', 'heladera lavarropas microondas'],
-    ['Cartuchos de impresora', 'no', 'especial', 'Muchas librerías y casas de insumos los reciben.', 'tóner'],
+    ['Cartuchos de impresora', 'no', 'especial', 'En una bolsa cerrada, a un lugar de entrega o al Centro Municipal RAEE.', 'tóner'],
   ]),
   ...g('Otros', [
     ['Pañales y toallitas', 'no', 'comun', 'Siempre a residuos comunes.', 'toallas femeninas apósitos'],
