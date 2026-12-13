@@ -10,7 +10,7 @@ const card = { background: '#fff', borderRadius: 16, border: '1px solid var(--bo
 /** Extrae el código del lugar de entrega de un QR (link .../entregar/<código>) o de lo que escriba el vecino. */
 export const codigoDeLugar = (texto) => String(texto).trim().toLowerCase().split('?')[0].split('#')[0].replace(/\/+$/, '').split('/').pop();
 
-export default function InicioVecino({ entregas, beneficios, irABeneficios }) {
+export default function InicioVecino({ entregas, beneficios, irABeneficios, irADondeVa }) {
   const navigate = useNavigate();
   const [escaneando, setEscaneando] = useState(false);
   const [aMano, setAMano] = useState(false);
@@ -62,7 +62,7 @@ export default function InicioVecino({ entregas, beneficios, irABeneficios }) {
         {entregas.items.length === 0 && (
           <div style={card}>
             <p style={{ margin: '0 0 8px' }}>Todavía no entregaste. Separá cartón, plástico, vidrio y latas, limpios y secos, y llevalos a un lugar de entrega.</p>
-            <Link to="/parana">Ver lugares de entrega →</Link> · <Link to="/donde-va">¿Dónde va esto?</Link>
+            <Link to="/parana">Ver lugares de entrega →</Link> · <button type="button" onClick={irADondeVa} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>¿Dónde va esto?</button>
           </div>
         )}
         {entregas.items.map((e) => (
@@ -78,7 +78,7 @@ export default function InicioVecino({ entregas, beneficios, irABeneficios }) {
                 <span style={{ display: 'block', color: 'var(--gris, #5f7177)', fontSize: 13 }}>Llegó a {e.cooperativa ?? 'la cooperativa'}{e.materialesLote?.length ? ` · ${e.materialesLote.join(', ')}` : ''}{e.lote ? ` · lote ${e.lote}` : ''}</span>
               </span>
             )}
-            {e.estado === 'rechazada' && <span style={{ fontSize: 14, color: '#991b1b' }}>No se aceptó: llegó con basura o material que no se recicla. <Link to="/donde-va">Ver qué va</Link></span>}
+            {e.estado === 'rechazada' && <span style={{ fontSize: 14, color: '#991b1b' }}>No se aceptó: llegó con basura o material que no se recicla. <button type="button" onClick={irADondeVa} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>Ver qué va</button></span>}
           </article>
         ))}
       </section>

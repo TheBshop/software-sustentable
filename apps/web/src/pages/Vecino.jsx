@@ -191,7 +191,7 @@ export default function Vecino() {
         {error && <p style={{ background: '#fef2f2', color: '#dc2626', padding: 12, borderRadius: 8, fontSize: 14, margin: 0 }}>{error}</p>}
 
         {/* ======== INICIO: puntos, entregar y a dónde fue cada entrega ======== */}
-        {vista === 'entregas' && <InicioVecino entregas={entregas} beneficios={beneficios} irABeneficios={() => setVista('beneficios')} />}
+        {vista === 'entregas' && <InicioVecino entregas={entregas} beneficios={beneficios} irABeneficios={() => setVista('beneficios')} irADondeVa={() => { setVista('identificar'); window.scrollTo(0, 0); }} />}
 
         {/* ======== BENEFICIOS Y CANJE ======== */}
         {vista === 'beneficios' && <BeneficiosVecino beneficios={beneficios} recargar={recargarBeneficios} />}
@@ -249,7 +249,7 @@ export default function Vecino() {
             )}
 
             {/* Guía preview */}
-            <div style={{ ...card, cursor: 'pointer' }} onClick={() => setVista('guia')}>
+            <div style={{ ...card, cursor: 'pointer' }} onClick={() => setVista('identificar')}>
               <b>♻️ Guía de reciclaje</b>
               <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--gris)' }}>Consultá dónde va cada tipo de residuo</p>
             </div>
@@ -426,24 +426,6 @@ export default function Vecino() {
         )}
 
         {/* ======== GUÍA ======== */}
-        {vista === 'guia' && (
-          <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0 }}>Guía de reciclaje</h3>
-              <button onClick={() => setVista('inicio')} style={{ ...btnSec, fontSize: 13, padding: '6px 14px' }}>Volver</button>
-            </div>
-            <p style={{ fontSize: 14, color: 'var(--gris)', margin: 0 }}>Referencia rápida para saber dónde va cada tipo de residuo.</p>
-            {guia && Object.entries(guia).map(([tipo, info]) => (
-              <div key={tipo} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <b style={{ fontSize: 15, textTransform: 'capitalize' }}>{tipo}</b>
-                  <span style={{ fontSize: 12, padding: '2px 10px', borderRadius: 20, fontWeight: 600, color: '#fff', background: CONTENEDOR_COLOR[info.contenedor] || '#374151' }}>{info.contenedor}</span>
-                </div>
-                <p style={{ margin: 0, fontSize: 13, color: 'var(--gris)' }}>{info.instruccion}</p>
-              </div>
-            ))}
-          </>
-        )}
       </main>
     </div>
   );
