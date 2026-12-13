@@ -5,6 +5,29 @@ import { useEffect, useRef, useState } from 'react';
 export default function EscanerQR({ onLeido, onCerrar, titulo = 'Escaneá el QR' }) {
   const video = useRef(null);
   const [error, setError] = useState(null);
+  const [leyendoFoto, setLeyendoFoto] = useState(false);
+
+  // Plan B (iPhone sin permiso de cámara en vivo): sacar una foto del QR y leerla.
+  async function leerFoto(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLeyendoFoto(true);
+    try {
+      const img = await createImageBitmap(file);
+      const w = Math.min(1200, img.width);
+      const h = Math.round((img.height / img.width) * w);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const cx = c.getContext('2d');
+      cx.drawImage(img, 0, 0, w, h);
+      const jsQR = (await import('jsqr')).default;
+      const texto = jsQR(cx.getImageData(0, 0, w, h).data, w, h)?.data;
+      if (texto) avisar.current(texto);
+      else setError('No encontramos un QR en la foto. Probá de más cerca o escribí el código.');
+    } catch {
+      setError('No pudimos leer la foto. Probá otra vez o escribí el código.');
+    } finally { setLeyendoFoto(false); e.target.value = ''; }
+  }
   const avisar = useRef(onLeido);
   avisar.current = onLeido;
 
@@ -65,7 +88,13 @@ export default function EscanerQR({ onLeido, onCerrar, titulo = 'Escaneá el QR'
         <video ref={video} playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         <div aria-hidden="true" style={{ position: 'absolute', width: 240, height: 240, border: '3px solid #fff', borderRadius: 20, boxShadow: '0 0 0 9999px rgba(0,0,0,0.45)' }} />
       </div>
-      <p style={{ color: '#fff', textAlign: 'center', padding: '16px 24px 28px', margin: 0, fontSize: 15 }}>{error ?? 'Apuntá al código QR del cartel.'}</p>
+      <div style={{ color: '#fff', textAlign: 'center', padding: '16px 24px 28px', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+        <p style={{ margin: 0, fontSize: 15 }}>{leyendoFoto ? 'Leyendo la foto…' : error ?? 'Apuntá al código QR del cartel.'}</p>
+        <label style={{ background: '#fff', color: '#0f172a', borderRadius: 10, padding: '12px 18px', fontWeight: 700, cursor: 'pointer' }}>
+          📷 Sacar una foto del QR
+          <input type="file" accept="image/*" capture="environment" onChange={leerFoto} style={{ display: 'none' }} />
+        </label>
+      </div>
     </div>
   );
 }

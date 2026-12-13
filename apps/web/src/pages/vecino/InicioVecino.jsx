@@ -44,8 +44,9 @@ export default function InicioVecino({ entregas, beneficios, irABeneficios, irAD
       </section>
 
       <button type="button" onClick={() => setEscaneando(true)} style={{ background: '#d97706', color: '#fff', border: 'none', borderRadius: 16, padding: '22px 16px', fontSize: 22, fontWeight: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <span aria-hidden="true" style={{ fontSize: 30 }}>📷</span>
         Entregar reciclables
-        <span style={{ fontSize: 14, fontWeight: 500, opacity: 0.95 }}>Escaneá el QR del lugar de entrega</span>
+        <span style={{ fontSize: 14, fontWeight: 500, opacity: 0.95 }}>Tocá para abrir la cámara y escanear el QR</span>
       </button>
       {!aMano ? (
         <button type="button" onClick={() => setAMano(true)} style={{ background: 'none', border: 'none', color: 'var(--verde, #0f766e)', textDecoration: 'underline', fontSize: 14, alignSelf: 'center' }}>No puedo escanear: escribir el código</button>

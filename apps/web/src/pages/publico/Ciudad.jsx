@@ -87,7 +87,7 @@ export default function Ciudad({ ciudad = 'parana' }) {
       </section>
 
       <section className="card" style={{ padding: 20 }}>
-        <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>Qué llevar</h2>
+        <h2 style={{ fontSize: 20, margin: '0 0 8px' }}>¿Qué llevar?</h2>
         <p style={{ margin: '0 0 8px', lineHeight: 1.55 }}>Cartón y papel, plástico, vidrio, latas de conserva y latas de aluminio: limpios, secos y sin restos de comida. Orgánicos, pilas, aceite y electrónicos no van a los lugares de entrega.</p>
         <Link to="/donde-va">Buscá cualquier objeto en ¿Dónde va esto? →</Link>
       </section>
