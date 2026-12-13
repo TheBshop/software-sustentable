@@ -24,10 +24,25 @@ const PERFILES = [
 ];
 
 const PASOS = [
-  { t: '1. Separá en casa', s: 'Cartón, papel, plástico, vidrio y latas: limpios y secos. ¿No sabés dónde va algo? Fijate en la guía.' },
-  { t: '2. Llevalo a un lugar de entrega', s: 'Dejalo en un club, escuela o comercio del barrio y escaneá el QR. Tu entrega queda registrada.' },
-  { t: '3. Mirá a dónde fue', s: 'La cooperativa lo pesa y te avisa cuántos kilos recuperaste. Nada se mezcla: cada lote tiene su código.' },
-  { t: '4. Sumá beneficios', s: 'Tus kilos se convierten en puntos para canjear en comercios adheridos o para sumarle a tu club.' },
+  { i: '🏠', t: 'Separá', s: 'Cartón, papel, plástico, vidrio y latas: limpios y secos. ¿Dudás? Fijate en la guía.' },
+  { i: '📍', t: 'Llevá', s: 'Dejalo en un club, escuela o comercio del barrio y escaneá el QR del lugar.' },
+  { i: '⚖️', t: 'Sumá', s: 'La cooperativa pesa el material y tus puntos se validan por kilo real.' },
+  { i: '🎁', t: 'Canjeá', s: 'Usá tus puntos en comercios de Paraná: un código en el celular y listo.' },
+];
+
+const POR_QUE = [
+  { t: 'Menos basura en el relleno', s: 'Lo que separás no termina enterrado ni quemado: vuelve a la industria como materia prima.' },
+  { t: 'Un río más limpio', s: 'El plástico que no se recupera termina en arroyos y en el Paraná.' },
+  { t: 'Trabajo para recuperadores', s: 'El material limpio vale más y eso es ingreso para las cooperativas de la ciudad.' },
+  { t: 'Comercios del barrio', s: 'Cada canje lleva un vecino a un comercio local.' },
+];
+
+const REGLAS = [
+  'Es gratis, para siempre. Sin tarjeta y sin letra chica.',
+  'Los puntos se validan cuando la cooperativa pesa el material: cuentan los kilos reales, no lo declarado.',
+  'Canjear es opcional y presencial: el código dura 10 minutos y se valida en la caja del comercio.',
+  'Cada comercio define su beneficio y cuántos canjes da por mes.',
+  'Si el material llega mezclado con basura, esa entrega no suma.',
 ];
 
 export default function Landing() {
@@ -45,28 +60,64 @@ export default function Landing() {
           <img src="/logo.svg" alt="Gestión RSU" height="40" style={{ display: 'block' }} />
         </Link>
         <nav className="land-nav">
-          <a href="#perfiles">¿Qué querés hacer?</a>
+          <a href="#como">Cómo funciona</a>
           <Link to="/donde-va">¿Dónde va esto?</Link>
           <Link to="/parana">Paraná</Link>
           <Link to="/organizaciones">Organizaciones</Link>
+          <a href={WPP_COMERCIO} target="_blank" rel="noreferrer" className="secondary button">Sumar mi comercio</a>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>
       </header>
 
       <section className="land-hero">
         <div className="land-hero-txt">
-          <span className="land-eyebrow">Reciclaje con trazabilidad — Paraná</span>
-          <h1>Reciclar, fácil y a la vista.</h1>
-          <p className="land-lead">Separá en casa, llevalo a un lugar de entrega del barrio y seguí cada kilo <strong>del vecino a la industria</strong>. La cooperativa lo pesa, vos ves a dónde fue y sumás <strong>beneficios en comercios</strong> y para <strong>tu club</strong>. Gratis para vecinos.</p>
+          <span className="land-eyebrow">Reciclaje con premios — Paraná</span>
+          <h1>Separar tus residuos hace la diferencia.</h1>
+          <p className="land-lead">Llevá tus reciclables a un lugar de entrega del barrio, sumá puntos por cada kilo y canjealos en <strong>comercios de Paraná</strong>.</p>
           <div className="land-ctas">
-            <Link to="/register-vecino" className="primary button">Empezá a reciclar</Link>
-            <a href="#perfiles" className="secondary button">¿Qué querés hacer?</a>
+            <Link to="/register-vecino" className="primary button" style={{ fontSize: 18, padding: '14px 26px' }}>Empezar a reciclar</Link>
           </div>
-          <p className="muted" style={{ marginTop: 12 }}>¿Cooperativa, empresa o municipio? <Link to="/organizaciones">Conocé la plataforma</Link></p>
+          <p style={{ marginTop: 12, fontWeight: 600 }}>Gratis, para siempre. Sin tarjeta, sin trampas.</p>
         </div>
         <div className="land-hero-vid">
           <img src="/hero-reciclaje.jpg" alt="Materiales reciclables separados" loading="eager" style={{ width: '100%', borderRadius: 12, display: 'block' }} />
         </div>
+      </section>
+
+      <Numeros />
+
+      <section className="land-prod" style={{ textAlign: 'center' }}>
+        <h2 style={{ fontSize: 'clamp(24px, 4vw, 34px)', maxWidth: 760, margin: '0 auto 12px' }}>El premio no es el descuento: es un barrio más limpio.</h2>
+        <p className="muted" style={{ maxWidth: 680, margin: '0 auto' }}>Los beneficios son la excusa para empezar. Lo que queremos es que separar se vuelva costumbre, y que cada kilo se pueda seguir de tu casa a la industria.</p>
+      </section>
+
+      <section id="como" className="land-prod">
+        <h2>Cómo funciona</h2>
+        <div className="land-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+          {PASOS.map((p, n) => (
+            <article key={p.t} style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 40 }}>{p.i}</div>
+              <h3>{n + 1}. {p.t}</h3>
+              <p style={{ margin: 0 }}>{p.s}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="land-prod">
+        <h2>¿Por qué separar?</h2>
+        <div className="land-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+          {POR_QUE.map((p) => <article key={p.t} style={{ background: '#e6f4f1', borderColor: 'transparent' }}><h3 style={{ color: '#0f5e57' }}>{p.t}</h3><p style={{ margin: 0 }}>{p.s}</p></article>)}
+        </div>
+      </section>
+
+      <MapaYComercios />
+
+      <section className="land-prod">
+        <h2>Las reglas, claras</h2>
+        <ul style={{ maxWidth: 760, margin: 0, paddingLeft: 20, lineHeight: 1.7, fontSize: 16 }}>
+          {REGLAS.map((r) => <li key={r}>{r}</li>)}
+        </ul>
       </section>
 
       <section id="perfiles" className="land-prod">
@@ -88,17 +139,38 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="como" className="land-prod">
-        <h2>Cómo funciona</h2>
-        <div className="land-grid">
-          {PASOS.map((p) => <article key={p.t}><h3>{p.t}</h3><p>{p.s}</p></article>)}
-        </div>
+      <section className="land-prod" style={{ textAlign: 'center' }}>
+        <h2>Empezá hoy</h2>
+        <Link to="/register-vecino" className="primary button" style={{ fontSize: 18, padding: '14px 26px' }}>Empezar a reciclar</Link>
+        <p className="muted" style={{ marginTop: 10 }}>Gratis, desde el celular, sin descargar nada.</p>
       </section>
 
-      <MapaYComercios />
 
       <PiePublico />
     </div>
+  );
+}
+
+function Numeros() {
+  const [d, setD] = useState(null);
+  useEffect(() => { fetch(`${BASE}/api/public/acopio/impacto`).then((r) => (r.ok ? r.json() : null)).then(setD).catch(() => {}); }, []);
+  if (!d) return null;
+  const fmt = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
+  const datos = [
+    [fmt(d.comerciosAdheridos), 'comercios adheridos'],
+    [fmt(d.puntosDeEntrega), 'lugares de entrega'],
+    [fmt(d.vecinos), 'vecinos reciclando'],
+    [`${fmt(d.kgRecuperados)} kg`, 'recuperados'],
+  ];
+  return (
+    <section style={{ background: '#0f766e', color: '#fff', padding: '28px 20px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, textAlign: 'center' }}>
+        {datos.map(([n, l]) => (
+          <div key={l}><div style={{ fontSize: 'clamp(28px, 5vw, 40px)', fontWeight: 800 }}>{n}</div><div style={{ opacity: 0.9 }}>{l}</div></div>
+        ))}
+      </div>
+      <p style={{ textAlign: 'center', margin: '14px 0 0' }}><Link to="/impacto" style={{ color: '#fff' }}>Ver el impacto completo →</Link></p>
+    </section>
   );
 }
 
@@ -118,6 +190,11 @@ function MapaYComercios() {
     <>
       <section id="mapa" className="land-prod">
         <h2>Comercios adheridos y lugares de entrega</h2>
+        {comercios?.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, maxWidth: 1240, margin: '0 auto 20px' }}>
+            {comercios.map((c) => <span key={c.id} style={{ background: '#fff', border: '1px solid #e2e8ea', borderRadius: 999, padding: '6px 14px', fontWeight: 600 }}>{c.nombre}</span>)}
+          </div>
+        )}
         {hayMapa && (
           <div style={{ maxWidth: 1240, margin: '0 auto 24px' }}>
             <Suspense fallback={<p className="muted">Cargando mapa…</p>}>
