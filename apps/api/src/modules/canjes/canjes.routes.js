@@ -19,7 +19,7 @@ export const canjesVecinoRouter = Router();
 canjesVecinoRouter.get('/beneficios', async (req, res) => {
   soloVecino(req);
   const saldo = await saldoDe(req.user.sub);
-  const comercios = await ComercioAdherido.find({ activo: true }).sort('puntos').lean();
+  const comercios = await ComercioAdherido.find({ activo: true, estado: { $ne: 'pendiente' } }).sort('puntos').lean();
   const activo = await Canje.findOne({ usuario: req.user.sub, estado: 'pendiente' }).lean();
   const usados = await Canje.find({ usuario: req.user.sub, estado: 'usado' }).sort('-usadoEn').limit(20).populate('comercio', 'nombre direccion').lean();
   res.json({

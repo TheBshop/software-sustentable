@@ -70,6 +70,7 @@ import Plataforma from './pages/plataforma/Plataforma.jsx';
 import Landing from './pages/Landing.jsx';
 import LandingOrganizaciones from './pages/LandingOrganizaciones.jsx';
 const DondeVa = lazy(() => import('./pages/publico/DondeVa.jsx'));
+const SumarComercio = lazy(() => import('./pages/publico/SumarComercio.jsx'));
 const Impacto = lazy(() => import('./pages/publico/Impacto.jsx'));
 const Preguntas = lazy(() => import('./pages/publico/Preguntas.jsx'));
 const Ciudad = lazy(() => import('./pages/publico/Ciudad.jsx'));
@@ -143,6 +144,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/" element={<Landing />} />
         <Route path="/organizaciones" element={<LandingOrganizaciones />} />
         <Route path="/donde-va" element={<Suspense fallback={null}><DondeVa /></Suspense>} />
+        <Route path="/sumar-comercio" element={<Suspense fallback={null}><SumarComercio /></Suspense>} />
         <Route path="/impacto" element={<Suspense fallback={null}><Impacto /></Suspense>} />
         <Route path="/preguntas-frecuentes" element={<Suspense fallback={null}><Preguntas /></Suspense>} />
         <Route path="/caja/:token" element={<Suspense fallback={null}><Caja /></Suspense>} />

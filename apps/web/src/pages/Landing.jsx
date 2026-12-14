@@ -5,7 +5,6 @@ import { esOperador, getToken, getUser } from '../api.js';
 import { PiePublico } from './publico/Marco.jsx';
 
 const WPP = 'https://wa.me/5493435254141?text=';
-const WPP_COMERCIO = WPP + encodeURIComponent('Hola! Tengo un comercio y quiero sumarme a Gestión RSU con beneficios para vecinos que reciclan.');
 const WPP_CLUB = WPP + encodeURIComponent('Hola! Quiero que mi club / escuela sea lugar de entrega de Gestión RSU.');
 const WPP_DEMO = WPP + encodeURIComponent('Hola! Quiero ver una demo de Gestión RSU para mi empresa / municipio.');
 const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 'Vecinal', otro: 'Punto' };
@@ -13,7 +12,7 @@ const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 
 // "¿Qué querés hacer?": cada perfil entra directo a lo suyo
 const PERFILES = [
   { t: 'Vecinos', s: 'Entregá tus reciclables en un lugar de entrega del barrio, mirá los kilos reales y sumá beneficios.', cta: 'Empezá a reciclar', to: '/register-vecino', fondo: '#e6f4f1', tinta: '#0f5e57' },
-  { t: 'Comercios', s: 'Ofrecé un beneficio a quien recicla y recibí clientes del barrio.', cta: 'Quiero adherirme', href: WPP_COMERCIO, fondo: '#fdf1e3', tinta: '#8a4b0f' },
+  { t: 'Comercios', s: 'Ofrecé un beneficio a quien recicla y recibí clientes del barrio.', cta: 'Quiero adherirme', to: '/sumar-comercio', fondo: '#fdf1e3', tinta: '#8a4b0f' },
   { t: 'Clubes y escuelas', s: 'Sé lugar de entrega: los kilos de tus socios suman para metas del club.', cta: 'Quiero ser lugar de entrega', href: WPP_CLUB, fondo: '#eef3fd', tinta: '#23467f' },
   { t: 'Cooperativas y recuperadores', s: 'Recibí material separado, pesá cada lote y vendé con trazabilidad.', cta: 'Ver la plataforma', to: '/organizaciones', fondo: '#eef7e6', tinta: '#3b6212' },
   { t: 'Empresas', s: 'Mostrá a dónde van tus residuos con registros verificables, lote por lote.', cta: 'Pedir una demo', href: WPP_DEMO, fondo: '#f4eefb', tinta: '#5b3a85' },
@@ -61,7 +60,7 @@ export default function Landing() {
           <Link to="/donde-va">¿Dónde va esto?</Link>
           <Link to="/parana">Paraná</Link>
           <Link to="/organizaciones">Organizaciones</Link>
-          <a href={WPP_COMERCIO} target="_blank" rel="noreferrer" className="secondary button" style={{ whiteSpace: 'nowrap' }}>Sumar comercio</a>
+          <Link to="/sumar-comercio" className="secondary button" style={{ whiteSpace: 'nowrap' }}>Sumar comercio</Link>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>
       </header>

@@ -1,5 +1,6 @@
 // Beneficios: comercios adheridos con lo que cuesta cada beneficio, y el código para mostrar en caja.
 import { useEffect, useState } from 'react';
+import { enlacesComercio } from '../../components/enlacesComercio.js';
 import { api } from '../../api.js';
 
 const card = { background: '#fff', borderRadius: 16, border: '1px solid var(--borde, #e2e8ea)', padding: 16 };
@@ -58,14 +59,25 @@ export default function BeneficiosVecino({ beneficios, recargar }) {
       {beneficios.comercios.map((c) => (
         <article key={c.id} style={{ ...card, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
-            <div>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              {c.logo && <img src={c.logo} alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover', border: '1px solid var(--borde, #e2e8ea)', flexShrink: 0 }} />}
+              <div>
               <strong style={{ fontSize: 17 }}>{c.nombre}</strong>
               {c.direccion && <div style={{ fontSize: 13, color: 'var(--gris, #5f7177)' }}>{c.direccion}</div>}
+              </div>
             </div>
             <span style={{ background: '#e6f4f1', color: '#0b5a54', borderRadius: 99, padding: '4px 10px', fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>{c.puntos} pts</span>
           </div>
           <div style={{ fontSize: 16, fontWeight: 600 }}>{c.beneficio}</div>
           {c.condiciones && <div style={{ fontSize: 13, color: 'var(--gris, #5f7177)' }}>{c.condiciones}</div>}
+          {enlacesComercio(c).length > 0 && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 13, color: 'var(--gris, #5f7177)', alignSelf: 'center' }}>Ver productos:</span>
+              {enlacesComercio(c).map((e) => (
+                <a key={e.id} href={e.href} target="_blank" rel="noopener noreferrer" style={{ border: '1px solid var(--borde, #cbd5d1)', borderRadius: 99, padding: '6px 12px', fontSize: 14, fontWeight: 600, color: 'var(--verde, #0f766e)', textDecoration: 'none' }}>{e.label}</a>
+              ))}
+            </div>
+          )}
           {c.alcanza ? (
             <button type="button" disabled={generando === c.id} onClick={() => canjear(c)} style={{ background: 'var(--verde, #0f766e)', color: '#fff', border: 'none', borderRadius: 10, padding: 12, fontSize: 16, fontWeight: 700 }}>{generando === c.id ? 'Generando…' : 'Canjear ahora'}</button>
           ) : (

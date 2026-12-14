@@ -2,6 +2,7 @@
 // Se carga aparte (lazy) para no sumar Leaflet al inicio.
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import { enlacesComercio } from '../components/enlacesComercio.js';
 import 'leaflet/dist/leaflet.css';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,7 +55,7 @@ export default function MapaPublico({ comercios = [], puntos = [], inicial = ['c
     };
     if (visibles.has('comercios')) {
       for (const c of comercios) {
-        agregar(c.lat, c.lng, CAPAS.comercios.color, `<strong>${esc(c.nombre)}</strong><br>${esc(c.beneficio)} · ${esc(c.puntos)} puntos${c.direccion ? `<br><span style="color:#6b7280">${esc(c.direccion)}</span>` : ''}${c.condiciones ? `<br><span style="color:#6b7280;font-size:12px">${esc(c.condiciones)}</span>` : ''}`);
+        agregar(c.lat, c.lng, CAPAS.comercios.color, `<strong>${esc(c.nombre)}</strong><br>${esc(c.beneficio)} · ${esc(c.puntos)} puntos${c.direccion ? `<br><span style="color:#6b7280">${esc(c.direccion)}</span>` : ''}${c.condiciones ? `<br><span style="color:#6b7280;font-size:12px">${esc(c.condiciones)}</span>` : ''}${enlacesComercio(c).length ? `<br>${enlacesComercio(c).map((e) => `<a href="${esc(e.href)}" target="_blank" rel="noopener noreferrer">${esc(e.label)}</a>`).join(' · ')}` : ''}`);
       }
     }
     for (const p of puntos) {

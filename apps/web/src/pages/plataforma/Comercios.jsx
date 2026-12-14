@@ -1,4 +1,4 @@
-// Comercios adheridos: alta, edición y baja. Lo que se carga acá aparece en el mapa y la lista de gestionrsu.com.
+// Comercios adheridos: alta, edición, baja y aprobación de los que se postulan solos. Lo que se carga acá aparece en el mapa y la lista de gestionrsu.com.
 import { lazy, Suspense, useState } from 'react';
 import { api, fmtFecha } from '../../api.js';
 import { useLoad, ErrorMsg } from '../../ui.jsx';
@@ -12,7 +12,7 @@ const RUBRO = {
 };
 // WhatsApp argentino: agrega 549 si el número se cargó sin código de país
 const waNumero = (n) => { const d = String(n).replace(/\D/g, '').replace(/^0/, ''); return d.startsWith('54') ? d : `549${d}`; };
-const VACIO = { nombre: '', rubro: 'otro', direccion: '', ciudad: 'Paraná', horario: '', lat: null, lng: null, beneficio: '', puntos: 300, topeMensual: '', condiciones: '', instagram: '', web: '', responsable: '', whatsapp: '', notas: '' };
+const VACIO = { nombre: '', rubro: 'otro', direccion: '', ciudad: 'Paraná', horario: '', lat: null, lng: null, beneficio: '', puntos: 300, topeMensual: '', condiciones: '', instagram: '', web: '', whatsappClientes: '', logo: null, responsable: '', whatsapp: '', notas: '' };
 
 function Formulario({ inicial, onListo, onCancelar }) {
   const [f, setF] = useState({ ...VACIO, ...inicial });
@@ -49,8 +49,16 @@ function Formulario({ inicial, onListo, onCancelar }) {
         <label>Dirección<input value={f.direccion} onChange={set('direccion')} placeholder="Urquiza 1200" /></label>
         <label>Ciudad<input value={f.ciudad} onChange={set('ciudad')} /></label>
         <label>Horario<input value={f.horario} onChange={set('horario')} placeholder="Lun a sáb de 8 a 20" /></label>
-        <label>Instagram o web<input value={f.instagram} onChange={set('instagram')} placeholder="@comercio" /></label>
+        <label>Instagram<input value={f.instagram} onChange={set('instagram')} placeholder="@comercio" /></label>
+        <label>Web o tienda online<input value={f.web} onChange={set('web')} placeholder="https://..." /></label>
+        <label>WhatsApp para clientes (público)<input value={f.whatsappClientes} onChange={set('whatsappClientes')} /></label>
       </div>
+      {f.logo && (
+        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+          <img src={f.logo} alt="Logo" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 10, border: '1px solid #e2e8ea' }} />
+          <button type="button" className="secondary sm" onClick={() => setF({ ...f, logo: null })}>Quitar logo</button>
+        </div>
+      )}
       <Suspense fallback={<p className="muted">Cargando mapa…</p>}>
         <SelectorUbicacion lat={f.lat} lng={f.lng} direccion={f.direccion} ciudad={f.ciudad} onCambio={(u) => setF((x) => ({ ...x, ...u }))} />
       </Suspense>
@@ -64,6 +72,7 @@ function Formulario({ inicial, onListo, onCancelar }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
         <label>Responsable<input value={f.responsable} onChange={set('responsable')} /></label>
         <label>WhatsApp<input value={f.whatsapp} onChange={set('whatsapp')} /></label>
+        {inicial?.emailContacto && <label>Email<input readOnly value={inicial.emailContacto} /></label>}
       </div>
       <label>Notas<input value={f.notas} onChange={set('notas')} /></label>
       <ErrorMsg error={err} />
@@ -85,12 +94,19 @@ export default function Comercios() {
     setCaja({ comercio: c, url: r.url });
   }
 
+  async function decidir(c, aprobar) {
+    await api(`/admin/comercios/${c._id}`, { method: 'PATCH', body: aprobar ? { estado: 'aprobado', activo: true } : { estado: 'rechazado', activo: false } });
+    reload();
+  }
+
   async function alternar(c) {
     await api(`/admin/comercios/${c._id}`, { method: 'PATCH', body: { activo: !c.activo } });
     reload();
   }
 
-  const items = data?.items ?? [];
+  const orden = { pendiente: 0, aprobado: 1, rechazado: 2 };
+  const items = [...(data?.items ?? [])].sort((a, b) => (orden[a.estado ?? 'aprobado'] - orden[b.estado ?? 'aprobado']));
+  const pendientes = items.filter((c) => c.estado === 'pendiente').length;
   const sinUbicar = items.filter((c) => c.activo && c.lat == null).length;
 
   return (
@@ -100,6 +116,7 @@ export default function Comercios() {
         <div>
           <h2>Comercios adheridos</h2>
           <p className="muted">{items.filter((c) => c.activo).length} activos. Los activos con ubicación aparecen en el mapa de gestionrsu.com.{sinUbicar ? ` ${sinUbicar} sin ubicar.` : ''}</p>
+          {pendientes > 0 && <p style={{ margin: '6px 0 0', fontWeight: 700, color: '#b45309' }}>{pendientes} solicitud{pendientes === 1 ? '' : 'es'} nueva{pendientes === 1 ? '' : 's'} para revisar (se postularon desde gestionrsu.com/sumar-comercio).</p>}
         </div>
         {!editando && <button onClick={() => setEditando({})}>Nuevo comercio</button>}
       </div>
@@ -123,16 +140,17 @@ export default function Comercios() {
           <tbody>
             {items.map((c) => (
               <tr key={c._id}>
-                <td><b>{c.nombre}</b><div className="muted" style={{ fontSize: 12 }}>{RUBRO[c.rubro]}{c.direccion ? ` · ${c.direccion}` : ''}</div></td>
+                <td><div className="row" style={{ gap: 8, alignItems: 'center' }}>{c.logo && <img src={c.logo} alt="" style={{ width: 32, height: 32, borderRadius: 6, objectFit: 'cover' }} />}<div><b>{c.nombre}</b><div className="muted" style={{ fontSize: 12 }}>{RUBRO[c.rubro]}{c.direccion ? ` · ${c.direccion}` : ''}</div>{c.estado === 'pendiente' && <div style={{ fontSize: 12 }}>{c.responsable} · {c.whatsapp}</div>}</div></div></td>
                 <td>{c.beneficio}{c.topeMensual ? <div className="muted" style={{ fontSize: 12 }}>Tope {c.topeMensual}/mes</div> : null}</td>
                 <td className="r">{c.puntos}</td>
                 <td>{c.lat != null ? 'En el mapa' : <span className="muted">Sin ubicar</span>}</td>
-                <td>{c.activo ? 'Activo' : <span className="muted">De baja</span>}</td>
+                <td>{c.estado === 'pendiente' ? <b style={{ color: '#b45309' }}>Pendiente</b> : c.estado === 'rechazado' ? <span className="muted">Rechazado</span> : c.activo ? 'Activo' : <span className="muted">De baja</span>}</td>
                 <td>{fmtFecha(c.pilotoDesde)}</td>
                 <td className="r" style={{ whiteSpace: 'nowrap' }}>
-                  <button className="secondary sm" onClick={() => linkCaja(c)}>Link de caja</button>{' '}
+                  {c.estado === 'pendiente' && <><button className="sm" onClick={() => decidir(c, true)}>Aprobar</button>{' '}<button className="secondary sm" onClick={() => decidir(c, false)}>Rechazar</button>{' '}</>}
+                  {c.estado !== 'pendiente' && c.estado !== 'rechazado' && <><button className="secondary sm" onClick={() => linkCaja(c)}>Link de caja</button>{' '}</>}
                   <button className="secondary sm" onClick={() => setEditando(c)}>Editar</button>{' '}
-                  <button className="secondary sm" onClick={() => alternar(c)}>{c.activo ? 'Dar de baja' : 'Reactivar'}</button>
+                  {c.estado !== 'pendiente' && <button className="secondary sm" onClick={() => (c.estado === 'rechazado' ? decidir(c, true) : alternar(c))}>{c.estado === 'rechazado' ? 'Aprobar' : c.activo ? 'Dar de baja' : 'Reactivar'}</button>}
                 </td>
               </tr>
             ))}

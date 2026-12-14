@@ -39,4 +39,45 @@ describe('comercios adheridos', () => {
     const res = await request(app).get('/api/public/comercios');
     expect(res.body.items.find((x) => x.nombre === 'Verdulería Don José')).toBeUndefined();
   });
+
+  describe('autoregistro', () => {
+    const solicitud = {
+      nombre: 'Panadería La Espiga', rubro: 'panaderia', direccion: 'Laprida 300', lat: -31.73, lng: -60.52,
+      beneficio: 'Una docena de facturas', puntos: 400, responsable: 'Marta', whatsapp: '3434111111',
+      whatsappClientes: '3434222222', instagram: 'laespiga', emailContacto: 'marta@example.com',
+    };
+    let pendienteId;
+
+    it('un comercio se postula solo y queda pendiente, sin aparecer en la lista pública', async () => {
+      const res = await request(app).post('/api/public/comercios/solicitud').send(solicitud);
+      expect(res.status).toBe(201);
+      const pub = await request(app).get('/api/public/comercios');
+      expect(pub.body.items.find((x) => x.nombre === 'Panadería La Espiga')).toBeUndefined();
+      const adm = await request(app).get('/api/admin/comercios').set(ctx.as(SUPERADMIN));
+      const c = adm.body.items.find((x) => x.nombre === 'Panadería La Espiga');
+      expect(c).toMatchObject({ estado: 'pendiente', activo: false, responsable: 'Marta' });
+      pendienteId = c._id;
+    });
+
+    it('al postularse no puede activarse ni fijar su estado', async () => {
+      const res = await request(app).post('/api/public/comercios/solicitud').send({ ...solicitud, nombre: 'Intruso', estado: 'aprobado', activo: true });
+      expect(res.status).toBe(201);
+      const adm = await request(app).get('/api/admin/comercios').set(ctx.as(SUPERADMIN));
+      expect(adm.body.items.find((x) => x.nombre === 'Intruso')).toMatchObject({ estado: 'pendiente', activo: false });
+    });
+
+    it('pide los datos mínimos y rechaza un logo que no es imagen', async () => {
+      expect((await request(app).post('/api/public/comercios/solicitud').send({ nombre: 'X' })).status).toBe(400);
+      expect((await request(app).post('/api/public/comercios/solicitud').send({ ...solicitud, logo: 'javascript:alert(1)' })).status).toBe(400);
+    });
+
+    it('la plataforma lo aprueba y aparece con sus enlaces públicos, sin datos internos', async () => {
+      await request(app).patch(`/api/admin/comercios/${pendienteId}`).set(ctx.as(SUPERADMIN)).send({ estado: 'aprobado', activo: true });
+      const pub = await request(app).get('/api/public/comercios');
+      const c = pub.body.items.find((x) => x.nombre === 'Panadería La Espiga');
+      expect(c).toMatchObject({ instagram: 'laespiga', whatsappClientes: '3434222222' });
+      expect(c.whatsapp).toBeUndefined();
+      expect(c.emailContacto).toBeUndefined();
+    });
+  });
 });

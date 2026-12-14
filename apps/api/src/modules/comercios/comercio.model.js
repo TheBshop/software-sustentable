@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 
 export const RUBROS = ['almacen', 'verduleria', 'panaderia', 'carniceria', 'dietetica', 'farmacia', 'cafe_bar', 'restaurante', 'indumentaria', 'libreria', 'ferreteria', 'servicios', 'otro'];
 
-// Comercio adherido: ofrece un beneficio canjeable con puntos de reciclaje. Lo da de alta la plataforma.
+// Comercio adherido: ofrece un beneficio canjeable con puntos de reciclaje.
+// Lo da de alta la plataforma o se postula solo desde /sumar-comercio (queda pendiente hasta que la plataforma lo aprueba).
 const comercioSchema = new mongoose.Schema({
   nombre: { type: String, required: true, trim: true },
   rubro: { type: String, enum: RUBROS, default: 'otro' },
@@ -17,6 +18,8 @@ const comercioSchema = new mongoose.Schema({
   condiciones: String,
   instagram: String,
   web: String,
+  whatsappClientes: String, // WhatsApp público para que los vecinos consulten productos
+  logo: String, // imagen chica (data URL, ~256px) que sube el comercio
   // Datos internos (no se publican)
   responsable: String,
   whatsapp: String,
@@ -24,6 +27,8 @@ const comercioSchema = new mongoose.Schema({
   cajaToken: { type: String, select: false, index: { unique: true, sparse: true } }, // link de caja para validar canjes
   pilotoDesde: { type: Date, default: Date.now },
   activo: { type: Boolean, default: true, index: true },
+  estado: { type: String, enum: ['pendiente', 'aprobado', 'rechazado'], default: 'aprobado', index: true },
+  emailContacto: String, // interno: lo deja el comercio al postularse
 }, { timestamps: true });
 
 export const ComercioAdherido = mongoose.model('ComercioAdherido', comercioSchema);
@@ -32,4 +37,5 @@ export const ComercioAdherido = mongoose.model('ComercioAdherido', comercioSchem
 export const vistaPublica = (c) => ({
   id: c._id, nombre: c.nombre, rubro: c.rubro, direccion: c.direccion, ciudad: c.ciudad, horario: c.horario,
   lat: c.lat, lng: c.lng, beneficio: c.beneficio, puntos: c.puntos, condiciones: c.condiciones, instagram: c.instagram, web: c.web,
+  whatsappClientes: c.whatsappClientes, logo: c.logo,
 });
