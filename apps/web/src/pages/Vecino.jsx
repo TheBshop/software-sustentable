@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { api, apiForm, getUser, getToken, logout } from '../api.js';
 import InicioVecino from './vecino/InicioVecino.jsx';
 import BeneficiosVecino from './vecino/BeneficiosVecino.jsx';
+import FichaComercio from './vecino/FichaComercio.jsx';
+import { useUbicacion } from './vecino/cercania.js';
 
 const BASE = import.meta.env.VITE_API_URL || '';
 
@@ -29,6 +31,17 @@ export default function Vecino() {
   const [vista, setVista] = useState(() => (new URLSearchParams(window.location.search).get('vista') === 'beneficios' ? 'beneficios' : 'entregas'));
   const [beneficios, setBeneficios] = useState(null);
   const recargarBeneficios = () => api('/vecino/beneficios').then(setBeneficios).catch(() => {});
+  const [ficha, setFicha] = useState(null);
+  const [generandoCanje, setGenerandoCanje] = useState(false);
+  const ubicacion = useUbicacion();
+  async function canjearDesdeFicha(c) {
+    setGenerandoCanje(true);
+    try {
+      await api('/vecino/canjes', { method: 'POST', body: { comercio: c.id } });
+      await recargarBeneficios();
+      setFicha(null); setVista('beneficios'); window.scrollTo(0, 0);
+    } catch (e) { setFicha(null); setError(e.message); } finally { setGenerandoCanje(false); }
+  }
   const [stats, setStats] = useState(null);
   const [guia, setGuia] = useState(null);
 
@@ -168,7 +181,8 @@ export default function Vecino() {
   const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--gris, #5f7177)', marginBottom: 2 };
 
   // Tres cosas que hace el vecino: entregar, canjear y saber dónde va algo (más su cuenta)
-  const TABS = [['entregas', 'Inicio'], ['beneficios', 'Beneficios'], ['mapa', 'Mapa'], ['identificar', '¿Dónde va?'], ['perfil', 'Cuenta']];
+  const TABS = [['entregas', 'Inicio', '🏠'], ['beneficios', 'Beneficios', '🎁'], ['mapa', 'Mapa', '🗺️'], ['identificar', '¿Dónde va?', '♻️'], ['perfil', 'Cuenta', '👤']];
+  const irA = (k) => { setVista(k); setError(null); if (k === 'beneficios') recargarBeneficios(); window.scrollTo(0, 0); };
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--fondo, #f5f7f8)' }}>
@@ -181,21 +195,33 @@ export default function Vecino() {
         <button onClick={() => { logout(); navigate('/login', { replace: true }); }} style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none', borderRadius: 8, padding: '8px 14px', cursor: 'pointer', fontSize: 13 }}>Salir</button>
       </header>
 
-      {/* Tabs */}
-      <nav style={{ display: 'flex', gap: 0, background: '#fff', borderBottom: '1px solid var(--borde, #e2e8ea)', overflowX: 'auto' }}>
-        {TABS.map(([k, label]) => (
-          <button key={k} onClick={() => { setVista(k); setError(null); if (k === 'beneficios') recargarBeneficios(); }} style={{ flex: '1 1 0', minWidth: 0, padding: '12px 4px', border: 'none', borderBottom: vista === k ? '2px solid var(--verde, #0f766e)' : '2px solid transparent', background: 'none', fontWeight: vista === k ? 600 : 400, color: vista === k ? 'var(--verde, #0f766e)' : 'var(--gris, #5f7177)', cursor: 'pointer', fontSize: 'clamp(12px, 3.6vw, 14px)', whiteSpace: 'nowrap' }}>{label}</button>
-        ))}
+
+      {/* Barra de navegación abajo, a mano del pulgar */}
+      <nav aria-label="Secciones" style={{ position: 'fixed', left: 0, right: 0, bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 40, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <div style={{ pointerEvents: 'auto', display: 'flex', gap: 2, background: 'rgba(255,255,255,0.97)', borderRadius: 99, padding: 5, boxShadow: '0 8px 28px rgba(15,40,38,0.18)', border: '1px solid var(--borde, #e2e8ea)', maxWidth: 'calc(100vw - 16px)' }}>
+          {TABS.map(([k, label, icono]) => {
+            const activo = vista === k;
+            return (
+              <button key={k} type="button" onClick={() => irA(k)} aria-current={activo ? 'page' : undefined}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, minWidth: 0, minHeight: 50, padding: '4px clamp(6px, 2.4vw, 14px)', border: 0, borderRadius: 99, cursor: 'pointer', background: activo ? '#0b4f49' : 'transparent', color: activo ? '#fff' : 'var(--gris, #5f7177)' }}>
+                <span aria-hidden="true" style={{ fontSize: 19, lineHeight: 1 }}>{icono}</span>
+                <span style={{ fontSize: 'clamp(10px, 2.9vw, 12px)', fontWeight: activo ? 700 : 500, whiteSpace: 'nowrap' }}>{label}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
-      <main style={{ maxWidth: 640, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {ficha && <FichaComercio c={ficha} saldo={beneficios?.saldo} pos={ubicacion.pos} generando={generandoCanje} onCanjear={canjearDesdeFicha} onCerrar={() => setFicha(null)} />}
+
+      <main style={{ maxWidth: 640, margin: '0 auto', padding: '16px 16px calc(100px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {error && <p style={{ background: '#fef2f2', color: '#dc2626', padding: 12, borderRadius: 8, fontSize: 14, margin: 0 }}>{error}</p>}
 
         {/* ======== INICIO: puntos, entregar y a dónde fue cada entrega ======== */}
-        {vista === 'entregas' && <InicioVecino entregas={entregas} beneficios={beneficios} irABeneficios={() => setVista('beneficios')} irADondeVa={() => { setVista('identificar'); window.scrollTo(0, 0); }} />}
+        {vista === 'entregas' && <InicioVecino entregas={entregas} beneficios={beneficios} irABeneficios={() => setVista('beneficios')} irADondeVa={() => irA('identificar')} irAMapa={() => irA('mapa')} onAbrirComercio={setFicha} ubicacion={ubicacion} />}
 
         {/* ======== BENEFICIOS Y CANJE ======== */}
-        {vista === 'beneficios' && <BeneficiosVecino beneficios={beneficios} recargar={recargarBeneficios} />}
+        {vista === 'beneficios' && <BeneficiosVecino beneficios={beneficios} recargar={recargarBeneficios} onAbrirComercio={setFicha} />}
 
         {/* ======== INICIO ======== */}
         {vista === 'inicio' && (

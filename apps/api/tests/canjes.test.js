@@ -62,6 +62,7 @@ describe('canje de puntos en comercios', () => {
     const b = await request(app).get('/api/vecino/beneficios').set(vecino);
     expect(b.body).toMatchObject({ saldo: 50, activo: null });
     expect(b.body.usados).toHaveLength(1);
+    expect(b.body.comercios.find((c) => String(c.id) === String(comercioId))?.canjearon).toBe(1);
   });
 
   it('sin saldo suficiente o con el tope del mes alcanzado no se genera código', async () => {

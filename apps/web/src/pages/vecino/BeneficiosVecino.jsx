@@ -35,7 +35,7 @@ function CodigoEnCaja({ canje, onTerminar }) {
   );
 }
 
-export default function BeneficiosVecino({ beneficios, recargar }) {
+export default function BeneficiosVecino({ beneficios, recargar, onAbrirComercio }) {
   const [error, setError] = useState(null);
   const [generando, setGenerando] = useState(null);
   const activo = beneficios?.activo;
@@ -70,6 +70,8 @@ export default function BeneficiosVecino({ beneficios, recargar }) {
           </div>
           <div style={{ fontSize: 16, fontWeight: 600 }}>{c.beneficio}</div>
           {c.condiciones && <div style={{ fontSize: 13, color: 'var(--gris, #5f7177)' }}>{c.condiciones}</div>}
+          {c.canjearon > 0 && <div style={{ fontSize: 13, color: 'var(--gris, #5f7177)' }}>♻️ {c.canjearon} {c.canjearon === 1 ? 'vecino ya canjeó' : 'vecinos ya canjearon'} acá</div>}
+          {onAbrirComercio && <button type="button" onClick={() => onAbrirComercio(c)} style={{ alignSelf: 'flex-start', background: 'none', border: 0, padding: 0, color: 'var(--verde, #0f766e)', fontWeight: 700, fontSize: 14, cursor: 'pointer', minHeight: 0 }}>Ver local y cómo canjear →</button>}
           {enlacesComercio(c).length > 0 && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 13, color: 'var(--gris, #5f7177)', alignSelf: 'center' }}>Ver productos:</span>
