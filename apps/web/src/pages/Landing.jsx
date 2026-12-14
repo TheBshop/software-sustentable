@@ -64,7 +64,7 @@ export default function Landing() {
           <Link to="/donde-va">¿Dónde va esto?</Link>
           <Link to="/parana">Paraná</Link>
           <Link to="/organizaciones">Organizaciones</Link>
-          <a href={WPP_COMERCIO} target="_blank" rel="noreferrer" className="secondary button">Sumar mi comercio</a>
+          <a href={WPP_COMERCIO} target="_blank" rel="noreferrer" className="secondary button" style={{ whiteSpace: 'nowrap' }}>Sumar comercio</a>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>
       </header>
@@ -82,13 +82,6 @@ export default function Landing() {
         <div className="land-hero-vid">
           <img src="/hero-reciclaje.jpg" alt="Materiales reciclables separados" loading="eager" style={{ width: '100%', borderRadius: 12, display: 'block' }} />
         </div>
-      </section>
-
-      <Numeros />
-
-      <section className="land-prod" style={{ textAlign: 'center' }}>
-        <h2 style={{ fontSize: 'clamp(24px, 4vw, 34px)', maxWidth: 760, margin: '0 auto 12px' }}>El premio no es el descuento: es un barrio más limpio.</h2>
-        <p className="muted" style={{ maxWidth: 680, margin: '0 auto' }}>Los beneficios son la excusa para empezar. Lo que queremos es que separar se vuelva costumbre, y que cada kilo se pueda seguir de tu casa a la industria.</p>
       </section>
 
       <section id="como" className="land-prod">
@@ -139,38 +132,10 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="land-prod" style={{ textAlign: 'center' }}>
-        <h2>Empezá hoy</h2>
-        <Link to="/register-vecino" className="primary button" style={{ fontSize: 18, padding: '14px 26px' }}>Empezar a reciclar</Link>
-        <p className="muted" style={{ marginTop: 10 }}>Gratis, desde el celular, sin descargar nada.</p>
-      </section>
 
 
       <PiePublico />
     </div>
-  );
-}
-
-function Numeros() {
-  const [d, setD] = useState(null);
-  useEffect(() => { fetch(`${BASE}/api/public/acopio/impacto`).then((r) => (r.ok ? r.json() : null)).then(setD).catch(() => {}); }, []);
-  if (!d) return null;
-  const fmt = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 });
-  const datos = [
-    [fmt(d.comerciosAdheridos), 'comercios adheridos'],
-    [fmt(d.puntosDeEntrega), 'lugares de entrega'],
-    [fmt(d.vecinos), 'vecinos reciclando'],
-    [`${fmt(d.kgRecuperados)} kg`, 'recuperados'],
-  ];
-  return (
-    <section style={{ background: '#0f766e', color: '#fff', padding: '28px 20px' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16, textAlign: 'center' }}>
-        {datos.map(([n, l]) => (
-          <div key={l}><div style={{ fontSize: 'clamp(28px, 5vw, 40px)', fontWeight: 800 }}>{n}</div><div style={{ opacity: 0.9 }}>{l}</div></div>
-        ))}
-      </div>
-      <p style={{ textAlign: 'center', margin: '14px 0 0' }}><Link to="/impacto" style={{ color: '#fff' }}>Ver el impacto completo →</Link></p>
-    </section>
   );
 }
 
