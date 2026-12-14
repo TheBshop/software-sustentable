@@ -77,7 +77,6 @@ export default function Landing() {
           <div className="land-ctas">
             <Link to="/register-vecino" className="primary button" style={{ fontSize: 18, padding: '14px 26px' }}>Empezar a reciclar</Link>
           </div>
-          <p style={{ marginTop: 12, fontWeight: 600 }}>Gratis, para siempre. Sin tarjeta, sin trampas.</p>
         </div>
         <div className="land-hero-vid">
           <img src="/hero-reciclaje.jpg" alt="Materiales reciclables separados" loading="eager" style={{ width: '100%', borderRadius: 12, display: 'block' }} />
