@@ -1,10 +1,9 @@
 // "Reciclar en <ciudad>": mapa de lugares de entrega y comercios adheridos, qué llevar y cómo sumarse.
 // Molde por ciudad: sumar una entrada en CIUDADES y su ruta en main.jsx.
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Marco, { traer } from './Marco.jsx';
 
-const MapaPublico = lazy(() => import('../MapaPublico.jsx'));
 const fmt = (n) => Number(n || 0).toLocaleString('es-AR', { maximumFractionDigits: 1 });
 const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 'Vecinal', otro: 'Punto' };
 const normalizar = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -23,7 +22,6 @@ export default function Ciudad({ ciudad = 'parana' }) {
     traer('/api/public/comercios').then((d) => setComercios((d?.items ?? []).filter((x) => !x.ciudad || normalizar(x.ciudad) === normalizar(c.nombre))));
     traer('/api/public/acopio/impacto').then(setImpacto);
   }, [c.nombre]);
-  const hayMapa = true; // siempre hay al menos un punto: el Centro RAEE municipal
 
   return (
     <Marco titulo={`Reciclar en ${c.nombre}`} descripcion={`Dónde llevar tus reciclables en ${c.nombre}, ${c.provincia}: lugares de entrega, horarios y comercios con beneficios para quienes reciclan.`}>
@@ -38,16 +36,7 @@ export default function Ciudad({ ciudad = 'parana' }) {
         <p className="muted" style={{ margin: '0 0 20px' }}>Hasta hoy: <strong>{fmt(impacto.kgRecuperados)} kg</strong> recuperados por {fmt(impacto.vecinos)} vecinos. <Link to="/impacto">Ver impacto</Link></p>
       )}
 
-      <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 24, margin: '0 0 12px' }}>Mapa</h2>
-        {hayMapa ? (
-          <Suspense fallback={<p className="muted">Cargando mapa…</p>}>
-            <MapaPublico comercios={comercios ?? []} puntos={puntos ?? []} />
-          </Suspense>
-        ) : (
-          <p className="muted">{puntos === null ? 'Cargando…' : `Estamos sumando los primeros puntos y comercios de ${c.nombre}.`}</p>
-        )}
-      </section>
+      <p style={{ margin: '0 0 24px' }}>El mapa con comercios, lugares de entrega y el Centro RAEE está en la app: <Link to="/register-vecino">creá tu cuenta gratis</Link> y entrá a la sección <strong>Mapa</strong>.</p>
 
       <section style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 24, margin: '0 0 12px' }}>Lugares de entrega</h2>

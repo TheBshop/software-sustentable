@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import GuiaReciclaje from './publico/GuiaReciclaje.jsx';
+import MapaVecino from './vecino/MapaVecino.jsx';
 import { useNavigate } from 'react-router-dom';
 import { api, apiForm, getUser, getToken, logout } from '../api.js';
 import InicioVecino from './vecino/InicioVecino.jsx';
@@ -167,7 +168,7 @@ export default function Vecino() {
   const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--gris, #5f7177)', marginBottom: 2 };
 
   // Tres cosas que hace el vecino: entregar, canjear y saber dónde va algo (más su cuenta)
-  const TABS = [['entregas', 'Inicio'], ['beneficios', 'Beneficios'], ['identificar', '¿Dónde va?'], ['perfil', 'Mi cuenta']];
+  const TABS = [['entregas', 'Inicio'], ['beneficios', 'Beneficios'], ['mapa', 'Mapa'], ['identificar', '¿Dónde va?'], ['perfil', 'Cuenta']];
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--fondo, #f5f7f8)' }}>
@@ -257,6 +258,7 @@ export default function Vecino() {
         )}
 
         {/* ======== ¿DÓNDE VA? (guía) ======== */}
+        {vista === 'mapa' && <MapaVecino />}
         {vista === 'identificar' && <GuiaReciclaje enApp />}
 
         {/* ======== HISTORIAL ======== */}
