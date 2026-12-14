@@ -183,7 +183,7 @@ export default function Vecino() {
       {/* Tabs */}
       <nav style={{ display: 'flex', gap: 0, background: '#fff', borderBottom: '1px solid var(--borde, #e2e8ea)', overflowX: 'auto' }}>
         {TABS.map(([k, label]) => (
-          <button key={k} onClick={() => { setVista(k); setError(null); if (k === 'beneficios') recargarBeneficios(); }} style={{ flex: '1 0 auto', padding: '12px 16px', border: 'none', borderBottom: vista === k ? '2px solid var(--verde, #0f766e)' : '2px solid transparent', background: 'none', fontWeight: vista === k ? 600 : 400, color: vista === k ? 'var(--verde, #0f766e)' : 'var(--gris, #5f7177)', cursor: 'pointer', fontSize: 14, whiteSpace: 'nowrap' }}>{label}</button>
+          <button key={k} onClick={() => { setVista(k); setError(null); if (k === 'beneficios') recargarBeneficios(); }} style={{ flex: '1 1 0', minWidth: 0, padding: '12px 4px', border: 'none', borderBottom: vista === k ? '2px solid var(--verde, #0f766e)' : '2px solid transparent', background: 'none', fontWeight: vista === k ? 600 : 400, color: vista === k ? 'var(--verde, #0f766e)' : 'var(--gris, #5f7177)', cursor: 'pointer', fontSize: 'clamp(12px, 3.6vw, 14px)', whiteSpace: 'nowrap' }}>{label}</button>
         ))}
       </nav>
 
