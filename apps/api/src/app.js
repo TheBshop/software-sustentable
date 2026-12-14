@@ -168,6 +168,16 @@ export function createApp(config = {}) {
       message: { error: 'Demasiados intentos. Esperá 15 minutos.' },
     }),
   );
+  app.use(
+    '/api/public/comercios/solicitud',
+    rateLimit({
+      windowMs: 60 * 60 * 1000,
+      limit: 5,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      message: { error: 'Demasiadas solicitudes. Esperá una hora.' },
+    }),
+  );
   app.use('/api/auth', authRouter);
   app.use('/api/public/certificados', publicCertificatesRouter);
   // Recepción pública de manifiestos (QR del PDF → firma + geolocalización)

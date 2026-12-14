@@ -36,7 +36,7 @@ export async function usadosEsteMes(comercioId) {
 
 /** El vecino genera un código para usar en caja. Reserva los puntos hasta que vence. */
 export async function crearCanje(usuarioId, comercioId) {
-  const comercio = await ComercioAdherido.findOne({ _id: comercioId, activo: true }).lean();
+  const comercio = await ComercioAdherido.findOne({ _id: comercioId, activo: true, estado: { $ne: 'pendiente' } }).lean();
   if (!comercio) throw new HttpError(404, 'Ese comercio no está disponible');
   // Si ya tenía un código vigente, se anula y se reemplaza por el nuevo (sus puntos vuelven al saldo)
   await Canje.updateMany({ usuario: usuarioId, estado: 'pendiente' }, { estado: 'anulado' });

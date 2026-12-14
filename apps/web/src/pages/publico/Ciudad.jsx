@@ -72,7 +72,7 @@ export default function Ciudad({ ciudad = 'parana' }) {
               </article>
             ))}
           </div>
-        ) : comercios && <p className="muted">Estamos sumando los primeros comercios. <Link to="/preguntas-frecuentes">¿Tenés un comercio?</Link></p>}
+        ) : comercios && <p className="muted">Estamos sumando los primeros comercios. <Link to="/sumar-comercio">¿Tenés un comercio? Sumalo</Link></p>}
       </section>
 
       <section className="card" style={{ padding: 20 }}>
