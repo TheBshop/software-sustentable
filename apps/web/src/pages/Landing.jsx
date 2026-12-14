@@ -79,7 +79,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="land-hero-vid">
-          <img src="/hero-reciclaje.jpg" alt="Materiales reciclables separados" loading="eager" style={{ width: '100%', borderRadius: 12, display: 'block' }} />
+          <video src="/como-funciona.mp4" poster="/como-funciona.jpg" autoPlay muted loop playsInline preload="auto" aria-label="Video: cómo funciona Gestión RSU para vecinos, comercios y recicladores" />
         </div>
       </section>
 

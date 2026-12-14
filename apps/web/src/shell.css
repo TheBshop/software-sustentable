@@ -284,7 +284,8 @@ td.mono { white-space: nowrap; }
 .land-puntos b { font-size: 14px; color: var(--tinta); }
 .land-puntos span { font-size: 13px; color: var(--gris); }
 .land-hero-vid { background: radial-gradient(120% 120% at 100% 0%, #134e4a 0%, #0d2a2e 60%); border-radius: 18px; padding: 16px; box-shadow: 0 20px 60px rgba(13, 42, 46, 0.3); }
-.land-hero-vid video { width: 100%; height: auto; border-radius: 10px; display: block; background: #000; }
+.land-hero-vid { display: flex; justify-content: center; width: fit-content; justify-self: center; }
+.land-hero-vid video { height: min(560px, 70vh); width: auto; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; display: block; background: #f0f7f5; object-fit: cover; }
 
 .land-prod { background: var(--fondo); padding: 72px 28px; position: relative; overflow: hidden; }
 .land-prod::before { content: ''; position: absolute; inset: 0; background: url('/bg-clasificacion.jpg') center/cover no-repeat; opacity: 0.12; filter: blur(3px); z-index: 0; pointer-events: none; }
