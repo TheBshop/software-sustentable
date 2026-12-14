@@ -184,7 +184,7 @@ function MapaYComercios() {
     traer('/api/public/comercios').then(setComercios);
     traer('/api/public/acopio/puntos').then(setPuntos);
   }, []);
-  const hayMapa = [...(comercios ?? []), ...(puntos ?? [])].some((x) => x.lat != null);
+  const hayMapa = true; // siempre hay al menos un punto: el Centro RAEE municipal
 
   return (
     <>

@@ -27,7 +27,7 @@ function FichaMaterial({ m, onCerrar, verObjetos }) {
         <h2 style={{ margin: 0, fontSize: 22 }}>{m.icono} {m.nombre}</h2>
         <button onClick={onCerrar} aria-label="Cerrar" style={{ background: 'none', border: 0, fontSize: 20, cursor: 'pointer', color: '#334155' }}>✕</button>
       </div>
-      {m.puntos && <p style={{ margin: 0, fontWeight: 600, color: m.color }}>Suma {m.puntos} puntos por kg en los lugares de entrega</p>}
+      <p style={{ margin: 0, fontWeight: 600, color: m.color }}>{m.puntos ? `Suma ${m.puntos} puntos por kg en los lugares de entrega` : 'No suma puntos.'}</p>
       <div><b style={{ fontSize: 14 }}>¿Por qué separarlo?</b><p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5 }}>{m.porque}</p></div>
       <Lista titulo="Cómo prepararlo" items={m.preparar} color="#0f172a" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
@@ -65,7 +65,7 @@ export default function GuiaReciclaje({ enApp = false }) {
           <button key={m.id} onClick={() => setAbierto(abierto === m.id ? null : m.id)}
             style={{ background: abierto === m.id ? m.color : '#fff', color: abierto === m.id ? '#fff' : '#0f172a', border: `2px solid ${m.color}`, borderRadius: 12, padding: '12px 8px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, fontWeight: 600, fontSize: 13 }}>
             <span style={{ fontSize: 26 }}>{m.icono}</span>{m.nombre}
-            {m.puntos && <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.85 }}>{m.puntos} pts/kg</span>}
+            <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.85 }}>{m.puntos ? `${m.puntos} pts/kg` : 'No suma puntos'}</span>
           </button>
         ))}
       </div>

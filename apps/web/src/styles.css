@@ -224,3 +224,15 @@ label.check input { width: auto; }
 .req li { padding: 8px 10px 8px 34px; border: 1px solid var(--borde); border-radius: 8px; position: relative; display: flex; flex-direction: column; }
 .req li::before { content: "✕"; position: absolute; left: 10px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--rojo); color: white; font-size: 10px; display: grid; place-items: center; }
 .req li.ok::before { content: "✓"; background: var(--verde); }
+
+/* ---- Celular ----
+   iOS hace zoom al enfocar un campo con letra menor a 16px: en pantallas chicas todos los campos van a 16px.
+   Además: áreas táctiles cómodas y nada que se salga del ancho. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video, canvas, svg { max-width: 100%; }
+@media (max-width: 860px) {
+  input, select, textarea { font-size: 16px !important; }
+  input:not([type=checkbox]):not([type=radio]), select { min-height: 44px; }
+  button, .button { min-height: 40px; }
+  .table-wrap, .tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
