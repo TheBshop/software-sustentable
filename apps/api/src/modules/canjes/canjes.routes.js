@@ -21,10 +21,17 @@ canjesVecinoRouter.get('/beneficios', async (req, res) => {
   const saldo = await saldoDe(req.user.sub);
   const comercios = await ComercioAdherido.find({ activo: true, estado: { $ne: 'pendiente' } }).sort('puntos').lean();
   const activo = await Canje.findOne({ usuario: req.user.sub, estado: 'pendiente' }).lean();
+  // Cuántos vecinos distintos ya canjearon en cada comercio (prueba social en la ficha).
+  const porComercio = await Canje.aggregate([
+    { $match: { estado: 'usado' } },
+    { $group: { _id: { comercio: '$comercio', usuario: '$usuario' } } },
+    { $group: { _id: '$_id.comercio', n: { $sum: 1 } } },
+  ]);
+  const canjearon = new Map(porComercio.map((x) => [String(x._id), x.n]));
   const usados = await Canje.find({ usuario: req.user.sub, estado: 'usado' }).sort('-usadoEn').limit(20).populate('comercio', 'nombre direccion').lean();
   res.json({
     ...saldo,
-    comercios: comercios.map((c) => ({ ...vistaPublica(c), alcanza: saldo.saldo >= c.puntos, faltan: Math.max(0, c.puntos - saldo.saldo) })),
+    comercios: comercios.map((c) => ({ ...vistaPublica(c), canjearon: canjearon.get(String(c._id)) ?? 0, alcanza: saldo.saldo >= c.puntos, faltan: Math.max(0, c.puntos - saldo.saldo) })),
     activo: activo ? vistaCanje(activo, comercios.find((c) => String(c._id) === String(activo.comercio))) : null,
     usados: usados.map((c) => vistaCanje(c, c.comercio)),
   });
