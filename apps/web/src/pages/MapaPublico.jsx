@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PARANA = [-31.7333, -60.5238];
+const TACTIL = L.Browser.mobile || L.Browser.touch;
 const CAPAS = {
   comercios: { label: 'Comercios adheridos', color: '#d97706' },
   lugares: { label: 'Lugares de entrega', color: '#0f766e' },
@@ -29,9 +30,12 @@ export default function MapaPublico({ comercios = [], puntos = [], inicial = ['c
   const capa = useRef(null);
   const encuadrado = useRef(false);
   const [visibles, setVisibles] = useState(() => new Set(inicial));
+  const [activo, setActivo] = useState(false);
 
   useEffect(() => {
-    mapa.current = L.map(nodo.current, { scrollWheelZoom: false }).setView(PARANA, 13);
+    // En el celular el mapa no atrapa el scroll de la página: se activa al tocarlo.
+    mapa.current = L.map(nodo.current, { scrollWheelZoom: false, dragging: !TACTIL, tap: !TACTIL }).setView(PARANA, 13);
+    if (TACTIL) mapa.current.once('click', () => { mapa.current.dragging.enable(); setActivo(true); });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -85,7 +89,8 @@ export default function MapaPublico({ comercios = [], puntos = [], inicial = ['c
           </button>
         ))}
       </div>
-      <div ref={nodo} style={{ height: 420, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--borde, #e2e8ea)' }} />
+      <div ref={nodo} style={{ height: 'min(420px, 60vh)', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--borde, #e2e8ea)' }} />
+      {TACTIL && !activo && <p className="muted" style={{ fontSize: 13, margin: '6px 0 0' }}>En el celular, tocá el mapa para moverlo. Tocá un punto para ver los detalles.</p>}
     </div>
   );
 }

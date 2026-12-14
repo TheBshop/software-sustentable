@@ -268,7 +268,7 @@ td.mono { white-space: nowrap; }
 @media (max-width: 640px) { .wpp-float { width: 52px; height: 52px; bottom: 16px; right: 16px; } }
 
 .land-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 56px 28px 40px; align-items: center; position: relative; }
-.land-hero::before { content: ''; position: absolute; inset: 0; background: url('/hero-reciclaje.jpg') center/cover no-repeat; opacity: 0.5; filter: blur(2px); z-index: 0; pointer-events: none; }
+.land-hero::before { content: ''; position: absolute; inset: 0; background: url('/hero-reciclaje.jpg') center/cover no-repeat; opacity: 0.15; filter: blur(2px); z-index: 0; pointer-events: none; }
 .land-hero > * { position: relative; z-index: 1; }
 .land-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
 .land-hero h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 700; margin: 16px 0 14px; line-height: 1.08; letter-spacing: -0.02em; }
@@ -287,7 +287,7 @@ td.mono { white-space: nowrap; }
 .land-hero-vid video { width: 100%; height: auto; border-radius: 10px; display: block; background: #000; }
 
 .land-prod { background: var(--fondo); padding: 72px 28px; position: relative; overflow: hidden; }
-.land-prod::before { content: ''; position: absolute; inset: 0; background: url('/bg-clasificacion.jpg') center/cover no-repeat; opacity: 0.5; filter: blur(3px); z-index: 0; pointer-events: none; }
+.land-prod::before { content: ''; position: absolute; inset: 0; background: url('/bg-clasificacion.jpg') center/cover no-repeat; opacity: 0.12; filter: blur(3px); z-index: 0; pointer-events: none; }
 .land-prod > * { position: relative; z-index: 1; }
 .land-prod:nth-of-type(even)::before { background-image: url('/bg-contenedores.jpg'); }
 .land-prod h2, .land-demo h2 { max-width: 1240px; margin: 0 auto 24px; font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; }

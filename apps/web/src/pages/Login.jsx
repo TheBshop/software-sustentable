@@ -59,7 +59,7 @@ export default function Login() {
         <p className="muted">Con el email y la contraseña de tu cuenta.</p>
         <label>
           Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoFocus />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         </label>
         <label>
           Contraseña

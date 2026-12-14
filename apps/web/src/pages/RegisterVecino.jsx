@@ -71,7 +71,7 @@ export default function RegisterVecino() {
 
           <label>
             Nombre completo
-            <input value={f.nombre} onChange={set('nombre')} required placeholder="Tu nombre" autoFocus />
+            <input value={f.nombre} onChange={set('nombre')} required placeholder="Tu nombre" />
           </label>
           <label>
             Email
