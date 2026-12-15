@@ -6,6 +6,7 @@ import { api, getUser, getToken, logout } from '../api.js';
 import InicioVecino from './vecino/InicioVecino.jsx';
 import BeneficiosVecino from './vecino/BeneficiosVecino.jsx';
 import FichaComercio from './vecino/FichaComercio.jsx';
+import BajaCuenta from './vecino/BajaCuenta.jsx';
 import { useUbicacion } from './vecino/cercania.js';
 
 const BASE = import.meta.env.VITE_API_URL || '';
@@ -191,6 +192,8 @@ export default function Vecino() {
                 <button onClick={descargarCertificado} style={btn}>Descargar PDF</button>
               </div>
             )}
+            <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--gris, #5f7177)' }}><a href="/terminos" target="_blank" rel="noreferrer">Términos y condiciones</a> · <a href="/privacidad" target="_blank" rel="noreferrer">Política de privacidad</a></p>
+            <BajaCuenta alSalir={() => navigate('/', { replace: true })} />
           </>
         )}
 

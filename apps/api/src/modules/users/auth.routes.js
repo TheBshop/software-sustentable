@@ -102,6 +102,8 @@ authRouter.post('/register-vecino', async (req, res) => {
     password: passwordSchema,
     provincia: z.string().min(2, 'Elegí tu provincia'),
     municipio: z.string().optional(),
+    aceptaTerminos: z.boolean().optional(),
+    aceptaEmails: z.boolean().optional(),
   }).parse(req.body);
 
   if (await User.exists({ email: data.email.toLowerCase() })) throw new HttpError(409, 'Ya existe un usuario con ese email');
@@ -120,6 +122,8 @@ authRouter.post('/register-vecino', async (req, res) => {
     organizacion: org._id,
     passwordHash: await User.hashPassword(data.password),
     debeCambiarPassword: false,
+    terminosAceptadosEn: data.aceptaTerminos ? new Date() : undefined,
+    aceptaEmails: data.aceptaEmails === true,
   });
   res.status(201).json(sesion(user, org));
 });
