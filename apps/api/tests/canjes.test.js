@@ -81,4 +81,13 @@ describe('canje de puntos en comercios', () => {
     const res = await request(app).get('/api/vecino/entregas').set(vecino);
     expect(res.body.items[0]).toMatchObject({ estado: 'validada', cooperativa: expect.any(String), materialesLote: ['Cartón y papel'] });
   });
+
+  it('el comercio cambia su beneficio desde el link de caja', async () => {
+    expect((await request(app).patch(`/api/public/caja/${caja}/beneficio`).send({ beneficio: 'x', puntos: 10 })).status).toBe(400);
+    const r = await request(app).patch(`/api/public/caja/${caja}/beneficio`).send({ beneficio: '2x1 en medialunas', puntos: 150, condiciones: 'De lunes a viernes', topeMensual: 30 });
+    expect(r.status).toBe(200);
+    const info = await request(app).get(`/api/public/caja/${caja}`);
+    expect(info.body).toMatchObject({ beneficio: '2x1 en medialunas', puntos: 150, condiciones: 'De lunes a viernes', topeMensual: 30 });
+    expect((await request(app).patch('/api/public/caja/token-falso/beneficio').send({ beneficio: '2x1 en medialunas', puntos: 150 })).status).toBe(404);
+  });
 });
