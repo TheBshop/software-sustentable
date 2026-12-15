@@ -1,5 +1,4 @@
 // Ayuda en línea: tutoriales cortos por sección y contacto de soporte.
-const SOPORTE_WPP = '5493435254141'; // mismo WhatsApp que usa el resto del sitio
 
 const TUTORIALES = [
   { titulo: 'Primeros pasos', pasos: [
@@ -43,7 +42,7 @@ export default function Ayuda() {
 
       <div className="tarjeta" style={{ background: '#f0fdfa', borderLeft: '4px solid #0f766e' }}>
         <h3 style={{ margin: 0 }}>Soporte directo</h3>
-        <p>Mandanos WhatsApp a <a href={`https://wa.me/${SOPORTE_WPP}`} target="_blank" rel="noreferrer"><strong>+54 9 343 525-4141</strong></a>. Respondemos en el día (hábil).</p>
+        <p>Escribinos a <a href="mailto:valentinoruberto@icloud.com"><strong>valentinoruberto@icloud.com</strong></a>. Respondemos en el día (hábil).</p>
         <p className="ayuda">Durante el piloto: si rompe algo, no pierdas tiempo. Avisanos y lo resolvemos.</p>
       </div>
 

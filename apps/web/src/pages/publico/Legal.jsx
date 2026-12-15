@@ -4,8 +4,7 @@ import Marco from './Marco.jsx';
 
 export const ACTUALIZADO = '15 de diciembre de 2026';
 const RESPONSABLE = 'Valentino Ruberto';
-const WHATSAPP = '+54 9 343 525-4141';
-const WA_LINK = 'https://wa.me/5493435254141';
+const EMAIL = 'valentinoruberto@icloud.com';
 
 const h2 = { fontSize: 22, margin: '28px 0 8px' };
 const p = { lineHeight: 1.6, margin: '0 0 10px' };
@@ -23,7 +22,7 @@ function Pagina({ titulo, children }) {
   );
 }
 
-const Contacto = () => <>por WhatsApp al <a href={WA_LINK} target="_blank" rel="noreferrer">{WHATSAPP}</a></>;
+const Contacto = () => <>por email a <a href={`mailto:${EMAIL}`}>{EMAIL}</a></>;
 
 export function Terminos() {
   return (
@@ -147,7 +146,7 @@ export function Privacidad() {
         <li><strong>Oposición:</strong> que dejemos de usar tus datos para una finalidad que no sea necesaria para el servicio, como los emails informativos.</li>
         <li><strong>Baja:</strong> desde Cuenta en la app, en cualquier momento.</li>
       </ul>
-      <p style={p}>Pedilo <Contacto /> desde el teléfono o el email de tu cuenta, indicando «Privacidad – Acceso», «Rectificación», «Supresión» u «Oposición». Es gratis.</p>
+      <p style={p}>Pedilo <Contacto /> desde el email de tu cuenta, con el asunto «Privacidad – Acceso», «Rectificación», «Supresión» u «Oposición». Es gratis.</p>
       <p style={{ ...p, fontSize: 14 }}>El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
 
       <h2 style={h2}>9. Menores de edad</h2>
