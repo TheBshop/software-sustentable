@@ -14,14 +14,14 @@ const PROVINCIAS = [
 
 export default function RegisterVecino() {
   const navigate = useNavigate();
-  const [f, setF] = useState({ nombre: '', email: '', password: '', confirm: '', provincia: '', municipio: '' });
+  const [f, setF] = useState({ nombre: '', email: '', password: '', confirm: '', provincia: '', municipio: '', acepta: false, emails: false });
   const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const passwordOk = f.password.length >= 8;
   const coinciden = f.password === f.confirm;
-  const formOk = f.nombre.trim() && f.email && f.provincia && passwordOk && coinciden;
+  const formOk = f.nombre.trim() && f.email && f.provincia && passwordOk && coinciden && f.acepta;
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
@@ -38,6 +38,8 @@ export default function RegisterVecino() {
           email: f.email,
           password: f.password,
           provincia: f.provincia,
+          aceptaTerminos: f.acepta,
+          aceptaEmails: f.emails,
           ...(f.municipio.trim() && { municipio: f.municipio.trim() }),
         },
       });
@@ -61,7 +63,7 @@ export default function RegisterVecino() {
           <li>Registrá tus entregas escaneando el QR del punto</li>
           <li>Mirá los kilos reales que pesó la cooperativa</li>
           <li>Sumá puntos para comercios adheridos y para tu club</li>
-          <li>¿No sabés dónde va algo? Sacale una foto</li>
+          <li>¿No sabés dónde va algo? Buscalo en la guía ¿Dónde va?</li>
         </ul>
       </section>
       <div className="login-form-col">
@@ -101,6 +103,15 @@ export default function RegisterVecino() {
             <input type={showPwd ? 'text' : 'password'} value={f.confirm} onChange={set('confirm')} required minLength={8} autoComplete="new-password" />
           </label>
           {f.confirm && !coinciden && <p style={{ fontSize: 12, color: '#dc2626', margin: '2px 0 0' }}>Las contraseñas no coinciden</p>}
+
+          <label style={{ display: 'flex', flexDirection: 'row', gap: 10, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.45, fontWeight: 400 }}>
+            <input type="checkbox" checked={f.acepta} onChange={(e) => setF({ ...f, acepta: e.target.checked })} required style={{ marginTop: 3, width: 20, height: 20, flexShrink: 0 }} />
+            <span>Acepto los <Link to="/terminos" target="_blank">Términos y condiciones</Link> y la <Link to="/privacidad" target="_blank">Política de privacidad</Link>, y presto mi consentimiento para que Gestión RSU trate mis datos para registrar mis entregas, calcular mis puntos y gestionar mis canjes. Tengo 16 años o más (si tengo 16 o 17, con autorización de un adulto responsable).</span>
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'row', gap: 10, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.45, fontWeight: 400 }}>
+            <input type="checkbox" checked={f.emails} onChange={(e) => setF({ ...f, emails: e.target.checked })} style={{ marginTop: 3, width: 20, height: 20, flexShrink: 0 }} />
+            <span>Quiero recibir por email novedades, desafíos y beneficios nuevos (opcional; puedo darme de baja cuando quiera).</span>
+          </label>
 
           {error && <p className="error" role="alert">{error}</p>}
           <button type="submit" disabled={loading || !formOk}>{loading ? 'Creando cuenta…' : 'Crear cuenta'}</button>

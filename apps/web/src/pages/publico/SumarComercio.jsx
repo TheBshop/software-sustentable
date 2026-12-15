@@ -2,6 +2,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Marco, { BASE } from './Marco.jsx';
+import CalculadoraPuntos from '../../components/CalculadoraPuntos.jsx';
 
 const SelectorUbicacion = lazy(() => import('../../components/SelectorUbicacion.jsx'));
 
@@ -33,7 +34,7 @@ const ayuda = { fontWeight: 400, fontSize: 13, color: 'var(--gris, #5f7177)' };
 export default function SumarComercio() {
   const [f, setF] = useState({
     nombre: '', rubro: 'otro', direccion: '', horario: '', lat: null, lng: null, beneficio: '', puntos: 300, condiciones: '',
-    instagram: '', web: '', whatsappClientes: '', logo: null, responsable: '', whatsapp: '', emailContacto: '', sitio: '',
+    instagram: '', web: '', whatsappClientes: '', logo: null, responsable: '', whatsapp: '', emailContacto: '', sitio: '', acepta: false,
   });
   const [err, setErr] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -53,7 +54,7 @@ export default function SumarComercio() {
     try {
       const r = await fetch(`${BASE}/api/public/comercios/solicitud`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, puntos: Number(f.puntos), instagram: f.instagram.replace(/^@/, '') }),
+        body: JSON.stringify({ ...f, acepta: undefined, puntos: Number(f.puntos), instagram: f.instagram.replace(/^@/, '') }),
       });
       if (!r.ok) {
         const d = await r.json().catch(() => ({}));
@@ -109,8 +110,9 @@ export default function SumarComercio() {
           <h2 style={{ margin: 0, fontSize: 20 }}>El beneficio</h2>
           <div style={grid}>
             <label style={label}>¿Qué ofrecés?<input value={f.beneficio} onChange={set('beneficio')} required placeholder="10% de descuento, un café, envío gratis" /></label>
-            <label style={label}>Puntos que cuesta <span style={ayuda}>300 puntos son unos 12 kg de plástico.</span><input type="number" min="1" value={f.puntos} onChange={set('puntos')} required /></label>
+            <label style={label}>Puntos que cuesta <span style={ayuda}>Elegí un nivel o escribí el número.</span><input type="number" min="50" max="20000" value={f.puntos} onChange={set('puntos')} required /></label>
           </div>
+          <CalculadoraPuntos puntos={f.puntos} onElegir={(puntos) => setF((x) => ({ ...x, puntos }))} />
           <label style={label}>Condiciones <span style={ayuda}>Opcional.</span><input value={f.condiciones} onChange={set('condiciones')} placeholder="No acumulable. Compra mínima $10.000" /></label>
         </section>
 
@@ -135,6 +137,10 @@ export default function SumarComercio() {
           <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.sitio} onChange={set('sitio')} style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} />
         </section>
 
+        <label style={{ display: 'flex', flexDirection: 'row', gap: 10, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.45 }}>
+          <input type="checkbox" checked={f.acepta} onChange={(e) => setF({ ...f, acepta: e.target.checked })} required style={{ marginTop: 3, width: 20, height: 20, flexShrink: 0 }} />
+          <span>Acepto los <Link to="/terminos" target="_blank">Términos y condiciones</Link> y la <Link to="/privacidad" target="_blank">Política de privacidad</Link>. Declaro que la información de mi comercio es verdadera y me comprometo a entregar el beneficio a quien presente un código válido.</span>
+        </label>
         {err && <p role="alert" style={{ margin: 0, background: '#fef2f2', color: '#b91c1c', padding: 12, borderRadius: 10 }}>{err}</p>}
         <button type="submit" className="primary button" disabled={enviando} style={{ fontSize: 18, padding: '14px 26px', alignSelf: 'flex-start' }}>{enviando ? 'Enviando…' : 'Enviar solicitud'}</button>
       </form>

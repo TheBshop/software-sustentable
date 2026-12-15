@@ -91,7 +91,7 @@ export default function GuiaReciclaje({ enApp = false }) {
                     <span style={{ background: est.fondo, color: est.tinta, borderRadius: 999, padding: '2px 8px', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{est.label}</span>
                   </div>
                   <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>{it.t}</p>
-                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{DESTINO[it.d]}{pts && it.e !== 'no' ? ` · ${pts} puntos por kg` : ''}</p>
+                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{DESTINO[it.d]}{pts && it.e === 'si' ? ` · ${pts} puntos por kg` : ''}</p>
                   {reciben.length > 0 && (
                     <p style={{ margin: 0, fontSize: 13, color: '#5b21b6', fontWeight: 600 }}>Lo reciben: {reciben.map((l) => l.nombre).join(', ')} · <Link to="/parana">ver en el mapa</Link></p>
                   )}

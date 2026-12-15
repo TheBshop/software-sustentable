@@ -4,6 +4,10 @@ import multer from 'multer';
 import { identificarResiduos } from '../../lib/ia-residuos.js';
 import { HttpError } from '../../middleware/error.js';
 import { IdentificacionVecino, RetiroVecino, PerfilVecino } from './vecino.model.js';
+import { runWithoutTenant } from '../../lib/tenancy.js';
+import { User } from '../users/user.model.js';
+import { Organization } from '../organizations/organization.model.js';
+import { Canje } from '../canjes/canje.model.js';
 import { renderCertificadoVecino } from './vecino.pdf.js';
 
 const subirImagen = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 }, fileFilter: (_r, f, cb) => cb(null, f.mimetype.startsWith('image/')) });
@@ -51,6 +55,26 @@ function estimarCo2(item) {
 }
 
 export const vecinoRouter = Router();
+
+// Baja de la cuenta (Res. 316/2018 y derecho de supresión, Ley 25.326). Pide la contraseña.
+// Borra los datos personales; las entregas quedan sin dueño, solo para las estadísticas de kilos.
+vecinoRouter.delete('/cuenta', async (req, res) => {
+  const { password } = z.object({ password: z.string().min(1, 'Escribí tu contraseña') }).parse(req.body ?? {});
+  await runWithoutTenant(async () => {
+    const user = await User.findById(req.user.sub).select('+passwordHash');
+    if (!user || user.rol !== 'vecino') throw new HttpError(403, 'Solo los vecinos pueden darse de baja desde acá.');
+    if (!(await user.checkPassword(password))) throw new HttpError(400, 'La contraseña no es correcta.'); // 400 y no 401: un 401 cierra la sesión en la web
+    await Promise.all([
+      PerfilVecino.deleteMany({ usuario: user._id }),
+      IdentificacionVecino.deleteMany({ usuario: user._id }),
+      RetiroVecino.deleteMany({ usuario: user._id }),
+      Canje.updateMany({ usuario: user._id, estado: 'pendiente' }, { $set: { estado: 'anulado' } }),
+    ]);
+    await Organization.deleteOne({ _id: user.organizacion, tipo: 'vecino' });
+    await User.deleteOne({ _id: user._id });
+  });
+  res.json({ ok: true });
+});
 
 // ---- Identificar residuos (con persistencia) ----
 

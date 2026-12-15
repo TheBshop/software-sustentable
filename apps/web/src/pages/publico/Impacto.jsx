@@ -39,7 +39,7 @@ export default function Impacto() {
           </div>
 
           {d.kgRecuperados === 0 ? (
-            <p>El piloto está arrancando: todavía no hay lotes pesados. <Link to="/parana">Mirá los lugares de entrega</Link> y sumá los primeros kilos.</p>
+            <p>El piloto está arrancando: todavía no hay lotes pesados. <Link to="/register-vecino">Creá tu cuenta</Link>, buscá un lugar de entrega en el Mapa y sumá los primeros kilos.</p>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
               <section className="card" style={{ padding: 20 }}>

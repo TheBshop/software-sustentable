@@ -65,10 +65,24 @@ cajaRouter.get('/:token', async (req, res) => {
   await vencerPendientes({ comercio: c._id });
   const recientes = await Canje.find({ comercio: c._id, estado: 'usado' }).sort('-usadoEn').limit(10).lean();
   res.json({
-    nombre: c.nombre, beneficio: c.beneficio, puntos: c.puntos, topeMensual: c.topeMensual ?? null,
+    nombre: c.nombre, beneficio: c.beneficio, puntos: c.puntos, condiciones: c.condiciones ?? '', topeMensual: c.topeMensual ?? null,
     usadosEsteMes: await usadosEsteMes(c._id),
     recientes: recientes.map((r) => ({ usadoEn: r.usadoEn, beneficio: r.beneficio, codigo: r.codigo })),
   });
+});
+
+// El comercio actualiza su propio beneficio desde su link de caja. Rige para los códigos nuevos.
+const beneficioInput = z.object({
+  beneficio: z.string().trim().min(3, 'Escribí qué ofrecés').max(120),
+  puntos: z.coerce.number().int().min(50, 'Mínimo 50 puntos').max(20000, 'Máximo 20.000 puntos'),
+  condiciones: z.string().trim().max(300).optional().or(z.literal('')),
+  topeMensual: z.coerce.number().int().min(1).max(10000).nullish(),
+});
+cajaRouter.patch('/:token/beneficio', async (req, res) => {
+  const data = beneficioInput.parse(req.body);
+  const c = await comercioDeToken(req.params.token);
+  await ComercioAdherido.updateOne({ _id: c._id }, { $set: { ...data, condiciones: data.condiciones || undefined, topeMensual: data.topeMensual ?? null } });
+  res.json({ ok: true });
 });
 
 cajaRouter.post('/:token/validar', async (req, res) => {

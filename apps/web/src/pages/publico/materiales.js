@@ -30,8 +30,8 @@ export const MATERIALES_GUIA = [
     id: 'metal', nombre: 'Latas y metal', icono: '🥫', color: '#475569', puntos: 10, grupo: 'Metales',
     porque: 'El acero y la hojalata se reciclan sin límite. Recuperarlos evita la minería y ahorra hasta 70 % de energía.',
     preparar: ['Enjuagá las latas de conserva.', 'Aplastalas si podés.', 'Los aerosoles, solo totalmente vacíos y sin perforar.'],
-    si: ['Latas de conserva (hojalata)', 'Tapas de frascos y chapitas', 'Ollas y sartenes viejas', 'Cables (el cobre se paga muy bien)'],
-    no: ['Latas con restos de pintura o solventes', 'Pilas y baterías (residuo especial)'],
+    si: ['Latas de conserva (hojalata)', 'Tapas de frascos y chapitas', 'Ollas y sartenes viejas'],
+    no: ['Latas con restos de pintura o solventes', 'Pilas y baterías (residuo especial)', 'Cables (son RAEE: van a Residuos especiales)'],
     proceso: ['Se separa con imanes (el acero es magnético).', 'Se compacta en bloques.', 'Se funde en acerías.', 'Vuelve como chapas, varillas de construcción o latas nuevas.'],
   },
   {

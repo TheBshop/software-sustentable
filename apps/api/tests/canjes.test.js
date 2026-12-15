@@ -81,4 +81,24 @@ describe('canje de puntos en comercios', () => {
     const res = await request(app).get('/api/vecino/entregas').set(vecino);
     expect(res.body.items[0]).toMatchObject({ estado: 'validada', cooperativa: expect.any(String), materialesLote: ['Cartón y papel'] });
   });
+
+  it('el comercio cambia su beneficio desde el link de caja', async () => {
+    expect((await request(app).patch(`/api/public/caja/${caja}/beneficio`).send({ beneficio: 'x', puntos: 10 })).status).toBe(400);
+    const r = await request(app).patch(`/api/public/caja/${caja}/beneficio`).send({ beneficio: '2x1 en medialunas', puntos: 150, condiciones: 'De lunes a viernes', topeMensual: 30 });
+    expect(r.status).toBe(200);
+    const info = await request(app).get(`/api/public/caja/${caja}`);
+    expect(info.body).toMatchObject({ beneficio: '2x1 en medialunas', puntos: 150, condiciones: 'De lunes a viernes', topeMensual: 30 });
+    expect((await request(app).patch('/api/public/caja/token-falso/beneficio').send({ beneficio: '2x1 en medialunas', puntos: 150 })).status).toBe(404);
+  });
+
+  it('un vecino se da de baja con su contraseña y su sesión deja de servir', async () => {
+    const reg = await request(app).post('/api/auth/register-vecino')
+      .send({ nombre: 'Baja Prueba', email: 'baja@example.com', password: 'clave-segura-123', provincia: 'Entre Ríos', aceptaTerminos: true });
+    expect(reg.status).toBe(201);
+    const h = { Authorization: `Bearer ${reg.body.token}` };
+    expect((await request(app).delete('/api/vecino/cuenta').set(h).send({ password: 'otra-clave' })).status).toBe(400);
+    expect((await request(app).delete('/api/vecino/cuenta').set(h).send({ password: 'clave-segura-123' })).status).toBe(200);
+    const login = await request(app).post('/api/auth/login').send({ email: 'baja@example.com', password: 'clave-segura-123' });
+    expect(login.status).not.toBe(200);
+  });
 });

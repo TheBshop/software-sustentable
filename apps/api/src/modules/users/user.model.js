@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
     rol: { type: String, enum: ROLES, default: 'chofer' },
     activo: { type: Boolean, default: true },
     debeCambiarPassword: { type: Boolean, default: false },
+    terminosAceptadosEn: Date, // cuándo aceptó términos y política de privacidad (consentimiento, Ley 25.326)
+    aceptaEmails: { type: Boolean, default: false }, // consentimiento aparte para emails informativos
     // Reset de contraseña: token hasheado + expiración (durable, sobrevive redeploys)
     resetToken: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },

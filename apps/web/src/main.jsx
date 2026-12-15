@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { getToken, getUser, esOperador, logout } from './api.js';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { getToken, getUser, esOperador } from './api.js';
 import Shell from './shell/Shell.jsx';
 import Login from './pages/Login.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
@@ -71,6 +71,8 @@ import Landing from './pages/Landing.jsx';
 import LandingOrganizaciones from './pages/LandingOrganizaciones.jsx';
 const DondeVa = lazy(() => import('./pages/publico/DondeVa.jsx'));
 const SumarComercio = lazy(() => import('./pages/publico/SumarComercio.jsx'));
+const Terminos = lazy(() => import('./pages/publico/Legal.jsx').then((m) => ({ default: m.Terminos })));
+const Privacidad = lazy(() => import('./pages/publico/Legal.jsx').then((m) => ({ default: m.Privacidad })));
 const Impacto = lazy(() => import('./pages/publico/Impacto.jsx'));
 const Preguntas = lazy(() => import('./pages/publico/Preguntas.jsx'));
 const Ciudad = lazy(() => import('./pages/publico/Ciudad.jsx'));
@@ -145,6 +147,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/organizaciones" element={<LandingOrganizaciones />} />
         <Route path="/donde-va" element={<Suspense fallback={null}><DondeVa /></Suspense>} />
         <Route path="/sumar-comercio" element={<Suspense fallback={null}><SumarComercio /></Suspense>} />
+        <Route path="/terminos" element={<Suspense fallback={null}><Terminos /></Suspense>} />
+        <Route path="/privacidad" element={<Suspense fallback={null}><Privacidad /></Suspense>} />
         <Route path="/impacto" element={<Suspense fallback={null}><Impacto /></Suspense>} />
         <Route path="/preguntas-frecuentes" element={<Suspense fallback={null}><Preguntas /></Suspense>} />
         <Route path="/caja/:token" element={<Suspense fallback={null}><Caja /></Suspense>} />
