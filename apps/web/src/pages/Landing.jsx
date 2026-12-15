@@ -7,7 +7,6 @@ import { PiePublico } from './publico/Marco.jsx';
 const WPP = 'https://wa.me/5493435254141?text=';
 const WPP_CLUB = WPP + encodeURIComponent('Hola! Quiero que mi club / escuela sea lugar de entrega de Gestión RSU.');
 const WPP_DEMO = WPP + encodeURIComponent('Hola! Quiero ver una demo de Gestión RSU para mi empresa / municipio.');
-const TIPO = { club: 'Club', escuela: 'Escuela', comercio: 'Comercio', vecinal: 'Vecinal', otro: 'Punto' };
 
 // "¿Qué querés hacer?": cada perfil entra directo a lo suyo
 const PERFILES = [

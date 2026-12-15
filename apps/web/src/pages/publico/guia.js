@@ -33,7 +33,7 @@ export const GUIA = [
     ['Sobres', 'si', 'carton_papel', 'Si tienen ventanita de plástico, sacala.'],
     ['Servilletas y papel de cocina usados', 'no', 'comun', 'Sucios no se reciclan. Si solo tienen restos de comida, pueden ir al compost.', 'pañuelos'],
     ['Ticket de compra', 'no', 'comun', 'El papel térmico no se recicla.', 'comprobante papel térmico'],
-    ['Envase de leche o jugo (Tetra Pak)', 'depende', 'carton_papel', 'Enjuagado y aplastado. No todas las cooperativas lo reciben: consultá en tu lugar de entrega.', 'tetrabrik larga vida cartón multicapa'],
+    ['Envase de leche o jugo (Tetra Pak)', 'depende', 'carton_papel', 'Enjuagado y aplastado. No todas las cooperativas lo reciben y por ahora no suma puntos: consultá en tu lugar de entrega.', 'tetrabrik larga vida cartón multicapa'],
     ['Vasos de papel de café', 'no', 'comun', 'Tienen una capa plástica por dentro.'],
   ]),
   ...g('Plástico', [
@@ -65,7 +65,7 @@ export const GUIA = [
     ['Papel de aluminio y bandejas de aluminio', 'depende', 'aluminio', 'Solo limpios. Hacé una bola grande para que no se pierda.', 'papel aluminio'],
     ['Aerosoles', 'depende', 'metal', 'Solo totalmente vacíos. Nunca los perfores.', 'desodorante spray'],
     ['Ollas y sartenes viejas', 'si', 'metal', 'Van como chatarra. Si son grandes, coordiná con la cooperativa.', 'chatarra'],
-    ['Cables', 'depende', 'metal', 'El cobre se paga muy bien. Consultá en la cooperativa cómo entregarlos.', 'cobre'],
+    ['Cables', 'depende', 'especial', 'Son residuos electrónicos (RAEE): llevalos al Centro Municipal RAEE o a un lugar de entrega, en una bolsa cerrada. No suman puntos.', 'cobre'],
   ]),
   ...g('Orgánicos', [
     ['Cáscaras de frutas y verduras', 'no', 'organico', 'No van con los reciclables. Sirven para hacer compost.', 'restos de comida'],

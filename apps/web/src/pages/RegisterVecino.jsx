@@ -61,7 +61,7 @@ export default function RegisterVecino() {
           <li>Registrá tus entregas escaneando el QR del punto</li>
           <li>Mirá los kilos reales que pesó la cooperativa</li>
           <li>Sumá puntos para comercios adheridos y para tu club</li>
-          <li>¿No sabés dónde va algo? Sacale una foto</li>
+          <li>¿No sabés dónde va algo? Buscalo en la guía ¿Dónde va?</li>
         </ul>
       </section>
       <div className="login-form-col">
