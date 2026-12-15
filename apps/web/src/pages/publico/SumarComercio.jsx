@@ -2,6 +2,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Marco, { BASE } from './Marco.jsx';
+import CalculadoraPuntos from '../../components/CalculadoraPuntos.jsx';
 
 const SelectorUbicacion = lazy(() => import('../../components/SelectorUbicacion.jsx'));
 
@@ -109,8 +110,9 @@ export default function SumarComercio() {
           <h2 style={{ margin: 0, fontSize: 20 }}>El beneficio</h2>
           <div style={grid}>
             <label style={label}>¿Qué ofrecés?<input value={f.beneficio} onChange={set('beneficio')} required placeholder="10% de descuento, un café, envío gratis" /></label>
-            <label style={label}>Puntos que cuesta <span style={ayuda}>300 puntos son unos 12 kg de plástico.</span><input type="number" min="1" value={f.puntos} onChange={set('puntos')} required /></label>
+            <label style={label}>Puntos que cuesta <span style={ayuda}>Elegí un nivel o escribí el número.</span><input type="number" min="50" max="20000" value={f.puntos} onChange={set('puntos')} required /></label>
           </div>
+          <CalculadoraPuntos puntos={f.puntos} onElegir={(puntos) => setF((x) => ({ ...x, puntos }))} />
           <label style={label}>Condiciones <span style={ayuda}>Opcional.</span><input value={f.condiciones} onChange={set('condiciones')} placeholder="No acumulable. Compra mínima $10.000" /></label>
         </section>
 

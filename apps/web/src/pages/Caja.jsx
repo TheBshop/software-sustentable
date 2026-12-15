@@ -2,14 +2,16 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
+import CalculadoraPuntos from '../components/CalculadoraPuntos.jsx';
+
 const EscanerQR = lazy(() => import('../components/EscanerQR.jsx'));
 const BASE = import.meta.env.VITE_API_URL || '';
 const fecha = (d) => new Date(d).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-async function llamar(path, body) {
-  const r = await fetch(`${BASE}${path}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+async function llamar(path, body, method = 'POST') {
+  const r = await fetch(`${BASE}${path}`, body ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || 'No se pudo completar. Probá de nuevo.');
+  if (!r.ok) throw new Error(data.details?.[0]?.message || data.error || 'No se pudo completar. Probá de nuevo.');
   return data;
 }
 
@@ -73,6 +75,8 @@ export default function Caja() {
           {info.recientes.map((r, i) => <li key={i} style={{ padding: '6px 0', borderTop: '1px solid #e5efec' }}>{fecha(r.usadoEn)} · código {r.codigo}</li>)}
         </ul>
       )}
+      <MiBeneficio token={token} info={info} alGuardar={cargar} />
+
       <p style={{ marginTop: 24, fontSize: 13, color: '#4b5b57' }}>Guardá este link en el celular de la caja. No lo compartas fuera del comercio.</p>
 
       {escaneando && (
@@ -81,5 +85,50 @@ export default function Caja() {
         </Suspense>
       )}
     </main>
+  );
+}
+
+// El comercio cambia su beneficio, cuántos puntos cuesta y su tope mensual. Rige para los códigos nuevos.
+function MiBeneficio({ token, info, alGuardar }) {
+  const [abierto, setAbierto] = useState(false);
+  const [f, setF] = useState({ beneficio: info.beneficio === 'Beneficio a confirmar' ? '' : info.beneficio, puntos: info.puntos, condiciones: info.condiciones ?? '', topeMensual: info.topeMensual ?? '' });
+  const [msg, setMsg] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const inp = { fontSize: 16, padding: '12px', borderRadius: 10, border: '1px solid #cbd5d1', width: '100%', boxSizing: 'border-box' };
+  const lbl = { display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 600, fontSize: 15 };
+
+  async function guardar(e) {
+    e.preventDefault();
+    setGuardando(true); setMsg(null);
+    try {
+      await llamar(`/api/public/caja/${token}/beneficio`, { ...f, puntos: Number(f.puntos), topeMensual: f.topeMensual === '' ? null : Number(f.topeMensual) }, 'PATCH');
+      setMsg({ ok: true, t: 'Listo: los vecinos ya ven tu beneficio nuevo.' });
+      alGuardar();
+    } catch (x) { setMsg({ ok: false, t: x.message }); } finally { setGuardando(false); }
+  }
+
+  if (!abierto) {
+    return (
+      <button type="button" onClick={() => setAbierto(true)} style={{ marginTop: 20, width: '100%', background: '#fff', color: '#0f766e', border: '2px solid #0f766e', borderRadius: 12, padding: 14, fontSize: 16, fontWeight: 700 }}>
+        {info.beneficio === 'Beneficio a confirmar' ? 'Cargar mi beneficio' : 'Cambiar mi beneficio'}
+      </button>
+    );
+  }
+  return (
+    <form onSubmit={guardar} style={{ marginTop: 20, background: '#fff', border: '1px solid #d5ebe6', borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <h2 style={{ margin: 0, fontSize: 20 }}>Mi beneficio</h2>
+      <label style={lbl}>¿Qué ofrecés?<input style={inp} value={f.beneficio} onChange={set('beneficio')} required placeholder="10% de descuento, un café, 2x1" /></label>
+      <label style={lbl}>Puntos que cuesta<input style={inp} type="number" min="50" max="20000" value={f.puntos} onChange={set('puntos')} required /></label>
+      <CalculadoraPuntos puntos={f.puntos} onElegir={(puntos) => setF((x) => ({ ...x, puntos }))} />
+      <label style={lbl}>Condiciones <span style={{ fontWeight: 400, fontSize: 13, color: '#4b5b57' }}>Opcional.</span><input style={inp} value={f.condiciones} onChange={set('condiciones')} placeholder="No acumulable. De lunes a viernes" /></label>
+      <label style={lbl}>Máximo de canjes por mes <span style={{ fontWeight: 400, fontSize: 13, color: '#4b5b57' }}>Vacío = sin tope.</span><input style={inp} type="number" min="1" value={f.topeMensual} onChange={set('topeMensual')} /></label>
+      {msg && <p role="status" style={{ margin: 0, color: msg.ok ? '#166534' : '#b91c1c' }}>{msg.t}</p>}
+      <div style={{ display: 'flex', gap: 10 }}>
+        <button type="submit" disabled={guardando} style={{ flex: 1, background: '#0f766e', color: '#fff', border: 'none', borderRadius: 12, padding: 14, fontSize: 17, fontWeight: 700 }}>{guardando ? 'Guardando…' : 'Guardar'}</button>
+        <button type="button" onClick={() => setAbierto(false)} style={{ background: '#fff', color: '#334155', border: '1px solid #cbd5d1', borderRadius: 12, padding: '14px 18px', fontSize: 16 }}>Cerrar</button>
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: '#4b5b57' }}>Los cambios rigen para los códigos nuevos. Los que ya generó un vecino se respetan.</p>
+    </form>
   );
 }
