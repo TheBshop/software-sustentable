@@ -44,7 +44,7 @@ export const GUIA = [
     ['Bolsas de supermercado', 'si', 'plastico', 'Limpias y secas, todas juntas dentro de una bolsa.', 'bolsa camiseta nylon'],
     ['Film y envoltorios', 'si', 'plastico', 'Limpios y secos. Con restos de comida van a residuos comunes.', 'film streech'],
     ['Pote de yogur o queso crema', 'si', 'plastico', 'Enjuagado.', 'pote'],
-    ['Bandeja de telgopor', 'no', 'comun', 'El telgopor (PS expandido) casi no tiene comprador.', 'telgopor poliestireno expandido'],
+    ['Bandeja de telgopor', 'si', 'plastico', 'Lavada y seca, sin restos de carne ni el papel absorbente de abajo.', 'telgopor poliestireno expandido carne pollo'],
     ['Paquete de galletitas o snacks', 'no', 'comun', 'Son envoltorios metalizados de varias capas.', 'metalizado papas fritas'],
     ['Juguetes de plástico', 'si', 'plastico', 'Si están sanos, donalos. Rotos, sin pilas ni partes de metal, al plástico.'],
     ['Cubiertos y sorbetes descartables', 'no', 'comun', 'Son chicos y livianos: se pierden en la clasificación.', 'pajitas'],
@@ -118,7 +118,7 @@ export const GUIA = [
   ...g('Del súper: lácteos y frescos', [
     ['Botella de yogur bebible', 'si', 'plastico', 'Enjuagada y con la tapa.', 'yogur bebible botella'],
     ['Envoltorio de manteca', 'no', 'comun', 'Papel con capa de aluminio y grasa: va a comunes.', 'manteca margarina'],
-    ['Bandeja de plástico de frutas o verduras', 'si', 'plastico', 'Limpia. Las de telgopor blanco van a comunes.', 'bandeja transparente frutillas tomates'],
+    ['Bandeja de plástico de frutas o verduras', 'si', 'plastico', 'Limpia y seca. Las de telgopor también.', 'bandeja transparente frutillas tomates'],
     ['Red de cebollas o naranjas', 'no', 'comun', 'Las redes se enredan en las máquinas de las plantas.', 'red malla bolsa verduleria'],
     ['Pote de helado', 'si', 'plastico', 'Lavado y seco, sea de plástico o de telgopor.', 'helado pote telgopor'],
     ['Envoltorio de fiambre o queso', 'no', 'comun', 'Es film con grasa: no se recicla.', 'fiambre queso film feteado'],

@@ -15,7 +15,7 @@ export const MATERIALES_GUIA = [
     porque: 'El plástico tarda cientos de años en degradarse y termina en ríos como el Paraná. Reciclado vuelve a la industria y no se fabrica plástico nuevo a partir de petróleo.',
     preparar: ['Vacío y enjuagado con poca agua.', 'Aplastá las botellas para que ocupen menos.', 'La tapa puede ir junto; las tapitas sueltas se pueden juntar en una botella.'],
     si: ['Botellas de agua y gaseosa (PET, número 1)', 'Bidones de lavandina y detergente (PEAD, número 2)', 'Envases de shampoo y crema', 'Potes de yogur y queso crema', 'Tapitas'],
-    no: ['Telgopor', 'Paquetes metalizados de galletitas o snacks', 'Cubiertos y sorbetes descartables', 'Envases con restos de comida'],
+    no: ['Paquetes metalizados de galletitas o snacks', 'Cubiertos y sorbetes descartables', 'Envases con restos de comida'],
     proceso: ['Se separa por tipo (PET, PEAD, etc.) y por color.', 'Se muele en escamas y se lava.', 'Se funde y se convierte en pellets.', 'Vuelve como envases, fibras textiles, cerdas de escobas o caños.'],
   },
   {
