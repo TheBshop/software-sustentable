@@ -93,14 +93,14 @@ export const GUIA = [
   ]),
   // Productos frecuentes de supermercado (relevados en las tiendas online de Dia, Carrefour, ChangoMás y Coto, dic. 2026).
   ...g('Del súper: almacén', [
-    ['Sachet de leche', 'depende', 'plastico', 'Enjuagado, seco y aplastado. Muchas cooperativas lo reciben con el resto del plástico: consultá en tu lugar de entrega.', 'leche sachet bolsita'],
+    ['Sachet de leche', 'si', 'plastico', 'Enjuagado, seco y aplastado, junto con el resto del plástico.', 'leche sachet bolsita'],
     ['Botella de aceite', 'si', 'plastico', 'Escurrila bien y pasale un papel por dentro: con aceite el plástico pierde valor.', 'aceite girasol oliva botella pet'],
     ['Lata de atún o caballa', 'si', 'metal', 'Enjuagala para que no tenga olor y meté la tapa adentro.', 'atun caballa sardinas lata'],
     ['Frasco de café instantáneo o de mayonesa', 'si', 'vidrio', 'Vacío y enjuagado. La tapa va aparte: plástico o metal según sea.', 'nescafe frasco vidrio'],
     ['Doypack de mayonesa, mostaza o ketchup', 'no', 'comun', 'Son varias capas de plástico y aluminio pegadas: no se pueden separar.', 'sachet aderezo doypack repuesto'],
     ['Paquete de fideos o arroz', 'depende', 'plastico', 'Si es plástico simple (transparente, sin brillo metálico), limpio y seco va al plástico. Si es metalizado, a comunes.', 'fideos arroz legumbres bolsa'],
     ['Bolsa de harina o azúcar de papel', 'si', 'carton_papel', 'Vaciala bien y sacudila.', 'harina azucar bolsa papel'],
-    ['Paquete de yerba', 'depende', 'carton_papel', 'Si es solo papel, va al cartón. Si por dentro tiene una capa plateada o de plástico, va a comunes.', 'yerba paquete'],
+    ['Paquete de yerba', 'si', 'carton_papel', 'Vacío y sacudido, sin restos de yerba.', 'yerba paquete'],
     ['Caja de té y saquitos', 'depende', 'carton_papel', 'La caja va al cartón. Los saquitos usados son orgánicos (sacales el ganchito si tienen).', 'te saquitos mate cocido'],
     ['Cápsulas de café', 'no', 'comun', 'Mezclan plástico o aluminio con café: no se reciclan con el resto. Algunas marcas tienen su propio programa de devolución.', 'capsulas nespresso dolce gusto'],
     ['Maple de huevos', 'si', 'carton_papel', 'El de cartón va al cartón y el de plástico al plástico.', 'huevos maple caja'],
@@ -143,7 +143,7 @@ export const GUIA = [
     ['Blíster vacío de pastillas', 'no', 'comun', 'Es plástico con aluminio pegado. Los medicamentos vencidos van aparte, a la farmacia o a un lugar de entrega.', 'blister pastillas remedios'],
   ]),
   ...g('Del súper: bazar y descartables', [
-    ['Vasos y platos descartables de plástico', 'depende', 'plastico', 'Limpios. Muchas cooperativas no los reciben porque valen poco: consultá en tu lugar de entrega.', 'vasos platos descartables cumpleaños'],
+    ['Vasos y platos descartables de plástico', 'si', 'plastico', 'Limpios, sin restos de comida, apilados uno dentro del otro.', 'vasos platos descartables cumpleaños'],
     ['Bolsa de carbón', 'si', 'carton_papel', 'Vaciala y sacudila bien.', 'carbon bolsa asado'],
     ['Caja de fósforos', 'si', 'carton_papel', 'Vacía. Los fósforos usados van a comunes.', 'fosforos'],
     ['Velas', 'no', 'comun', 'La parafina no se recicla.', 'vela'],
