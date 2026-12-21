@@ -57,6 +57,7 @@ export default function Landing() {
         <nav className="land-nav">
           <a href="#como">Cómo funciona</a>
           <Link to="/donde-va">¿Dónde va esto?</Link>
+          <Link to="/ecolonias">Copa Ecolonias</Link>
           <Link to="/parana">Paraná</Link>
           <Link to="/organizaciones">Organizaciones</Link>
           <Link to="/sumar-comercio" className="secondary button" style={{ whiteSpace: 'nowrap' }}>Sumar comercio</Link>

@@ -27,6 +27,11 @@ export const MATERIALES = [
   { id: 'metal', label: 'Latas de conserva y metal', puntosPorKg: 10 },
   { id: 'plastico', label: 'Plástico (PET, botellas)', puntosPorKg: 25 },
   { id: 'aluminio', label: 'Latas de aluminio', puntosPorKg: 150 },
+  // Corrientes especiales: se registran y se trazan, pero no suman puntos (no tienen precio de venta
+  // que los respalde). Solo se ofrecen en los lugares que tienen el contenedor correspondiente.
+  { id: 'aceite', label: 'Aceite de cocina usado (RAAVU)', puntosPorKg: 0, especial: 'aceite' },
+  { id: 'raee', label: 'Electrónicos chicos (RAEE)', puntosPorKg: 0, especial: 'electronicos' },
+  { id: 'textil', label: 'Ropa, textiles y juguetes', puntosPorKg: 0, especial: 'textil' },
 ];
 export const PUNTOS_MATERIAL = Object.fromEntries(MATERIALES.map((m) => [m.id, m.puntosPorKg]));
 
