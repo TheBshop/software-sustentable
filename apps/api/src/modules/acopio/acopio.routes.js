@@ -106,7 +106,9 @@ entregasVecinoRouter.get('/punto/:codigo', async (req, res) => {
   const coop = await Organization.findById(punto.coop).select('nombre').lean();
   res.json({
     nombre: punto.nombre, tipo: punto.tipo, direccion: punto.direccion, horario: punto.horario,
-    cooperativa: coop?.nombre ?? null, tamanos: TAMANOS, materiales: MATERIALES, puntosPorKg: PUNTOS_POR_KG,
+    cooperativa: coop?.nombre ?? null, tamanos: TAMANOS, puntosPorKg: PUNTOS_POR_KG,
+    // Las corrientes especiales solo aparecen si el lugar tiene ese contenedor
+    materiales: MATERIALES.filter((m) => !m.especial || (punto.recibe ?? []).includes(m.especial)),
   });
 });
 
@@ -199,6 +201,56 @@ acopioPublicoRouter.get('/puntos', async (_req, res) => {
   }).sort((a, b) => b.kgRecuperados - a.kgRecuperados);
   res.set('Cache-Control', 'public, max-age=300');
   res.json({ items });
+});
+
+/**
+ * Copa Ecolonias: ranking de lugares de entrega por kilos validados por vecino que entregó,
+ * para que un club chico pueda ganarle a uno grande. periodo = 'mes' (mes en curso) o 'total'.
+ */
+acopioPublicoRouter.get('/ranking', async (req, res) => {
+  const periodo = req.query.periodo === 'total' ? 'total' : 'mes';
+  const match = { estado: 'validada' };
+  if (periodo === 'mes') {
+    const ahora = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
+    match.createdAt = { $gte: new Date(Date.UTC(ahora.getFullYear(), ahora.getMonth(), 1, 3)) }; // 00:00 en Argentina
+  }
+  const [puntos, kilos] = await Promise.all([
+    PuntoAcopio.find({ activo: true }).select('nombre tipo direccion').lean(),
+    EntregaVecino.aggregate([
+      { $match: match },
+      { $group: { _id: '$punto', kg: { $sum: '$kgAsignados' }, vecinos: { $addToSet: '$usuario' }, entregas: { $sum: 1 } } },
+    ]),
+  ]);
+  const porPunto = new Map(kilos.map((k) => [String(k._id), k]));
+  const r1 = (n) => Math.round((n ?? 0) * 10) / 10;
+  const items = puntos.map((p) => {
+    const k = porPunto.get(String(p._id));
+    const vecinos = k?.vecinos.length ?? 0;
+    return { nombre: p.nombre, tipo: p.tipo, direccion: p.direccion, kg: r1(k?.kg), vecinos, entregas: k?.entregas ?? 0, kgPorVecino: vecinos ? r1(k.kg / vecinos) : 0 };
+  }).sort((a, b) => b.kgPorVecino - a.kgPorVecino || b.kg - a.kg || a.nombre.localeCompare(b.nombre));
+  res.set('Cache-Control', 'public, max-age=120');
+  res.json({ periodo, items, totalKg: r1(items.reduce((s, i) => s + i.kg, 0)), totalVecinos: items.reduce((s, i) => s + i.vecinos, 0) });
+});
+
+/** Constancia pública de un lote pesado: kilos por material, lugar, cooperativa y fecha. Sin datos de vecinos. */
+acopioPublicoRouter.get('/constancias/:codigo', async (req, res) => {
+  const codigo = String(req.params.codigo).trim().toUpperCase().slice(0, 40);
+  const lote = await LoteAcopio.findOne({ codigo, estado: 'pesado' }).setOptions({ sinTenant: true }).lean();
+  if (!lote) throw new HttpError(404, 'No encontramos un lote pesado con ese código.');
+  const [punto, coop] = await Promise.all([
+    PuntoAcopio.findById(lote.punto).setOptions({ sinTenant: true }).select('nombre direccion coop').lean(),
+    Organization.findById(lote.coop).select('nombre').lean(),
+  ]);
+  const r1 = (n) => Math.round((n ?? 0) * 10) / 10;
+  res.set('Cache-Control', 'public, max-age=600');
+  res.json({
+    codigo: lote.codigo, pesadoEn: lote.pesadoEn,
+    lugar: punto ? { nombre: punto.nombre, direccion: punto.direccion } : null,
+    cooperativa: coop?.nombre ?? null,
+    pesos: (lote.pesos ?? []).filter((p) => p.kg > 0).map((p) => ({ material: p.material, label: MATERIALES.find((m) => m.id === p.material)?.label ?? p.material, kg: r1(p.kg) })),
+    brutoKg: r1(lote.brutoKg), rechazoKg: r1(lote.rechazoKg), netoKg: r1(lote.netoKg),
+    entregas: lote.entregasAceptadas ?? lote.entregas ?? 0,
+  });
 });
 
 /** Impacto acumulado, con los kilos que pesaron las cooperativas (página /impacto). */

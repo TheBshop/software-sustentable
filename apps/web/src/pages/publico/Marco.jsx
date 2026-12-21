@@ -24,7 +24,9 @@ export default function Marco({ titulo, descripcion, children }) {
         <nav className="land-nav">
           <Link to="/donde-va">¿Dónde va esto?</Link>
           <Link to="/parana">Paraná</Link>
+          <Link to="/ecolonias">Copa Ecolonias</Link>
           <Link to="/impacto">Impacto</Link>
+      <Link to="/ecolonias">Copa Ecolonias</Link>
           <Link to="/preguntas-frecuentes">Preguntas</Link>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>

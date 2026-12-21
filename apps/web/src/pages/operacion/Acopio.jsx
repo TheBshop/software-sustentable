@@ -142,6 +142,7 @@ export default function Acopio() {
               <div key={l._id} className="card" style={{ fontSize: 14 }}>
                 <strong>{l.codigo}</strong> · {l.punto?.nombre} · {fecha(l.pesadoEn)}
                 <div className="muted">Neto {fmt(l.netoKg)} kg (rechazo {fmt(l.rechazoKg)} kg) · {l.entregasAceptadas}/{l.entregas} entregas aceptadas · {l.puntosRepartidos} puntos{l.puntosPorKg ? ` (${fmt(l.puntosPorKg)} pts/kg)` : ''}</div>
+                <a href={`/constancia/${l.codigo}`} target="_blank" rel="noreferrer" style={{ fontSize: 13, fontWeight: 600 }}>Constancia para el generador →</a>
               </div>
             ))}
           </div>
