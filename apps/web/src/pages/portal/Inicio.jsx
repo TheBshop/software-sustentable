@@ -24,19 +24,48 @@ function Barras({ filas, label, extra }) {
   );
 }
 
+/** Municipio sin ninguna cooperativa vinculada: qué hacer para que el tablero tenga datos. */
+function SinDatos({ codigo }) {
+  const [copiado, setCopiado] = useState(false);
+  const visible = codigo?.replace(/(.{5})(?=.)/g, '$1-');
+  return (
+    <section className="card stack">
+      <h3>Conectá tu tablero</h3>
+      <p>Los datos salen de los retiros y pesajes que registra la cooperativa o planta que gestiona tus residuos. Para verlos acá:</p>
+      <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
+        <li>Pasale este código a tu cooperativa.</li>
+        <li>La cooperativa lo carga en Clientes, en la ficha de tu municipio, con la opción de acceso al portal.</li>
+        <li>El tablero se completa con los datos que ya tenga registrados.</li>
+      </ol>
+      {codigo ? (
+        <div className="row">
+          <strong className="secreto" aria-label="Código de vinculación">{visible}</strong>
+          <button type="button" onClick={() => navigator.clipboard?.writeText(visible).then(() => setCopiado(true)).catch(() => {})}>
+            {copiado ? 'Código copiado' : 'Copiar código'}
+          </button>
+        </div>
+      ) : (
+        <p className="muted small">Pedile el código a quien administra la cuenta de tu municipio.</p>
+      )}
+      <p className="muted small">Compartilo solo con la cooperativa que te presta el servicio.</p>
+    </section>
+  );
+}
+
 export default function PortalInicio() {
   const [anio, setAnio] = useState(ANIOS[0]);
   const { data, error } = useLoad(`/v1/portal/resumen?anio=${anio}`);
   const org = useLoad('/v1/portal/organizacion');
   const esMunicipio = getUser()?.organizacion?.tipo === 'municipio';
-  const t = data?.totales;
+  const sinServicio = esMunicipio && org.data?.servicios?.length === 0;
+  const t = org.data && !sinServicio ? data?.totales : null;
   const maxMes = Math.max(1, ...(data?.porMes ?? []).map((m) => m.kg));
 
   return (
     <>
       <div className="view-head">
         <div>
-          <h2>Impacto de la gestión de residuos</h2>
+          <h2>{esMunicipio ? 'Tablero de sustentabilidad' : 'Impacto de la gestión de residuos'}</h2>
           <p className="muted">
             {org.data?.cooperativas?.length ? `Servicio prestado por ${org.data.cooperativas.join(' y ')}` : ''}
           </p>
@@ -45,7 +74,8 @@ export default function PortalInicio() {
           {ANIOS.map((a) => <option key={a}>{a}</option>)}
         </select>
       </div>
-      <ErrorMsg error={error} />
+      <ErrorMsg error={error || org.error} />
+      {sinServicio && <SinDatos codigo={org.data.codigoVinculacion} />}
       {t && (
         <>
           <div className="kpis">
@@ -97,7 +127,7 @@ export default function PortalInicio() {
               {data.porMes.map((m) => (
                 <div key={m.mes} className="columna">
                   <span className="columna-valor">{m.kg ? Math.round(m.kg).toLocaleString('es-AR') : ''}</span>
-                  <span className="columna-barra" style={{ height: `${(m.kg / maxMes) * 100}%` }} />
+                  <span className="columna-barra" style={{ height: `calc((100% - 44px) * ${m.kg / maxMes})` }} />
                   <span className="columna-label">{MESES[m.mes - 1]}</span>
                 </div>
               ))}
@@ -110,18 +140,17 @@ export default function PortalInicio() {
               <p className="muted small">Código de colores del Decreto 779/2022.</p>
               <Barras filas={data.porFraccion} label="nombre" />
             </section>
-            {esMunicipio && data.porSede.length > 0 ? (
-              <section className="card">
-                <h3>Por sede</h3>
-                <Barras filas={data.porSede} label="sede" extra={(s) => <span className="muted small"> · {s.retiros} ret.</span>} />
-              </section>
-            ) : (
-              <section className="card">
-                <h3>Por material</h3>
-                <Barras filas={data.porMaterial} label="material" />
-              </section>
-            )}
+            <section className="card">
+              <h3>Por material</h3>
+              <Barras filas={data.porMaterial} label="material" />
+            </section>
           </div>
+          {esMunicipio && data.porSede.length > 0 && (
+            <section className="card">
+              <h3>Por sede</h3>
+              <Barras filas={data.porSede} label="sede" extra={(s) => <span className="muted small"> · {s.retiros} ret.</span>} />
+            </section>
+          )}
           <p className="muted small">
             Para presentar en reportes de sustentabilidad, descargá el <Link to="/portal/informe">informe anual en PDF</Link>.
           </p>

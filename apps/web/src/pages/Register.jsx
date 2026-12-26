@@ -64,7 +64,7 @@ export default function Register() {
       setToken(token);
       setUser(user);
       if (esVecino) return navigate('/vecino', { replace: true });
-      navigate(esOperador(user) ? '/bienvenida' : '/panel', { replace: true });
+      navigate(esOperador(user) ? '/bienvenida' : '/portal', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -103,6 +103,7 @@ export default function Register() {
             <select value={f.tipo} onChange={set('tipo')}>
               {TIPOS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
+            {f.tipo === 'municipio' && <span className="muted small" style={{ fontWeight: 400 }}>Entrás directo a tu tablero de sustentabilidad.</span>}
           </label>
 
           {!esVecino && (

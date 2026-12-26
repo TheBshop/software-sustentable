@@ -16,7 +16,8 @@ const LINKS = [
 export default function PortalShell() {
   const user = getUser();
   const { pathname } = useLocation();
-  const activa = LINKS.find((l) => (l.end ? pathname === l.to : pathname.startsWith(l.to)));
+  const links = LINKS.map((l) => (l.end && user?.organizacion?.tipo === 'municipio' ? { ...l, label: 'Tablero' } : l));
+  const activa = links.find((l) => (l.end ? pathname === l.to : pathname.startsWith(l.to)));
   const iniciales = (user?.organizacion?.nombre ?? '').split(/\s+/).filter((p) => /^[A-ZÁÉÍÓÚÑ]/.test(p)).slice(0, 2).map((p) => p[0]).join('') || user?.organizacion?.nombre?.[0] || '?';
   return (
     <div className="shell">
@@ -29,7 +30,7 @@ export default function PortalShell() {
         </div>
         <nav>
           <span className="nav-sec">{user?.organizacion?.tipo === 'municipio' ? 'Municipio' : 'Empresa'}</span>
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end}>
               <Icono n={l.icono} />
               <span className="nav-txt">{l.label}</span>

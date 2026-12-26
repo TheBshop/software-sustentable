@@ -33,6 +33,11 @@ const organizationSchema = new mongoose.Schema(
     },
     nombre: { type: String, required: true, trim: true },
     cuit: { type: String, trim: true, unique: true, sparse: true },
+    // CUIT que escribió quien se registró por su cuenta. Es solo informativo: NUNCA se usa para vincular
+    // datos, porque nadie verificó que esa persona represente a la organización.
+    cuitDeclarado: { type: String, trim: true },
+    // Código que el municipio registrado por su cuenta le pasa a su cooperativa para que lo vincule
+    codigoVinculacion: { type: String, unique: true, sparse: true },
     // Solo cooperativas: corrientes que está habilitada a recibir y gestionar.
     habilitaciones: {
       corrientes: { type: [{ type: String, enum: CORRIENTES }], default: undefined },
