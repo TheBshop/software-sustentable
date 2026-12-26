@@ -5,7 +5,7 @@ import { PROV } from '@nueva-vida/catalogos';
 import { Organization, CORRIENTES } from './organization.model.js';
 import { User } from '../users/user.model.js';
 import { ROLES_COOPERATIVA } from '../../middleware/auth.js';
-import { randomPassword, normalizarCuit } from '../../lib/passwords.js';
+import { randomPassword, normalizarCuit, codigoVinculacion } from '../../lib/passwords.js';
 import { HttpError } from '../../middleware/error.js';
 
 export const TIPOS_OPERADOR = ['cooperativa', 'recicladora', 'municipio'];
@@ -31,6 +31,25 @@ export async function altaOperador({ tipo = 'cooperativa', nombre, cuit, perfil,
   });
   const usuario = await crearUsuario({ organizacion: org, email: admin.email, nombre: admin.nombre, rol: 'admin' });
   return { org, admin: usuario };
+}
+
+/**
+ * Municipio que se registra solo desde la web: entra al portal, donde está el tablero de sustentabilidad.
+ * No ve datos hasta que una cooperativa lo vincule con su código (ver clients/acceso.routes.js).
+ * Los municipios que operan su propia planta los da de alta la plataforma con `altaOperador`.
+ */
+export async function altaMunicipio({ nombre, cuit, admin }) {
+  const email = admin.email.toLowerCase();
+  if (await User.exists({ email })) throw new HttpError(409, `Ya existe un usuario con email ${admin.email}`);
+  const org = await Organization.create({
+    tipo: 'municipio',
+    rol: 'generador',
+    nombre,
+    ...(cuit && { cuitDeclarado: normalizarCuit(cuit) }),
+    codigoVinculacion: codigoVinculacion(),
+  });
+  const user = await User.create({ nombre: admin.nombre, email, rol: 'cliente_admin', organizacion: org._id, passwordHash: await User.hashPassword(admin.password), debeCambiarPassword: false });
+  return { org, user };
 }
 
 /** Crea un usuario en una organización existente. */

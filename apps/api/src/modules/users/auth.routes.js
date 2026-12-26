@@ -6,7 +6,7 @@ import { requireAuth, requireRole, rolesPara, rolDeToken, signToken, OWNER_EMAIL
 import { HttpError } from '../../middleware/error.js';
 import { enviarMail } from '../../lib/mailer.js';
 import { env } from '../../config/env.js';
-import { altaOperador, TIPOS_OPERADOR } from '../organizations/alta.service.js';
+import { altaOperador, altaMunicipio, TIPOS_OPERADOR } from '../organizations/alta.service.js';
 
 export const authRouter = Router();
 
@@ -78,7 +78,13 @@ authRouter.post('/register', async (req, res) => {
     }),
   }).parse(req.body);
 
-  const { org, admin } = await altaOperador({
+  // El municipio va directo al portal, con su tablero de sustentabilidad
+  if (data.tipo === 'municipio') {
+    const { org, user } = await altaMunicipio({ nombre: data.nombre, cuit: data.cuit, admin: data.admin });
+    return res.status(201).json(sesion(user, org));
+  }
+
+  const { admin } = await altaOperador({
     tipo: data.tipo,
     nombre: data.nombre,
     cuit: data.cuit,

@@ -5,7 +5,7 @@ import { Organization, esOperador } from '../organizations/organization.model.js
 import { User } from '../users/user.model.js';
 import { requireRole } from '../../middleware/auth.js';
 import { HttpError } from '../../middleware/error.js';
-import { randomPassword, normalizarCuit } from '../../lib/passwords.js';
+import { randomPassword, normalizarCuit, normalizarCodigo } from '../../lib/passwords.js';
 
 export const accesoPortalRouter = Router();
 
@@ -49,4 +49,21 @@ accesoPortalRouter.post('/:id/acceso-portal', requireRole('administracion'), asy
     organizacion: { id: org._id, nombre: org.nombre, tipo: org.tipo },
     vinculadaExistente,
   });
+});
+
+/**
+ * Vincula un cliente con un municipio que ya se registró por su cuenta. El municipio ve el código en
+ * su tablero y se lo pasa a la cooperativa: hacen falta las dos partes para compartir datos.
+ */
+accesoPortalRouter.post('/:id/vincular-portal', requireRole('administracion'), async (req, res) => {
+  const codigo = normalizarCodigo(z.object({ codigo: z.string().min(1, 'Ingresá el código').max(40) }).parse(req.body).codigo);
+  const cliente = await Client.findById(req.params.id);
+  if (!cliente) throw new HttpError(404, 'Cliente no encontrado');
+  if (!esGenerador(cliente)) throw new HttpError(422, 'El portal es para clientes generadores, no para compradores ni proveedores');
+  const org = codigo ? await Organization.findOne({ codigoVinculacion: codigo, rol: 'generador', activo: true }) : null;
+  if (!org) throw new HttpError(404, 'No encontramos ese código. Pedile al municipio que lo copie de su tablero');
+  if (cliente.organizacion && String(cliente.organizacion) !== String(org._id)) throw new HttpError(409, 'Este cliente ya está vinculado a otra cuenta del portal');
+  cliente.organizacion = org._id;
+  await cliente.save();
+  res.json({ organizacion: { id: org._id, nombre: org.nombre, tipo: org.tipo } });
 });

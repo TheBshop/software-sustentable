@@ -11,6 +11,8 @@ export default function AccesoPortal({ cliente, onClose, onDone }) {
   const [res, setRes] = useState(null);
   const [err, setErr] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  const [codigo, setCodigo] = useState('');
+  const [vinculado, setVinculado] = useState(null);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   async function submit(e) {
@@ -18,6 +20,17 @@ export default function AccesoPortal({ cliente, onClose, onDone }) {
     setErr(null);
     try {
       setRes(await api(`/clientes/${cliente._id}/acceso-portal`, { method: 'POST', body: form }));
+      onDone();
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  async function vincular(e) {
+    e.preventDefault();
+    setErr(null);
+    try {
+      setVinculado((await api(`/clientes/${cliente._id}/vincular-portal`, { method: 'POST', body: { codigo } })).organizacion);
       onDone();
     } catch (e2) {
       setErr(e2.message);
@@ -34,7 +47,13 @@ export default function AccesoPortal({ cliente, onClose, onDone }) {
         <h3>Acceso al portal · {cliente.razonSocial}</h3>
         <button type="button" className="link" onClick={onClose}>Cerrar</button>
       </div>
-      {!res ? (
+      {vinculado ? (
+        <div className="stack">
+          <p className="ok">Listo: {vinculado.nombre} ya puede ver en su tablero los retiros de este cliente.</p>
+          <div className="row"><button type="button" onClick={onClose}>Listo</button></div>
+        </div>
+      ) : !res ? (
+        <>
         <form className="stack" onSubmit={submit}>
           <p className="muted small">
             El cliente va a poder ver sus retiros, certificados, facturas y descargar el informe anual. Si otra cooperativa ya le dio acceso (mismo CUIT),
@@ -54,6 +73,15 @@ export default function AccesoPortal({ cliente, onClose, onDone }) {
           <ErrorMsg error={err} />
           <div className="row"><button type="submit">Crear acceso</button></div>
         </form>
+        <form className="stack" onSubmit={vincular}>
+          <h4 style={{ margin: 0 }}>¿El municipio ya tiene cuenta?</h4>
+          <p className="muted small">Pedile el código que aparece en su tablero. Al vincularlo, va a ver los retiros, certificados y facturas de este cliente, y los ingresos de tu planta por origen.</p>
+          <div className="row">
+            <input aria-label="Código del municipio" value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Ej.: ABCDE-23456" required style={{ maxWidth: 220 }} />
+            <button type="submit" className="secondary">Vincular</button>
+          </div>
+        </form>
+        </>
       ) : (
         <div className="stack">
           <p className="ok">

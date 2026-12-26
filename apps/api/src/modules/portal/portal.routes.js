@@ -38,11 +38,13 @@ async function misClientes(req) {
 portalRouter.use('/clasificador', clasificadorRouter);
 
 portalRouter.get('/organizacion', async (req, res) => {
-  const org = await Organization.findById(req.user.org).select('nombre cuit tipo');
+  const org = await Organization.findById(req.user.org).select('nombre cuit tipo codigoVinculacion');
   const clientes = await clientesDeOrganizacion(req.user.org);
   const coops = await nombresCooperativas(clientes.map((c) => c.coop));
   res.json({
     ...org.toJSON(),
+    // Solo quien administra la cuenta puede compartirlo con una cooperativa
+    codigoVinculacion: req.user.role === 'cliente_admin' ? org.codigoVinculacion : undefined,
     cooperativas: [...coops.values()],
     sedes: clientes.flatMap((c) => c.direcciones.map((d) => d.alias ?? d.direccion)),
     // Un servicio por cooperativa que la atiende (para pedir retiros)
