@@ -44,6 +44,7 @@ export function PiePublico() {
       <Link to="/impacto">Impacto</Link>
       <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
       <Link to="/organizaciones">Para organizaciones</Link>
+      <a href="/packaging/index.html" lang="en">US packaging (EN)</a>
       <Link to="/terminos">Términos y condiciones</Link>
       <Link to="/privacidad">Política de privacidad</Link>
     </footer>
