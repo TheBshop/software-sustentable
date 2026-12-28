@@ -139,12 +139,19 @@ function Redirigir({ a }) {
   return <Navigate to={`${a}${search}`} replace />;
 }
 
+// /packaging es una página estática en inglés (public/packaging): si el hosting devuelve la SPA, se va al archivo.
+function IrAPackaging() {
+  React.useEffect(() => { window.location.replace('/packaging/index.html'); }, []);
+  return null;
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/organizaciones" element={<LandingOrganizaciones />} />
+        <Route path="/packaging" element={<IrAPackaging />} />
         <Route path="/donde-va" element={<Suspense fallback={null}><DondeVa /></Suspense>} />
         <Route path="/sumar-comercio" element={<Suspense fallback={null}><SumarComercio /></Suspense>} />
         <Route path="/terminos" element={<Suspense fallback={null}><Terminos /></Suspense>} />

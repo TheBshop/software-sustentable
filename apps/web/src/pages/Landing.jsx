@@ -59,6 +59,7 @@ export default function Landing() {
           <Link to="/donde-va">¿Dónde va esto?</Link>
           <Link to="/parana">Paraná</Link>
           <Link to="/organizaciones">Organizaciones</Link>
+          <a href="/packaging/index.html" lang="en">US packaging (EN)</a>
           <Link to="/sumar-comercio" className="secondary button" style={{ whiteSpace: 'nowrap' }}>Sumar comercio</Link>
           <Link to="/login" className="primary button">Entrar</Link>
         </nav>
