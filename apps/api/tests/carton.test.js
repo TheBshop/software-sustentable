@@ -1,0 +1,63 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { setupSeed, NV, SUPERADMIN } from './helpers.js';
+
+const app = createApp();
+let ctx;
+beforeAll(async () => { ctx = await setupSeed(app); });
+afterAll(() => ctx.teardown());
+
+describe('retiros de cartón en comercios', () => {
+  let id, caja, recorrido;
+
+  it('la plataforma da de alta un comercio que aporta cartón, sin beneficio', async () => {
+    const res = await request(app).post('/api/admin/comercios').set(ctx.as(SUPERADMIN)).send({ nombre: 'Kiosco Cartón', aporta: 'carton', direccion: 'Urquiza 900' });
+    expect(res.status).toBe(201);
+    id = res.body._id;
+    const sinBeneficio = await request(app).post('/api/admin/comercios').set(ctx.as(SUPERADMIN)).send({ nombre: 'Otro' });
+    expect(sinBeneficio.status).toBe(400);
+  });
+
+  it('no aparece en la lista pública de beneficios', async () => {
+    const res = await request(app).get('/api/public/comercios');
+    expect(res.body.items.find((c) => c.nombre === 'Kiosco Cartón')).toBeUndefined();
+  });
+
+  it('el comercio avisa desde su link que tiene cartón listo', async () => {
+    const link = await request(app).post(`/api/admin/comercios/${id}/caja`).set(ctx.as(SUPERADMIN));
+    caja = link.body.url.split('/caja/')[1];
+    const r = await request(app).post(`/api/public/caja/${caja}/carton-listo`).send({ listo: true });
+    expect(r.status).toBe(200);
+    const info = await request(app).get(`/api/public/caja/${caja}`);
+    expect(info.body).toMatchObject({ aporta: 'carton' });
+    expect(info.body.cartonListo).toBeTruthy();
+  });
+
+  it('el recolector ve el recorrido y carga los kilos; el aviso se limpia', async () => {
+    const link = await request(app).post('/api/admin/comercios/carton/link').set(ctx.as(SUPERADMIN)).send({ nombre: 'Juan' });
+    recorrido = link.body.url.split('/recorrido/')[1];
+    const r1 = await request(app).get(`/api/public/recorrido/${recorrido}`);
+    expect(r1.status).toBe(200);
+    expect(r1.body.listos.map((p) => p.nombre)).toContain('Kiosco Cartón');
+    const carga = await request(app).post(`/api/public/recorrido/${recorrido}/retiros`).send({ comercio: id, kg: 12.5 });
+    expect(carga.status).toBe(201);
+    const r2 = await request(app).get(`/api/public/recorrido/${recorrido}`);
+    expect(r2.body.listos).toHaveLength(0);
+    expect(r2.body.hoy.kg).toBe(12.5);
+  });
+
+  it('el resumen del mes suma los kilos por comercio; una cooperativa no lo ve', async () => {
+    const res = await request(app).get('/api/admin/comercios/carton/resumen').set(ctx.as(SUPERADMIN));
+    expect(res.body.totalKg).toBe(12.5);
+    expect(res.body.items[0]).toMatchObject({ nombre: 'Kiosco Cartón', kg: 12.5, retiros: 1 });
+    const coop = await request(app).get('/api/admin/comercios/carton/resumen').set(ctx.as(NV));
+    expect(coop.status).toBe(403);
+  });
+
+  it('un link nuevo anula el anterior', async () => {
+    await request(app).post('/api/admin/comercios/carton/link').set(ctx.as(SUPERADMIN)).send({});
+    const viejo = await request(app).get(`/api/public/recorrido/${recorrido}`);
+    expect(viejo.status).toBe(404);
+  });
+});

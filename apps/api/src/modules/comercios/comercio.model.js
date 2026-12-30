@@ -12,8 +12,11 @@ const comercioSchema = new mongoose.Schema({
   horario: String,
   lat: Number,
   lng: Number,
-  beneficio: { type: String, required: true, trim: true }, // "10% de descuento"
-  puntos: { type: Number, required: true, min: 1 }, // costo del beneficio en puntos
+  // Qué aporta: un beneficio canjeable con puntos, o su cartón limpio y seco para el recorrido semanal.
+  aporta: { type: String, enum: ['beneficio', 'carton'], default: 'beneficio', index: true },
+  beneficio: { type: String, trim: true, required() { return this.aporta !== 'carton'; } }, // "10% de descuento"
+  puntos: { type: Number, min: 1, required() { return this.aporta !== 'carton'; } }, // costo del beneficio en puntos
+  cartonListo: Date, // el comercio avisó que tiene cartón para el próximo retiro; se limpia al retirar
   topeMensual: { type: Number, min: 1 }, // canjes por mes; vacío = sin tope
   condiciones: String,
   instagram: String,

@@ -77,6 +77,7 @@ const Impacto = lazy(() => import('./pages/publico/Impacto.jsx'));
 const Preguntas = lazy(() => import('./pages/publico/Preguntas.jsx'));
 const Ciudad = lazy(() => import('./pages/publico/Ciudad.jsx'));
 const Caja = lazy(() => import('./pages/Caja.jsx'));
+const Recorrido = lazy(() => import('./pages/Recorrido.jsx'));
 import PrimerIngreso from './pages/PrimerIngreso.jsx';
 import Register from './pages/Register.jsx';
 import RegisterVecino from './pages/RegisterVecino.jsx';
@@ -152,6 +153,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/impacto" element={<Suspense fallback={null}><Impacto /></Suspense>} />
         <Route path="/preguntas-frecuentes" element={<Suspense fallback={null}><Preguntas /></Suspense>} />
         <Route path="/caja/:token" element={<Suspense fallback={null}><Caja /></Suspense>} />
+        <Route path="/recorrido/:token" element={<Suspense fallback={null}><Recorrido /></Suspense>} />
         <Route path="/parana" element={<Suspense fallback={null}><Ciudad ciudad="parana" /></Suspense>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

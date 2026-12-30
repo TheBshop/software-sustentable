@@ -56,6 +56,7 @@ import { reacondicionamientoRouter } from './modules/reacondicionamiento/reacond
 import { eprRouter } from './modules/epr/epr.routes.js';
 import { canjesVecinoRouter, cajaRouter, cajaAdminRouter } from './modules/canjes/canjes.routes.js';
 import { comerciosAdminRouter, comerciosPublicoRouter } from './modules/comercios/comercios.routes.js';
+import { cartonAdminRouter, recorridoPublicoRouter } from './modules/carton/carton.routes.js';
 import { acopioRouter, entregasVecinoRouter, acopioPublicoRouter } from './modules/acopio/acopio.routes.js';
 import { trazabilidadRouter, trazabilidadPublicaRouter } from './modules/trazabilidad/trazabilidad.routes.js';
 import { vecinoRouter } from './modules/vecino/vecino.routes.js';
@@ -184,6 +185,7 @@ export function createApp(config = {}) {
   app.use('/api/public/manifiestos', (_req, _res, next) => runWithoutTenant(next), manifiestosPublicosRouter);
   app.use('/api/public/snigei', snigeiPublicoRouter);
   app.use('/api/public/comercios', comerciosPublicoRouter);
+  app.use('/api/public/recorrido', recorridoPublicoRouter); // el recolector carga los kilos de cartón con su link
   app.use('/api/public/caja', cajaRouter); // el comercio valida canjes con su link de caja
   app.use('/api/public/acopio', (_req, _res, next) => runWithoutTenant(next), acopioPublicoRouter);
   app.use('/api/public/trazabilidad', (_req, _res, next) => runWithoutTenant(next), trazabilidadPublicaRouter);
@@ -195,7 +197,7 @@ export function createApp(config = {}) {
   app.use('/api', requireAuth, withTenant);
   app.use('/api/usuarios', usersRouter);
   // Administración de la plataforma (alta de organizaciones y usuarios)
-  app.use('/api/admin/comercios', requirePlataforma(), cajaAdminRouter, comerciosAdminRouter);
+  app.use('/api/admin/comercios', requirePlataforma(), cartonAdminRouter, cajaAdminRouter, comerciosAdminRouter);
   app.use('/api/admin', adminRouter);
   // Portal de clientes generadores (empresas y municipios). Versionado: lo pueden consumir terceros.
   app.use('/api/v1/portal', portalRouter);

@@ -4,6 +4,7 @@ import { env } from '../../config/env.js';
 import { HttpError } from '../../middleware/error.js';
 import { ComercioAdherido, vistaPublica } from '../comercios/comercio.model.js';
 import { Canje } from './canje.model.js';
+import { RetiroCarton } from '../carton/carton.model.js';
 import { saldoDe, crearCanje, validarEnCaja, usadosEsteMes, vencerPendientes, nuevoTokenCaja } from './canjes.service.js';
 
 const soloVecino = (req) => { if (req.user.orgRol !== 'vecino') throw new HttpError(403, 'Los canjes son para cuentas de vecino'); };
@@ -19,7 +20,7 @@ export const canjesVecinoRouter = Router();
 canjesVecinoRouter.get('/beneficios', async (req, res) => {
   soloVecino(req);
   const saldo = await saldoDe(req.user.sub);
-  const comercios = await ComercioAdherido.find({ activo: true, estado: { $ne: 'pendiente' } }).sort('puntos').lean();
+  const comercios = await ComercioAdherido.find({ activo: true, estado: { $ne: 'pendiente' }, aporta: { $ne: 'carton' } }).sort('puntos').lean();
   const activo = await Canje.findOne({ usuario: req.user.sub, estado: 'pendiente' }).lean();
   // Cuántos vecinos distintos ya canjearon en cada comercio (prueba social en la ficha).
   const porComercio = await Canje.aggregate([
@@ -65,8 +66,9 @@ cajaRouter.get('/:token', async (req, res) => {
   await vencerPendientes({ comercio: c._id });
   const recientes = await Canje.find({ comercio: c._id, estado: 'usado' }).sort('-usadoEn').limit(10).lean();
   res.json({
-    nombre: c.nombre, beneficio: c.beneficio, puntos: c.puntos, condiciones: c.condiciones ?? '', topeMensual: c.topeMensual ?? null,
+    nombre: c.nombre, aporta: c.aporta ?? 'beneficio', cartonListo: c.cartonListo ?? null, beneficio: c.beneficio, puntos: c.puntos, condiciones: c.condiciones ?? '', topeMensual: c.topeMensual ?? null,
     usadosEsteMes: await usadosEsteMes(c._id),
+    retiros: c.aporta === 'carton' ? (await RetiroCarton.find({ comercio: c._id }).sort('-fecha').limit(8).lean()).map((r) => ({ fecha: r.fecha, kg: r.kg })) : [],
     recientes: recientes.map((r) => ({ usadoEn: r.usadoEn, beneficio: r.beneficio, codigo: r.codigo })),
   });
 });
@@ -83,6 +85,14 @@ cajaRouter.patch('/:token/beneficio', async (req, res) => {
   const c = await comercioDeToken(req.params.token);
   await ComercioAdherido.updateOne({ _id: c._id }, { $set: { ...data, condiciones: data.condiciones || undefined, topeMensual: data.topeMensual ?? null } });
   res.json({ ok: true });
+});
+
+// Comercios que aportan cartón: avisan desde su link si tienen cartón para el próximo retiro.
+cajaRouter.post('/:token/carton-listo', async (req, res) => {
+  const { listo } = z.object({ listo: z.boolean() }).parse(req.body);
+  const c = await comercioDeToken(req.params.token);
+  await ComercioAdherido.updateOne({ _id: c._id }, listo ? { $set: { cartonListo: new Date() } } : { $unset: { cartonListo: 1 } });
+  res.json({ ok: true, cartonListo: listo });
 });
 
 cajaRouter.post('/:token/validar', async (req, res) => {
