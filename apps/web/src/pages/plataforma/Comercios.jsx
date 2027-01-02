@@ -180,7 +180,7 @@ function RecorridoCarton() {
   const hoy = new Date();
   const [mes, setMes] = useState(`${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`);
   const { data, error } = useLoad(`/admin/comercios/carton/resumen?mes=${mes}`);
-  const { data: rec } = useLoad('/admin/comercios/carton/recorrido');
+  const { data: rec, reload: recargar } = useLoad('/admin/comercios/carton/recorrido');
   const [link, setLink] = useState(null);
   const [nombre, setNombre] = useState('');
   const leer = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
@@ -213,6 +213,17 @@ function RecorridoCarton() {
             <a className="button secondary" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Este es tu link para el recorrido de cartón de Gestión RSU. Guardalo en el celular: ${link}`)}`}>Enviar por WhatsApp</a>
           </div>
           <p className="muted" style={{ margin: 0, fontSize: 13 }}>Generar uno nuevo anula el anterior.</p>
+        </div>
+      )}
+      {rec?.pedidos?.length > 0 && (
+        <div className="stack" style={{ gap: 6 }}>
+          <b>Pedidos de retiro pendientes ({rec.pedidos.length})</b>
+          {rec.pedidos.map((p) => (
+            <div key={p.id} className="row" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid #e2e8ea', paddingTop: 6 }}>
+              <span>{p.nombre} · {p.direccion} · <a target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(p.whatsapp)}`}>WhatsApp</a></span>
+              <button className="secondary sm" onClick={async () => { await api(`/admin/comercios/carton/pedidos/${p.id}`, { method: 'POST', body: { cancelar: true } }); recargar(); }}>Cancelar</button>
+            </div>
+          ))}
         </div>
       )}
       <ErrorMsg error={error} />

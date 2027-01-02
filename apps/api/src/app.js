@@ -170,7 +170,7 @@ export function createApp(config = {}) {
     }),
   );
   app.use(
-    ['/api/public/comercios/solicitud', '/api/public/empresas/lead'],
+    ['/api/public/comercios/solicitud', '/api/public/empresas/lead', '/api/public/empresas/retiro'],
     rateLimit({
       windowMs: 60 * 60 * 1000,
       limit: 5,

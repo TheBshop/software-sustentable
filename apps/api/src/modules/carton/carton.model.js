@@ -30,3 +30,18 @@ const leadEmpresaSchema = new mongoose.Schema({
   estado: { type: String, enum: ['nuevo', 'contactado', 'cliente', 'descartado'], default: 'nuevo' },
 }, { timestamps: true });
 export const LeadEmpresa = mongoose.model('LeadEmpresa', leadEmpresaSchema);
+
+// Pedido de retiro de un vecino, oficina o comercio no adherido: entra en el recorrido del recolector.
+const pedidoRetiroSchema = new mongoose.Schema({
+  nombre: { type: String, required: true, trim: true },
+  direccion: { type: String, required: true, trim: true },
+  whatsapp: { type: String, required: true, trim: true },
+  material: { type: String, enum: ['carton', 'papel', 'mezcla'], default: 'carton' },
+  volumen: { type: String, enum: ['bolsa', 'varias_bolsas', 'mucho'], default: 'bolsa' },
+  detalle: { type: String, trim: true },
+  estado: { type: String, enum: ['pendiente', 'retirado', 'cancelado'], default: 'pendiente', index: true },
+  kg: Number,
+  retiradoEn: Date,
+  recolector: String,
+}, { timestamps: true });
+export const PedidoRetiro = mongoose.model('PedidoRetiro', pedidoRetiroSchema);

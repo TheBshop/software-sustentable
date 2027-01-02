@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { HttpError } from '../../middleware/error.js';
 import { ComercioAdherido } from '../comercios/comercio.model.js';
-import { RetiroCarton, LinkRecorrido, LeadEmpresa } from './carton.model.js';
+import { RetiroCarton, LinkRecorrido, LeadEmpresa, PedidoRetiro } from './carton.model.js';
 
 // Factor de referencia (kg CO2e evitados por kg de cartón reciclado), el mismo del catálogo de materiales.
 export const FACTOR_CO2_CARTON = 0.9;
@@ -25,7 +25,10 @@ async function recorrido() {
   // Primero los que avisaron, en orden de aviso; después el resto por nombre.
   const listos = items.filter((p) => p.cartonListo).sort((a, b) => a.cartonListo - b.cartonListo);
   const resto = items.filter((p) => !p.cartonListo).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  return { listos, resto };
+  const pedidos = (await PedidoRetiro.find({ estado: 'pendiente' }).sort('createdAt').lean()).map((p) => ({
+    id: p._id, nombre: p.nombre, direccion: p.direccion, whatsapp: p.whatsapp, material: p.material, volumen: p.volumen, detalle: p.detalle, pedidoEn: p.createdAt,
+  }));
+  return { listos, resto, pedidos };
 }
 
 const retiroInput = z.object({
@@ -64,6 +67,18 @@ recorridoPublicoRouter.post('/:token/retiros', async (req, res) => {
   res.status(201).json({ ok: true, id: r._id });
 });
 
+const kgInput = z.object({ kg: z.coerce.number().min(0, 'Los kilos no pueden ser negativos').max(5000, 'Revisá los kilos') });
+async function cerrarPedido(id, kg, recolector) {
+  const p = await PedidoRetiro.findOneAndUpdate({ _id: id, estado: 'pendiente' }, { estado: 'retirado', kg, retiradoEn: new Date(), recolector }, { new: true });
+  if (!p) throw new HttpError(404, 'Ese pedido ya no está pendiente');
+  return p;
+}
+recorridoPublicoRouter.post('/:token/pedidos/:id', async (req, res) => {
+  const l = await linkDeToken(req.params.token);
+  await cerrarPedido(req.params.id, kgInput.parse(req.body).kg, l.nombre);
+  res.json({ ok: true });
+});
+
 // ---- Plataforma ----
 export const cartonAdminRouter = Router();
 cartonAdminRouter.get('/carton/recorrido', async (_req, res) => res.json(await recorrido()));
@@ -90,7 +105,13 @@ cartonAdminRouter.get('/carton/resumen', async (req, res) => {
     { $project: { kg: 1, retiros: 1, nombre: { $ifNull: [{ $first: '$c.nombre' }, 'Comercio borrado'] } } },
     { $sort: { kg: -1 } },
   ]);
-  res.json({ mes, items: filas.map((f) => ({ comercio: f._id, nombre: f.nombre, kg: f.kg, retiros: f.retiros })), totalKg: filas.reduce((s, f) => s + f.kg, 0) });
+  const items = filas.map((f) => ({ comercio: f._id, nombre: f.nombre, kg: f.kg, retiros: f.retiros }));
+  const [ped] = await PedidoRetiro.aggregate([
+    { $match: { estado: 'retirado', retiradoEn: { $gte: desde, $lt: hasta } } },
+    { $group: { _id: null, kg: { $sum: { $ifNull: ['$kg', 0] } }, retiros: { $sum: 1 } } },
+  ]);
+  if (ped) items.push({ comercio: 'pedidos', nombre: 'Pedidos de retiro (particulares)', kg: ped.kg, retiros: ped.retiros });
+  res.json({ mes, items, totalKg: items.reduce((s, f) => s + f.kg, 0) });
 });
 
 const rangoMes = (q) => {
@@ -150,4 +171,30 @@ cartonAdminRouter.patch('/leads/:id', async (req, res) => {
   const l = await LeadEmpresa.findByIdAndUpdate(req.params.id, { estado }, { new: true });
   if (!l) throw new HttpError(404, 'No encontrado');
   res.json(l);
+});
+
+// ---- Público: cualquiera pide un retiro ----
+const pedidoInput = z.object({
+  nombre: z.string().trim().min(2, 'Falta tu nombre').max(80),
+  direccion: z.string().trim().min(4, 'Falta la dirección').max(160),
+  whatsapp: z.string().trim().min(6, 'Falta un WhatsApp de contacto').max(30),
+  material: z.enum(['carton', 'papel', 'mezcla']).optional(),
+  volumen: z.enum(['bolsa', 'varias_bolsas', 'mucho']).optional(),
+  detalle: z.string().trim().max(300).optional(),
+  sitio: z.string().optional(), // trampa para bots
+});
+empresasPublicoRouter.post('/retiro', async (req, res) => {
+  const { sitio, ...data } = pedidoInput.parse(req.body);
+  if (sitio) return res.status(201).json({ ok: true });
+  if (await PedidoRetiro.countDocuments({ estado: 'pendiente' }) >= 300) throw new HttpError(429, 'Hay muchos pedidos en espera. Probá de nuevo en unos días.');
+  await PedidoRetiro.create(data);
+  res.status(201).json({ ok: true });
+});
+cartonAdminRouter.post('/carton/pedidos/:id', async (req, res) => {
+  const body = z.object({ kg: z.coerce.number().min(0).max(5000).optional(), cancelar: z.boolean().optional() }).parse(req.body);
+  if (body.cancelar) {
+    const p = await PedidoRetiro.findOneAndUpdate({ _id: req.params.id, estado: 'pendiente' }, { estado: 'cancelado' });
+    if (!p) throw new HttpError(404, 'Ese pedido ya no está pendiente');
+  } else await cerrarPedido(req.params.id, body.kg ?? 0, 'Plataforma');
+  res.json({ ok: true });
 });

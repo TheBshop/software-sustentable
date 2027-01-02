@@ -1,47 +1,46 @@
-// Inicio público para vecinos: separá en casa, llevalo a un lugar de entrega del barrio, mirá a dónde va y sumá beneficios.
+// Inicio público: una plataforma de reciclaje para vecinos, comercios, empresas y municipios de Paraná.
 // Las organizaciones (cooperativas, municipios, empresas) tienen su página en /organizaciones.
 import { Link, Navigate } from 'react-router-dom';
 import { esOperador, getToken, getUser } from '../api.js';
 import { PiePublico } from './publico/Marco.jsx';
 
 const WPP = 'https://wa.me/5493435254141?text=';
-const WPP_CLUB = WPP + encodeURIComponent('Hola! Quiero que mi club / escuela sea lugar de entrega de Gestión RSU.');
-const WPP_DEMO = WPP + encodeURIComponent('Hola! Quiero ver una demo de Gestión RSU para mi empresa / municipio.');
+const WPP_CLUB = WPP + encodeURIComponent('Hola! Quiero que mi club o escuela sea lugar de entrega de Gestión RSU.');
+const WPP_DEMO = WPP + encodeURIComponent('Hola! Quiero ver una demo de Gestión RSU para mi municipio.');
 
-// "¿Qué querés hacer?": cada perfil entra directo a lo suyo
 const PERFILES = [
-  { t: 'Vecinos', s: 'Entregá tus reciclables en un lugar de entrega del barrio, mirá los kilos reales y sumá beneficios.', cta: 'Empezá a reciclar', to: '/register-vecino', fondo: '#e6f4f1', tinta: '#0f5e57' },
-  { t: 'Comercios', s: 'Ofrecé un beneficio a quien recicla y recibí clientes del barrio.', cta: 'Quiero adherirme', to: '/sumar-comercio', fondo: '#fdf1e3', tinta: '#8a4b0f' },
-  { t: 'Clubes y escuelas', s: 'Sé lugar de entrega: los kilos de tus socios suman para metas del club.', cta: 'Quiero ser lugar de entrega', href: WPP_CLUB, fondo: '#eef3fd', tinta: '#23467f' },
-  { t: 'Cooperativas y recuperadores', s: 'Recibí material separado, pesá cada lote y vendé con trazabilidad.', cta: 'Ver la plataforma', to: '/organizaciones', fondo: '#eef7e6', tinta: '#3b6212' },
-  { t: 'Empresas', s: 'Mostrá a dónde van tus residuos con registros verificables, lote por lote.', cta: 'Pedir una demo', href: WPP_DEMO, fondo: '#f4eefb', tinta: '#5b3a85' },
-  { t: 'Municipios', s: 'Datos de lo que se recupera en cada barrio y lo que deja de ir al relleno.', cta: 'Pedir una demo', href: WPP_DEMO, fondo: '#fbf6dc', tinta: '#6b5a0b' },
+  { t: 'Vecinos', s: 'Entregá tus reciclables en un lugar de entrega del barrio, mirá los kilos reales y canjeá beneficios.', cta: 'Empezá a reciclar', to: '/register-vecino' },
+  { t: 'Empresas y hoteles', s: 'Retiro programado de cartón y papel, y un reporte mensual con los kilos recuperados y el CO₂ evitado.', cta: 'Cotizá tu retiro', to: '/calculadora-empresa' },
+  { t: 'Comercios', s: 'Ofrecé un beneficio a quien recicla o aportá tu cartón: nosotros lo retiramos una vez por semana.', cta: 'Sumá tu comercio', to: '/sumar-comercio' },
+  { t: 'Clubes y escuelas', s: 'Sé lugar de entrega y competí en la Copa Ecolonias por los kilos recuperados por socio.', cta: 'Quiero ser lugar de entrega', href: WPP_CLUB },
+  { t: 'Municipios', s: 'Datos de lo que se recupera en cada barrio y de lo que deja de ir al relleno sanitario.', cta: 'Pedí una demo', href: WPP_DEMO },
+  { t: 'Cooperativas y recuperadores', s: 'Recibí material separado, pesá cada lote y vendé con trazabilidad.', cta: 'Ver la plataforma', to: '/organizaciones' },
 ];
 
 const PASOS = [
-  { i: '🏠', t: 'Separá', s: 'Cartón, papel, plástico, vidrio y latas: limpios y secos. ¿Dudás? Fijate en la guía.' },
-  { i: '📍', t: 'Llevá', s: 'Dejalo en un club, escuela o comercio del barrio y escaneá el QR del lugar.' },
-  { i: '⚖️', t: 'Sumá', s: 'La cooperativa pesa el material y tus puntos se validan por kilo real.' },
-  { i: '🎁', t: 'Canjeá', s: 'Usá tus puntos en comercios de Paraná: un código en el celular y listo.' },
+  { t: 'Separar', s: 'Cartón, papel, plástico, vidrio y latas, limpios y secos. La guía indica dónde va cada residuo.' },
+  { t: 'Entregar', s: 'En un club, escuela o comercio del barrio, o con un pedido de retiro a domicilio.' },
+  { t: 'Pesar', s: 'Cada lote se pesa y queda registrado. Cuentan los kilos reales, no los declarados.' },
+  { t: 'Medir y canjear', s: 'Los vecinos canjean puntos en comercios; las empresas reciben su reporte mensual.' },
 ];
 
-const POR_QUE = [
-  { t: 'Menos basura en el relleno', s: 'Lo que separás no termina enterrado ni quemado: vuelve a la industria como materia prima.' },
-  { t: 'Un río más limpio', s: 'El plástico que no se recupera termina en arroyos y en el Paraná.' },
-  { t: 'Trabajo para recuperadores', s: 'El material limpio vale más y eso es ingreso para las cooperativas de la ciudad.' },
-  { t: 'Comercios del barrio', s: 'Cada canje lleva un vecino a un comercio local.' },
+const GARANTIAS = [
+  { t: 'Kilos pesados', s: 'no declarados' },
+  { t: 'Constancia por lote', s: 'verificable en línea' },
+  { t: 'Gratis para vecinos', s: 'sin letra chica' },
+  { t: 'Hecho en Paraná', s: 'con comercios locales' },
 ];
 
-const REGLAS = [
-  'Es gratis, para siempre. Sin tarjeta y sin letra chica.',
-  'Los puntos se validan cuando la cooperativa pesa el material: cuentan los kilos reales, no lo declarado.',
-  'Canjear es opcional y presencial: el código dura 10 minutos y se valida en la caja del comercio.',
-  'Cada comercio define su beneficio y cuántos canjes da por mes.',
-  'Si el material llega mezclado con basura, esa entrega no suma.',
+const EMPRESAS = [
+  { t: 'Retiro programado', s: 'Un día fijo por semana. Nos avisás desde tu link si tenés material y pasamos.' },
+  { t: 'Reporte mensual', s: 'Kilos por mes, histórico y CO₂e evitado estimado, listo para imprimir o guardar en PDF.' },
+  { t: 'Constancia por lote', s: 'Cada pesaje queda registrado con fecha, lugar y kilos por material.' },
+  { t: 'Sin costo de alta', s: 'Calculá cuánto recicla tu empresa y coordinamos el primer retiro.' },
 ];
+
+const A = ({ p, className, children }) => (p.to ? <Link to={p.to} className={className}>{children}</Link> : <a href={p.href} target="_blank" rel="noreferrer" className={className}>{children}</a>);
 
 export default function Landing() {
-  // Ya hay sesión: no mostrar la landing, mandar a la pantalla que corresponda
   if (getToken()) {
     const u = getUser();
     const destino = u?.organizacion?.rol === 'plataforma' ? '/plataforma' : u?.organizacion?.rol === 'vecino' ? '/vecino' : esOperador(u) ? '/panel' : '/portal';
@@ -51,84 +50,85 @@ export default function Landing() {
   return (
     <div className="land">
       <header className="land-top">
-        <Link to="/" className="land-logo" aria-label="Gestión RSU — Inicio">
-          <img src="/logo.svg" alt="Gestión RSU" height="40" style={{ display: 'block' }} />
-        </Link>
+        <Link to="/" className="land-logo" aria-label="Gestión RSU — Inicio"><img src="/logo.svg" alt="Gestión RSU" height="38" style={{ display: 'block' }} /></Link>
         <nav className="land-nav">
           <a href="#como">Cómo funciona</a>
-          <Link to="/donde-va">¿Dónde va esto?</Link>
-          <Link to="/parana">Paraná</Link>
-          <Link to="/organizaciones">Organizaciones</Link>
-          <Link to="/sumar-comercio" className="secondary button" style={{ whiteSpace: 'nowrap' }}>Sumar comercio</Link>
-          <Link to="/login" className="primary button">Entrar</Link>
+          <a href="#empresas">Empresas</a>
+          <Link to="/donde-va">Guía de reciclaje</Link>
+          <Link to="/ecolonias">Copa Ecolonias</Link>
+          <Link to="/login" className="secondary button">Entrar</Link>
+          <Link to="/calculadora-empresa" className="primary button">Cotizá tu retiro</Link>
         </nav>
       </header>
 
-      <section className="land-hero">
-        <div className="land-hero-txt">
-          <span className="land-eyebrow">Reciclaje con premios — Paraná</span>
-          <h1>Separar tus residuos hace la diferencia.</h1>
-          <p className="land-lead">Llevá tus reciclables a un lugar de entrega del barrio, sumá puntos por cada kilo y canjealos en <strong>comercios de Paraná</strong>.</p>
-          <div className="land-ctas">
-            <Link to="/register-vecino" className="primary button" style={{ fontSize: 18, padding: '14px 26px' }}>Empezar a reciclar</Link>
+      <div className="land-oscuro">
+        <section className="land-hero">
+          <div>
+            <p className="land-eyebrow">Plataforma de reciclaje · Paraná, Entre Ríos</p>
+            <h1>Separar tus residuos hace la diferencia.</h1>
+            <p className="land-lead">Conectamos vecinos, comercios, empresas y municipios con quienes recuperan el material. Cada kilo se pesa, se registra y se puede verificar.</p>
+            <div className="land-ctas">
+              <Link to="/register-vecino" className="land-btn land-btn-acento" style={{ padding: '13px 22px', fontSize: 15 }}>Empezá a reciclar</Link>
+              <Link to="/pedir-retiro" className="land-btn-sec" style={{ padding: '13px 22px', fontSize: 15 }}>Pedí un retiro</Link>
+            </div>
+          </div>
+          <div className="land-hero-vid">
+            <video src="/como-funciona.mp4" poster="/como-funciona.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Video: cómo funciona Gestión RSU" />
+          </div>
+        </section>
+        <div className="land-franja">
+          <ul>{GARANTIAS.map((g) => <li key={g.t}><b>{g.t}</b><span>{g.s}</span></li>)}</ul>
+        </div>
+      </div>
+
+      <section className="land-sec">
+        <div className="land-sec-in">
+          <p className="land-eyebrow">Para cada actor</p>
+          <h2>Una plataforma, todos los que reciclan</h2>
+          <p className="land-sub">Elegí tu perfil y entrá directo a lo que necesitás.</p>
+          <div className="land-perfiles">
+            {PERFILES.map((p) => (
+              <A key={p.t} p={p}><h3>{p.t}</h3><p>{p.s}</p><span className="ir">{p.cta} →</span></A>
+            ))}
           </div>
         </div>
-        <div className="land-hero-vid">
-          <video src="/como-funciona.mp4" poster="/como-funciona.jpg" autoPlay muted loop playsInline preload="auto" aria-label="Video: cómo funciona Gestión RSU para vecinos, comercios y recicladores" />
+      </section>
+
+      <section id="como" className="land-sec suave">
+        <div className="land-sec-in">
+          <p className="land-eyebrow">Cómo funciona</p>
+          <h2>Del hogar a la industria, con trazabilidad</h2>
+          <p className="land-sub">Cuatro pasos, y cada uno deja un registro.</p>
+          <ol className="land-pasos">{PASOS.map((p) => <li key={p.t}><b>{p.t}</b><span>{p.s}</span></li>)}</ol>
         </div>
       </section>
 
-      <section id="como" className="land-prod">
-        <h2>Cómo funciona</h2>
-        <div className="land-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-          {PASOS.map((p, n) => (
-            <article key={p.t} style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 40 }}>{p.i}</div>
-              <h3>{n + 1}. {p.t}</h3>
-              <p style={{ margin: 0 }}>{p.s}</p>
-            </article>
-          ))}
+      <section id="empresas" className="land-sec">
+        <div className="land-sec-in land-dos">
+          <div>
+            <p className="land-eyebrow">Empresas, hoteles y comercios</p>
+            <h2>Tu cartón retirado y medido, todos los meses</h2>
+            <p className="land-sub" style={{ marginBottom: 24 }}>Sabé cuánto recupera tu organización y mostralo con datos.</p>
+            <div className="land-ctas" style={{ marginTop: 0 }}>
+              <Link to="/calculadora-empresa" className="land-btn">Calculá cuánto recicla tu empresa</Link>
+            </div>
+          </div>
+          <ul className="land-lista">{EMPRESAS.map((e) => <li key={e.t}><b>{e.t}</b><span>{e.s}</span></li>)}</ul>
         </div>
       </section>
 
-      <section className="land-prod">
-        <h2>¿Por qué separar?</h2>
-        <div className="land-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-          {POR_QUE.map((p) => <article key={p.t} style={{ background: '#e6f4f1', borderColor: 'transparent' }}><h3 style={{ color: '#0f5e57' }}>{p.t}</h3><p style={{ margin: 0 }}>{p.s}</p></article>)}
-        </div>
-      </section>
-
-
-      <section className="land-prod">
-        <h2>Las reglas, claras</h2>
-        <ul style={{ maxWidth: 760, margin: 0, paddingLeft: 20, lineHeight: 1.7, fontSize: 16 }}>
-          {REGLAS.map((r) => <li key={r}>{r}</li>)}
-        </ul>
-      </section>
-
-      <section id="perfiles" className="land-prod">
-        <h2>¿Qué querés hacer?</h2>
-        <p className="muted" style={{ maxWidth: 1240, margin: '0 auto 20px' }}>Elegí tu perfil y entrá directo a lo tuyo.</p>
-        <div className="land-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
-          {PERFILES.map((p) => {
-            const estilo = { display: 'inline-block', marginTop: 10, fontWeight: 650, color: p.tinta, textDecoration: 'none' };
-            return (
-              <article key={p.t} style={{ background: p.fondo, borderColor: 'transparent' }}>
-                <h3 style={{ color: p.tinta }}>{p.t}</h3>
-                <p style={{ margin: 0 }}>{p.s}</p>
-                {p.to
-                  ? <Link to={p.to} style={estilo}>{p.cta} →</Link>
-                  : <a href={p.href} target="_blank" rel="noreferrer" style={estilo}>{p.cta} →</a>}
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-
+      <div className="land-oscuro">
+        <section className="land-cta-final">
+          <h2>Empezá hoy a reciclar con datos</h2>
+          <p>Gratis para vecinos. Para empresas y comercios, coordinamos el primer retiro sin costo de alta.</p>
+          <div className="land-ctas">
+            <Link to="/register-vecino" className="land-btn land-btn-acento">Crear cuenta de vecino</Link>
+            <Link to="/calculadora-empresa" className="land-btn-sec">Cotizá el retiro para tu empresa</Link>
+          </div>
+        </section>
+      </div>
 
       <PiePublico />
     </div>
   );
 }
-

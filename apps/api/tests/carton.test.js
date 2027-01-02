@@ -83,3 +83,20 @@ describe('reporte mensual y calculadora para empresas', () => {
     expect(lista.body.items.some((l) => l.empresa === 'Hotel Costa')).toBe(true);
   });
 });
+
+describe('pedidos de retiro', () => {
+  it('un vecino pide un retiro, aparece en el recorrido y el recolector lo cierra con los kilos', async () => {
+    const r = await request(app).post('/api/public/empresas/retiro').send({ nombre: 'Ana', direccion: 'Córdoba 450', whatsapp: '3434111111', volumen: 'varias_bolsas' });
+    expect(r.status).toBe(201);
+    const link = await request(app).post('/api/admin/comercios/carton/link').set(ctx.as(SUPERADMIN)).send({ nombre: 'Juan' });
+    const token = link.body.url.split('/recorrido/')[1];
+    const rec = await request(app).get(`/api/public/recorrido/${token}`);
+    const pedido = rec.body.pedidos.find((p) => p.nombre === 'Ana');
+    expect(pedido).toBeTruthy();
+    expect((await request(app).post(`/api/public/recorrido/${token}/pedidos/${pedido.id}`).send({ kg: 6 })).status).toBe(200);
+    const despues = await request(app).get(`/api/public/recorrido/${token}`);
+    expect(despues.body.pedidos.find((p) => p.nombre === 'Ana')).toBeUndefined();
+    const resumen = await request(app).get('/api/admin/comercios/carton/resumen').set(ctx.as(SUPERADMIN));
+    expect(resumen.body.items.find((i) => i.comercio === 'pedidos')).toMatchObject({ kg: 6, retiros: 1 });
+  });
+});

@@ -23,11 +23,11 @@ export default function Marco({ titulo, descripcion, children }) {
           <img src="/logo.svg" alt="Gestión RSU" height="40" style={{ display: 'block' }} />
         </Link>
         <nav className="land-nav">
-          <Link to="/donde-va">¿Dónde va esto?</Link>
-          <Link to="/parana">Paraná</Link>
-          <Link to="/impacto">Impacto</Link>
-          <Link to="/preguntas-frecuentes">Preguntas</Link>
-          <Link to="/login" className="primary button">Entrar</Link>
+          <Link to="/donde-va">Guía de reciclaje</Link>
+          <Link to="/ecolonias">Copa Ecolonias</Link>
+          <Link to="/pedir-retiro">Pedí un retiro</Link>
+          <Link to="/login" className="secondary button">Entrar</Link>
+          <Link to="/calculadora-empresa" className="primary button">Cotizá tu retiro</Link>
         </nav>
       </header>
       <main style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px 64px' }}>{children}</main>
@@ -46,6 +46,7 @@ export function PiePublico() {
       <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
       <Link to="/organizaciones">Para organizaciones</Link>
       <Link to="/calculadora-empresa">¿Cuánto recicla tu empresa?</Link>
+      <Link to="/pedir-retiro">Pedí un retiro</Link>
       <Link to="/terminos">Términos y condiciones</Link>
       <Link to="/privacidad">Política de privacidad</Link>
       <WhatsAppSoporte />
