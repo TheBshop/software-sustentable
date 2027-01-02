@@ -64,7 +64,7 @@ export default function EntregarPunto() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {punto.materiales.map((m) => (
                 <button key={m.id} type="button" className={materiales.includes(m.id) ? '' : 'secondary'} aria-pressed={materiales.includes(m.id)} onClick={() => toggle(m.id)}>
-                  {m.label} <span style={{ fontWeight: 400, opacity: 0.8 }}>· {m.puntosPorKg} pts/kg</span>
+                  {m.label} <span style={{ fontWeight: 400, opacity: 0.8 }}>· {m.puntosPorKg ? `${m.puntosPorKg} pts/kg` : 'no suma puntos'}</span>
                 </button>
               ))}
             </div>

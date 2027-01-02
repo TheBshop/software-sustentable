@@ -43,6 +43,7 @@ export function PiePublico() {
       <Link to="/donde-va">¿Dónde va esto?</Link>
       <Link to="/parana">Reciclar en Paraná</Link>
       <Link to="/impacto">Impacto</Link>
+      <Link to="/ecolonias">Copa Ecolonias</Link>
       <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
       <Link to="/organizaciones">Para organizaciones</Link>
       <Link to="/calculadora-empresa">¿Cuánto recicla tu empresa?</Link>
