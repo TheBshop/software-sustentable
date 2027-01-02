@@ -171,6 +171,7 @@ function CajaCarton({ token, info, alCambiar, estilo }) {
           </ul>
         </>
       )}
+      <a href={`/reporte/${token}`} style={{ display: 'block', marginTop: 20, textAlign: 'center', border: '2px solid #0f766e', color: '#0f766e', borderRadius: 12, padding: 14, fontSize: 16, fontWeight: 700, textDecoration: 'none' }}>Ver mi reporte mensual</a>
       <p style={{ marginTop: 24, fontSize: 13, color: '#4b5b57' }}>Guardá este link en el celular del comercio. No lo compartas.</p>
     </main>
   );

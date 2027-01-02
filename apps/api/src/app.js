@@ -56,7 +56,7 @@ import { reacondicionamientoRouter } from './modules/reacondicionamiento/reacond
 import { eprRouter } from './modules/epr/epr.routes.js';
 import { canjesVecinoRouter, cajaRouter, cajaAdminRouter } from './modules/canjes/canjes.routes.js';
 import { comerciosAdminRouter, comerciosPublicoRouter } from './modules/comercios/comercios.routes.js';
-import { cartonAdminRouter, recorridoPublicoRouter } from './modules/carton/carton.routes.js';
+import { cartonAdminRouter, recorridoPublicoRouter, reportePublicoRouter, empresasPublicoRouter } from './modules/carton/carton.routes.js';
 import { acopioRouter, entregasVecinoRouter, acopioPublicoRouter } from './modules/acopio/acopio.routes.js';
 import { trazabilidadRouter, trazabilidadPublicaRouter } from './modules/trazabilidad/trazabilidad.routes.js';
 import { vecinoRouter } from './modules/vecino/vecino.routes.js';
@@ -170,7 +170,7 @@ export function createApp(config = {}) {
     }),
   );
   app.use(
-    '/api/public/comercios/solicitud',
+    ['/api/public/comercios/solicitud', '/api/public/empresas/lead'],
     rateLimit({
       windowMs: 60 * 60 * 1000,
       limit: 5,
@@ -185,6 +185,8 @@ export function createApp(config = {}) {
   app.use('/api/public/manifiestos', (_req, _res, next) => runWithoutTenant(next), manifiestosPublicosRouter);
   app.use('/api/public/snigei', snigeiPublicoRouter);
   app.use('/api/public/comercios', comerciosPublicoRouter);
+  app.use('/api/public/reporte', reportePublicoRouter); // reporte mensual del comercio o empresa
+  app.use('/api/public/empresas', empresasPublicoRouter); // calculadora para empresas
   app.use('/api/public/recorrido', recorridoPublicoRouter); // el recolector carga los kilos de cartón con su link
   app.use('/api/public/caja', cajaRouter); // el comercio valida canjes con su link de caja
   app.use('/api/public/acopio', (_req, _res, next) => runWithoutTenant(next), acopioPublicoRouter);

@@ -17,3 +17,16 @@ const linkRecorridoSchema = new mongoose.Schema({
   activo: { type: Boolean, default: true },
 }, { timestamps: true });
 export const LinkRecorrido = mongoose.model('LinkRecorrido', linkRecorridoSchema);
+
+// Empresa que dejó sus datos en la calculadora pública "¿Cuánto recicla tu empresa?".
+const leadEmpresaSchema = new mongoose.Schema({
+  empresa: { type: String, required: true, trim: true },
+  contacto: { type: String, trim: true },
+  email: { type: String, required: true, trim: true, lowercase: true },
+  whatsapp: { type: String, trim: true },
+  rubro: String,
+  personas: Number,
+  estimadoKgMes: Number,
+  estado: { type: String, enum: ['nuevo', 'contactado', 'cliente', 'descartado'], default: 'nuevo' },
+}, { timestamps: true });
+export const LeadEmpresa = mongoose.model('LeadEmpresa', leadEmpresaSchema);

@@ -135,12 +135,14 @@ export default function Comercios() {
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button onClick={() => navigator.clipboard?.writeText(caja.url)}>Copiar</button>
             {caja.comercio.whatsapp && <a className="button secondary" target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(caja.comercio.whatsapp)}?text=${encodeURIComponent(`Hola! Este es el link de caja de ${caja.comercio.nombre} para validar los canjes de Gestión RSU. Guardalo en el celular de la caja: ${caja.url}`)}`}>Enviar por WhatsApp</a>}
+            {caja.comercio.aporta === 'carton' && <a className="button secondary" target="_blank" rel="noreferrer" href={caja.url.replace('/caja/', '/reporte/')}>Ver reporte mensual</a>}
             <button className="secondary" onClick={() => linkCaja(caja.comercio, true)}>Generar uno nuevo (anula el anterior)</button>
             <button className="secondary" onClick={() => setCaja(null)}>Cerrar</button>
           </div>
         </div>
       )}
       <RecorridoCarton />
+      <EmpresasInteresadas />
       {editando && <Formulario key={editando._id ?? 'nuevo'} inicial={editando} onListo={() => { setEditando(null); reload(); }} onCancelar={() => setEditando(null)} />}
       <div className="card flush table-wrap">
         <table>
@@ -233,6 +235,35 @@ function RecorridoCarton() {
         </div>
       )}
       {data && !data.items.length && <p className="muted" style={{ margin: 0 }}>Todavía no hay retiros cargados en este mes.</p>}
+    </div>
+  );
+}
+
+const ESTADOS_LEAD = { nuevo: 'Nuevo', contactado: 'Contactado', cliente: 'Cliente', descartado: 'Descartado' };
+// Empresas que dejaron sus datos en la calculadora pública.
+function EmpresasInteresadas() {
+  const { data, reload } = useLoad('/admin/comercios/leads');
+  const items = data?.items ?? [];
+  if (!items.length) return null;
+  async function cambiar(l, estado) { await api(`/admin/comercios/leads/${l._id}`, { method: 'PATCH', body: { estado } }); reload(); }
+  return (
+    <div className="card stack">
+      <h3 style={{ margin: 0 }}>Empresas interesadas ({items.filter((l) => l.estado === 'nuevo').length} nuevas)</h3>
+      <p className="muted" style={{ margin: 0 }}>Dejaron sus datos en gestionrsu.com/calculadora-empresa.</p>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Empresa</th><th>Contacto</th><th className="r">Estimado</th><th>Fecha</th><th>Estado</th></tr></thead>
+          <tbody>{items.map((l) => (
+            <tr key={l._id}>
+              <td><b>{l.empresa}</b><div className="muted" style={{ fontSize: 12 }}>{l.rubro}{l.personas ? ` · ${l.personas} personas` : ''}</div></td>
+              <td>{l.contacto}<div style={{ fontSize: 12 }}><a href={`mailto:${l.email}`}>{l.email}</a>{l.whatsapp && <> · <a target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(l.whatsapp)}`}>WhatsApp</a></>}</div></td>
+              <td className="r">{l.estimadoKgMes != null ? `${fmtKg(l.estimadoKgMes)} kg/mes` : '—'}</td>
+              <td>{fmtFecha(l.createdAt)}</td>
+              <td><select value={l.estado} onChange={(e) => cambiar(l, e.target.value)}>{Object.entries(ESTADOS_LEAD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

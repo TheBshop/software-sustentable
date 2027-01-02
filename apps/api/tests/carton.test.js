@@ -61,3 +61,25 @@ describe('retiros de cartón en comercios', () => {
     expect(viejo.status).toBe(404);
   });
 });
+
+describe('reporte mensual y calculadora para empresas', () => {
+  it('el reporte del comercio suma los kilos del mes y estima el CO2', async () => {
+    const alta = await request(app).post('/api/admin/comercios').set(ctx.as(SUPERADMIN)).send({ nombre: 'Hotel Cartón', aporta: 'carton' });
+    const link = await request(app).post(`/api/admin/comercios/${alta.body._id}/caja`).set(ctx.as(SUPERADMIN));
+    const token = link.body.url.split('/caja/')[1];
+    await request(app).post('/api/admin/comercios/carton/retiros').set(ctx.as(SUPERADMIN)).send({ comercio: alta.body._id, kg: 20 });
+    const r = await request(app).get(`/api/public/reporte/${token}`);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ kg: 20, co2: 18, comercio: { nombre: 'Hotel Cartón' } });
+    expect((await request(app).get('/api/public/reporte/nada')).status).toBe(404);
+  });
+
+  it('una empresa deja sus datos y la plataforma los ve', async () => {
+    const r = await request(app).post('/api/public/empresas/lead').send({ empresa: 'Hotel Costa', email: 'hola@hotel.com', personas: 30, estimadoKgMes: 200 });
+    expect(r.status).toBe(201);
+    const mal = await request(app).post('/api/public/empresas/lead').send({ empresa: 'X', email: 'no' });
+    expect(mal.status).toBe(400);
+    const lista = await request(app).get('/api/admin/comercios/leads').set(ctx.as(SUPERADMIN));
+    expect(lista.body.items.some((l) => l.empresa === 'Hotel Costa')).toBe(true);
+  });
+});

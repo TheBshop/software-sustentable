@@ -1,6 +1,7 @@
 // Marco común de las páginas públicas para vecinos: encabezado, título de la pestaña y pie.
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import WhatsAppSoporte from '../../components/WhatsAppSoporte.jsx';
 
 export const BASE = import.meta.env.VITE_API_URL || '';
 export const traer = (path) => fetch(`${BASE}${path}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -44,8 +45,10 @@ export function PiePublico() {
       <Link to="/impacto">Impacto</Link>
       <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
       <Link to="/organizaciones">Para organizaciones</Link>
+      <Link to="/calculadora-empresa">¿Cuánto recicla tu empresa?</Link>
       <Link to="/terminos">Términos y condiciones</Link>
       <Link to="/privacidad">Política de privacidad</Link>
+      <WhatsAppSoporte />
     </footer>
   );
 }

@@ -4,7 +4,10 @@ import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { HttpError } from '../../middleware/error.js';
 import { ComercioAdherido } from '../comercios/comercio.model.js';
-import { RetiroCarton, LinkRecorrido } from './carton.model.js';
+import { RetiroCarton, LinkRecorrido, LeadEmpresa } from './carton.model.js';
+
+// Factor de referencia (kg CO2e evitados por kg de cartón reciclado), el mismo del catálogo de materiales.
+export const FACTOR_CO2_CARTON = 0.9;
 
 const parada = (c, ultimo) => ({
   id: c._id, nombre: c.nombre, direccion: c.direccion, ciudad: c.ciudad, horario: c.horario, lat: c.lat, lng: c.lng,
@@ -88,4 +91,63 @@ cartonAdminRouter.get('/carton/resumen', async (req, res) => {
     { $sort: { kg: -1 } },
   ]);
   res.json({ mes, items: filas.map((f) => ({ comercio: f._id, nombre: f.nombre, kg: f.kg, retiros: f.retiros })), totalKg: filas.reduce((s, f) => s + f.kg, 0) });
+});
+
+const rangoMes = (q) => {
+  const mes = /^\d{4}-\d{2}$/.test(String(q)) ? String(q) : new Date().toISOString().slice(0, 7);
+  const [a, m] = mes.split('-').map(Number);
+  return { mes, desde: new Date(a, m - 1, 1), hasta: new Date(a, m, 1) };
+};
+
+// ---- Público: reporte mensual del comercio o empresa (con su link de caja) ----
+export const reportePublicoRouter = Router();
+reportePublicoRouter.get('/:token', async (req, res) => {
+  const c = await ComercioAdherido.findOne({ cajaToken: String(req.params.token), activo: true }).select('+cajaToken').lean();
+  if (!c) throw new HttpError(404, 'Este link no es válido. Pedí uno nuevo a Gestión RSU.');
+  const { mes, desde, hasta } = rangoMes(req.query.mes);
+  const retiros = await RetiroCarton.find({ comercio: c._id, fecha: { $gte: desde, $lt: hasta } }).sort('fecha').lean();
+  const seisAtras = new Date(desde.getFullYear(), desde.getMonth() - 5, 1);
+  const hist = await RetiroCarton.aggregate([
+    { $match: { comercio: c._id, fecha: { $gte: seisAtras, $lt: hasta } } },
+    { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$fecha', timezone: '-03:00' } }, kg: { $sum: '$kg' } } },
+    { $sort: { _id: 1 } },
+  ]);
+  const kg = retiros.reduce((s, r) => s + r.kg, 0);
+  const totalHist = await RetiroCarton.aggregate([{ $match: { comercio: c._id } }, { $group: { _id: null, kg: { $sum: '$kg' } } }]);
+  res.json({
+    comercio: { nombre: c.nombre, direccion: c.direccion, ciudad: c.ciudad, logo: c.logo },
+    mes, kg, co2: kg * FACTOR_CO2_CARTON, factor: FACTOR_CO2_CARTON,
+    retiros: retiros.map((r) => ({ fecha: r.fecha, kg: r.kg })),
+    historico: hist.map((h) => ({ mes: h._id, kg: h.kg })),
+    totalKg: totalHist[0]?.kg ?? 0,
+  });
+});
+
+// ---- Público: calculadora para empresas (deja sus datos) ----
+export const empresasPublicoRouter = Router();
+const leadInput = z.object({
+  empresa: z.string().trim().min(2, 'Falta el nombre de la empresa').max(120),
+  contacto: z.string().trim().max(80).optional(),
+  email: z.string().trim().email('El email no es válido'),
+  whatsapp: z.string().trim().max(30).optional(),
+  rubro: z.string().trim().max(40).optional(),
+  personas: z.coerce.number().int().min(1).max(100000).optional(),
+  estimadoKgMes: z.coerce.number().min(0).max(1e7).optional(),
+  sitio: z.string().optional(), // trampa para bots
+});
+empresasPublicoRouter.post('/lead', async (req, res) => {
+  const { sitio, ...data } = leadInput.parse(req.body);
+  if (sitio) return res.status(201).json({ ok: true });
+  const hoy = await LeadEmpresa.countDocuments({ createdAt: { $gte: new Date(Date.now() - 864e5) } });
+  if (hoy >= 300) throw new HttpError(429, 'Recibimos muchas consultas hoy. Probá de nuevo mañana.');
+  await LeadEmpresa.create(data);
+  res.status(201).json({ ok: true });
+});
+
+cartonAdminRouter.get('/leads', async (_req, res) => res.json({ items: await LeadEmpresa.find().sort('-createdAt').limit(200).lean() }));
+cartonAdminRouter.patch('/leads/:id', async (req, res) => {
+  const { estado } = z.object({ estado: z.enum(['nuevo', 'contactado', 'cliente', 'descartado']) }).parse(req.body);
+  const l = await LeadEmpresa.findByIdAndUpdate(req.params.id, { estado }, { new: true });
+  if (!l) throw new HttpError(404, 'No encontrado');
+  res.json(l);
 });
