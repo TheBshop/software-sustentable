@@ -74,9 +74,15 @@ const SumarComercio = lazy(() => import('./pages/publico/SumarComercio.jsx'));
 const Terminos = lazy(() => import('./pages/publico/Legal.jsx').then((m) => ({ default: m.Terminos })));
 const Privacidad = lazy(() => import('./pages/publico/Legal.jsx').then((m) => ({ default: m.Privacidad })));
 const Impacto = lazy(() => import('./pages/publico/Impacto.jsx'));
+const Ecolonias = lazy(() => import('./pages/publico/Ecolonias.jsx'));
+const Constancia = lazy(() => import('./pages/publico/Constancia.jsx'));
 const Preguntas = lazy(() => import('./pages/publico/Preguntas.jsx'));
 const Ciudad = lazy(() => import('./pages/publico/Ciudad.jsx'));
 const Caja = lazy(() => import('./pages/Caja.jsx'));
+const Recorrido = lazy(() => import('./pages/Recorrido.jsx'));
+const Reporte = lazy(() => import('./pages/publico/Reporte.jsx'));
+const CalculadoraEmpresa = lazy(() => import('./pages/publico/CalculadoraEmpresa.jsx'));
+const PedirRetiro = lazy(() => import('./pages/publico/PedirRetiro.jsx'));
 import PrimerIngreso from './pages/PrimerIngreso.jsx';
 import Register from './pages/Register.jsx';
 import RegisterVecino from './pages/RegisterVecino.jsx';
@@ -150,8 +156,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/terminos" element={<Suspense fallback={null}><Terminos /></Suspense>} />
         <Route path="/privacidad" element={<Suspense fallback={null}><Privacidad /></Suspense>} />
         <Route path="/impacto" element={<Suspense fallback={null}><Impacto /></Suspense>} />
+        <Route path="/ecolonias" element={<Suspense fallback={null}><Ecolonias /></Suspense>} />
+        <Route path="/constancia/:codigo" element={<Suspense fallback={null}><Constancia /></Suspense>} />
         <Route path="/preguntas-frecuentes" element={<Suspense fallback={null}><Preguntas /></Suspense>} />
         <Route path="/caja/:token" element={<Suspense fallback={null}><Caja /></Suspense>} />
+        <Route path="/recorrido/:token" element={<Suspense fallback={null}><Recorrido /></Suspense>} />
+        <Route path="/reporte/:token" element={<Suspense fallback={null}><Reporte /></Suspense>} />
+        <Route path="/pedir-retiro" element={<Suspense fallback={null}><PedirRetiro /></Suspense>} />
+        <Route path="/calculadora-empresa" element={<Suspense fallback={null}><CalculadoraEmpresa /></Suspense>} />
         <Route path="/parana" element={<Suspense fallback={null}><Ciudad ciudad="parana" /></Suspense>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

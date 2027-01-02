@@ -38,7 +38,7 @@ describe('reparto de un lote pesado', () => {
   });
 
   it('los puntos por kg dependen del material, de menor a mayor', () => {
-    const valores = MATERIALES.map((m) => m.puntosPorKg);
+    const valores = MATERIALES.filter((m) => !m.especial).map((m) => m.puntosPorKg);
     expect(valores).toEqual([...valores].sort((a, b) => a - b));
     expect(puntosPorKgLote([{ material: 'carton_papel', kg: 9 }, { material: 'plastico', kg: 3 }])).toBeCloseTo(13.75);
     expect(puntosPorKgLote([{ material: 'aluminio', kg: 1 }])).toBe(150);

@@ -12,7 +12,7 @@ const RUBRO = {
 };
 // WhatsApp argentino: agrega 549 si el número se cargó sin código de país
 const waNumero = (n) => { const d = String(n).replace(/\D/g, '').replace(/^0/, ''); return d.startsWith('54') ? d : `549${d}`; };
-const VACIO = { nombre: '', rubro: 'otro', direccion: '', ciudad: 'Paraná', horario: '', lat: null, lng: null, beneficio: '', puntos: 300, topeMensual: '', condiciones: '', instagram: '', web: '', whatsappClientes: '', logo: null, responsable: '', whatsapp: '', notas: '' };
+const VACIO = { aporta: 'beneficio', nombre: '', rubro: 'otro', direccion: '', ciudad: 'Paraná', horario: '', lat: null, lng: null, beneficio: '', puntos: 300, topeMensual: '', condiciones: '', instagram: '', web: '', whatsappClientes: '', logo: null, responsable: '', whatsapp: '', notas: '' };
 
 function Formulario({ inicial, onListo, onCancelar }) {
   const [f, setF] = useState({ ...VACIO, ...inicial });
@@ -26,7 +26,8 @@ function Formulario({ inicial, onListo, onCancelar }) {
     setGuardando(true);
     const body = {
       ...Object.fromEntries(Object.entries(f).filter(([k]) => k in VACIO)),
-      puntos: Number(f.puntos),
+      puntos: f.aporta === 'carton' ? undefined : Number(f.puntos),
+      beneficio: f.aporta === 'carton' ? undefined : f.beneficio,
       topeMensual: f.topeMensual ? Number(f.topeMensual) : null,
       lat: f.lat ?? null,
       lng: f.lng ?? null,
@@ -62,12 +63,18 @@ function Formulario({ inicial, onListo, onCancelar }) {
       <Suspense fallback={<p className="muted">Cargando mapa…</p>}>
         <SelectorUbicacion lat={f.lat} lng={f.lng} direccion={f.direccion} ciudad={f.ciudad} onCambio={(u) => setF((x) => ({ ...x, ...u }))} />
       </Suspense>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+      <label>Qué aporta
+        <select value={f.aporta} onChange={set('aporta')}>
+          <option value="beneficio">Un beneficio para los vecinos (canje con puntos)</option>
+          <option value="carton">Su cartón limpio y seco (entra en el recorrido de retiro)</option>
+        </select>
+      </label>
+      {f.aporta !== 'carton' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
         <label>Beneficio<input value={f.beneficio} onChange={set('beneficio')} required placeholder="10% de descuento" /></label>
         <label>Puntos que cuesta<input type="number" min="1" value={f.puntos} onChange={set('puntos')} required /></label>
         <label>Tope de canjes por mes<input type="number" min="1" value={f.topeMensual} onChange={set('topeMensual')} placeholder="Sin tope" /></label>
         <label>Condiciones<input value={f.condiciones} onChange={set('condiciones')} placeholder="No acumulable. Compra mínima $5.000" /></label>
-      </div>
+      </div>}
       <p className="muted" style={{ margin: 0, fontSize: 13 }}>Datos internos (no se publican):</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
         <label>Responsable<input value={f.responsable} onChange={set('responsable')} /></label>
@@ -128,11 +135,14 @@ export default function Comercios() {
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <button onClick={() => navigator.clipboard?.writeText(caja.url)}>Copiar</button>
             {caja.comercio.whatsapp && <a className="button secondary" target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(caja.comercio.whatsapp)}?text=${encodeURIComponent(`Hola! Este es el link de caja de ${caja.comercio.nombre} para validar los canjes de Gestión RSU. Guardalo en el celular de la caja: ${caja.url}`)}`}>Enviar por WhatsApp</a>}
+            {caja.comercio.aporta === 'carton' && <a className="button secondary" target="_blank" rel="noreferrer" href={caja.url.replace('/caja/', '/reporte/')}>Ver reporte mensual</a>}
             <button className="secondary" onClick={() => linkCaja(caja.comercio, true)}>Generar uno nuevo (anula el anterior)</button>
             <button className="secondary" onClick={() => setCaja(null)}>Cerrar</button>
           </div>
         </div>
       )}
+      <RecorridoCarton />
+      <EmpresasInteresadas />
       {editando && <Formulario key={editando._id ?? 'nuevo'} inicial={editando} onListo={() => { setEditando(null); reload(); }} onCancelar={() => setEditando(null)} />}
       <div className="card flush table-wrap">
         <table>
@@ -141,8 +151,8 @@ export default function Comercios() {
             {items.map((c) => (
               <tr key={c._id}>
                 <td><div className="row" style={{ gap: 8, alignItems: 'center' }}>{c.logo && <img src={c.logo} alt="" style={{ width: 32, height: 32, borderRadius: 6, objectFit: 'cover' }} />}<div><b>{c.nombre}</b><div className="muted" style={{ fontSize: 12 }}>{RUBRO[c.rubro]}{c.direccion ? ` · ${c.direccion}` : ''}</div>{c.estado === 'pendiente' && <div style={{ fontSize: 12 }}>{c.responsable} · {c.whatsapp}</div>}</div></div></td>
-                <td>{c.beneficio}{c.topeMensual ? <div className="muted" style={{ fontSize: 12 }}>Tope {c.topeMensual}/mes</div> : null}</td>
-                <td className="r">{c.puntos}</td>
+                <td>{c.aporta === 'carton' ? <b style={{ color: '#0f766e' }}>Aporta cartón</b> : c.beneficio}{c.topeMensual ? <div className="muted" style={{ fontSize: 12 }}>Tope {c.topeMensual}/mes</div> : null}</td>
+                <td className="r">{c.aporta === 'carton' ? '—' : c.puntos}</td>
                 <td>{c.lat != null ? 'En el mapa' : <span className="muted">Sin ubicar</span>}</td>
                 <td>{c.estado === 'pendiente' ? <b style={{ color: '#b45309' }}>Pendiente</b> : c.estado === 'rechazado' ? <span className="muted">Rechazado</span> : c.activo ? 'Activo' : <span className="muted">De baja</span>}</td>
                 <td>{fmtFecha(c.pilotoDesde)}</td>
@@ -156,6 +166,113 @@ export default function Comercios() {
             ))}
             {data && !items.length && <tr><td colSpan={7} className="muted">Todavía no cargaste comercios.</td></tr>}
           </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const fmtKg = (n) => Number(n ?? 0).toLocaleString('es-AR', { maximumFractionDigits: 1 });
+const fmtPesos = (n) => Number(n ?? 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+
+// Recorrido de cartón: link para el recolector y resumen del mes con lo que te toca.
+function RecorridoCarton() {
+  const hoy = new Date();
+  const [mes, setMes] = useState(`${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`);
+  const { data, error } = useLoad(`/admin/comercios/carton/resumen?mes=${mes}`);
+  const { data: rec, reload: recargar } = useLoad('/admin/comercios/carton/recorrido');
+  const [link, setLink] = useState(null);
+  const [nombre, setNombre] = useState('');
+  const leer = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  const [precio, setPrecio] = useState(() => leer('carton.precio', ''));
+  const [pct, setPct] = useState(() => leer('carton.pct', ''));
+  const guardar = (k, v, set) => { set(v); try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+
+  const totalKg = data?.totalKg ?? 0;
+  const venta = totalKg * (Number(precio) || 0);
+  const tuParte = venta * ((Number(pct) || 0) / 100);
+
+  async function nuevoLink() {
+    const r = await api('/admin/comercios/carton/link', { method: 'POST', body: nombre ? { nombre } : {} });
+    setLink(r.url);
+  }
+
+  return (
+    <div className="card stack">
+      <h3 style={{ margin: 0 }}>Recorrido de cartón</h3>
+      <p className="muted" style={{ margin: 0 }}>{rec ? `${rec.listos.length} comercio${rec.listos.length === 1 ? '' : 's'} avisaron que tienen cartón listo · ${rec.listos.length + rec.resto.length} aportan cartón.` : 'Cargando…'} Cada comercio avisa desde su link de caja; el recolector ve la lista y carga los kilos desde su propio link.</p>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+        <label style={{ flex: '1 1 200px' }}>Nombre del recolector<input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Juan" /></label>
+        <button onClick={nuevoLink}>Generar link del recolector</button>
+      </div>
+      {link && (
+        <div className="stack" style={{ gap: 6 }}>
+          <input readOnly value={link} onFocus={(e) => e.target.select()} />
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button className="secondary" onClick={() => navigator.clipboard?.writeText(link)}>Copiar</button>
+            <a className="button secondary" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Este es tu link para el recorrido de cartón de Gestión RSU. Guardalo en el celular: ${link}`)}`}>Enviar por WhatsApp</a>
+          </div>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Generar uno nuevo anula el anterior.</p>
+        </div>
+      )}
+      {rec?.pedidos?.length > 0 && (
+        <div className="stack" style={{ gap: 6 }}>
+          <b>Pedidos de retiro pendientes ({rec.pedidos.length})</b>
+          {rec.pedidos.map((p) => (
+            <div key={p.id} className="row" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid #e2e8ea', paddingTop: 6 }}>
+              <span>{p.nombre} · {p.direccion} · <a target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(p.whatsapp)}`}>WhatsApp</a></span>
+              <button className="secondary sm" onClick={async () => { await api(`/admin/comercios/carton/pedidos/${p.id}`, { method: 'POST', body: { cancelar: true } }); recargar(); }}>Cancelar</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <ErrorMsg error={error} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+        <label>Mes<input type="month" value={mes} onChange={(e) => setMes(e.target.value)} /></label>
+        <label>Precio de venta por kg ($)<input type="number" min="0" step="any" inputMode="decimal" value={precio} onChange={(e) => guardar('carton.precio', e.target.value, setPrecio)} placeholder="Ej. 80" /></label>
+        <label>Tu porcentaje (%)<input type="number" min="0" max="100" step="any" inputMode="decimal" value={pct} onChange={(e) => guardar('carton.pct', e.target.value, setPct)} placeholder="Ej. 30" /></label>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+        {[[`${fmtKg(totalKg)} kg`, 'cartón retirado'], [fmtPesos(venta), 'venta estimada'], [fmtPesos(tuParte), 'tu parte']].map(([n, l]) => (
+          <div key={l} style={{ border: '1px solid #e2e8ea', borderRadius: 12, padding: 12, textAlign: 'center' }}><div style={{ fontSize: 22, fontWeight: 800, color: '#0f766e' }}>{n}</div><div className="muted" style={{ fontSize: 13 }}>{l}</div></div>
+        ))}
+      </div>
+      {data?.items?.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Comercio</th><th className="r">Retiros</th><th className="r">Kg</th><th className="r">Tu parte</th></tr></thead>
+            <tbody>{data.items.map((i) => <tr key={i.comercio}><td>{i.nombre}</td><td className="r">{i.retiros}</td><td className="r">{fmtKg(i.kg)}</td><td className="r">{fmtPesos(i.kg * (Number(precio) || 0) * ((Number(pct) || 0) / 100))}</td></tr>)}</tbody>
+          </table>
+        </div>
+      )}
+      {data && !data.items.length && <p className="muted" style={{ margin: 0 }}>Todavía no hay retiros cargados en este mes.</p>}
+    </div>
+  );
+}
+
+const ESTADOS_LEAD = { nuevo: 'Nuevo', contactado: 'Contactado', cliente: 'Cliente', descartado: 'Descartado' };
+// Empresas que dejaron sus datos en la calculadora pública.
+function EmpresasInteresadas() {
+  const { data, reload } = useLoad('/admin/comercios/leads');
+  const items = data?.items ?? [];
+  if (!items.length) return null;
+  async function cambiar(l, estado) { await api(`/admin/comercios/leads/${l._id}`, { method: 'PATCH', body: { estado } }); reload(); }
+  return (
+    <div className="card stack">
+      <h3 style={{ margin: 0 }}>Empresas interesadas ({items.filter((l) => l.estado === 'nuevo').length} nuevas)</h3>
+      <p className="muted" style={{ margin: 0 }}>Dejaron sus datos en gestionrsu.com/calculadora-empresa.</p>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Empresa</th><th>Contacto</th><th className="r">Estimado</th><th>Fecha</th><th>Estado</th></tr></thead>
+          <tbody>{items.map((l) => (
+            <tr key={l._id}>
+              <td><b>{l.empresa}</b><div className="muted" style={{ fontSize: 12 }}>{l.rubro}{l.personas ? ` · ${l.personas} personas` : ''}</div></td>
+              <td>{l.contacto}<div style={{ fontSize: 12 }}><a href={`mailto:${l.email}`}>{l.email}</a>{l.whatsapp && <> · <a target="_blank" rel="noreferrer" href={`https://wa.me/${waNumero(l.whatsapp)}`}>WhatsApp</a></>}</div></td>
+              <td className="r">{l.estimadoKgMes != null ? `${fmtKg(l.estimadoKgMes)} kg/mes` : '—'}</td>
+              <td>{fmtFecha(l.createdAt)}</td>
+              <td><select value={l.estado} onChange={(e) => cambiar(l, e.target.value)}>{Object.entries(ESTADOS_LEAD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></td>
+            </tr>
+          ))}</tbody>
         </table>
       </div>
     </div>

@@ -12,8 +12,9 @@ const comercioInput = z.object({
   horario: opt,
   lat: z.number().min(-90).max(90).nullish(),
   lng: z.number().min(-180).max(180).nullish(),
-  beneficio: z.string().trim().min(2, 'Falta el beneficio'),
-  puntos: z.number().int().min(1, 'Los puntos tienen que ser al menos 1'),
+  aporta: z.enum(['beneficio', 'carton']).optional(),
+  beneficio: z.string().trim().min(2, 'Falta el beneficio').optional(),
+  puntos: z.number().int().min(1, 'Los puntos tienen que ser al menos 1').optional(),
   topeMensual: z.number().int().min(1).nullish(),
   condiciones: opt,
   instagram: opt,
@@ -45,8 +46,12 @@ comerciosAdminRouter.get('/', async (_req, res) => {
   res.json({ items: await ComercioAdherido.find().sort('nombre').lean(), rubros: RUBROS });
 });
 
+const conBeneficio = (d) => {
+  if (d.aporta !== 'carton' && (!d.beneficio || !d.puntos)) throw new HttpError(400, 'Falta el beneficio y los puntos que cuesta');
+  return d;
+};
 comerciosAdminRouter.post('/', async (req, res) => {
-  res.status(201).json(await ComercioAdherido.create(comercioInput.parse(req.body)));
+  res.status(201).json(await ComercioAdherido.create(conBeneficio(comercioInput.parse(req.body))));
 });
 
 comerciosAdminRouter.patch('/:id', async (req, res) => {
@@ -60,7 +65,7 @@ comerciosAdminRouter.patch('/:id', async (req, res) => {
 export const comerciosPublicoRouter = Router();
 
 comerciosPublicoRouter.get('/', async (_req, res) => {
-  const items = await ComercioAdherido.find({ activo: true, estado: { $ne: 'pendiente' } }).sort('nombre').lean();
+  const items = await ComercioAdherido.find({ activo: true, estado: { $ne: 'pendiente' }, aporta: { $ne: 'carton' } }).sort('nombre').lean();
   res.set('Cache-Control', 'public, max-age=300');
   res.json({ items: items.map(vistaPublica) });
 });
@@ -68,6 +73,7 @@ comerciosPublicoRouter.get('/', async (_req, res) => {
 // Un comercio se postula solo. Queda pendiente e inactivo hasta que la plataforma lo aprueba.
 comerciosPublicoRouter.post('/solicitud', async (req, res) => {
   const { sitio, ...data } = solicitudInput.parse(req.body);
+  conBeneficio(data);
   if (sitio) return res.status(201).json({ ok: true }); // bot: se ignora en silencio
   const pendientes = await ComercioAdherido.countDocuments({ estado: 'pendiente' });
   if (pendientes >= 200) throw new HttpError(429, 'Hay muchas solicitudes en revisión. Probá de nuevo en unos días.');

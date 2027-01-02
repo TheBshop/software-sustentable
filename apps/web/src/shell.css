@@ -251,80 +251,125 @@ td.mono { white-space: nowrap; }
 .tb-bar-f { display: block; height: 100%; border-radius: 5px; }
 .tb-bar-v { text-align: right; color: var(--tinta); font-weight: 500; }
 
-/* ================= Landing pública ================= */
-.land { min-height: 100vh; background: #fff; color: var(--tinta); }
-.land-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px; background: #fff; border-bottom: 1px solid var(--borde); }
-.land-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--tinta); text-decoration: none; }
-.land-nav { display: flex; align-items: center; gap: 18px; }
-.land-nav a { color: var(--gris); text-decoration: none; font-size: 14px; }
-.land-nav a:hover { color: var(--tinta); }
-.land-nav .primary { background: var(--verde); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.land-nav .primary:hover { background: var(--verde-oscuro); color: #fff; }
-.land-nav .secondary { background: #fff; color: var(--tinta); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
-.land-nav .secondary:hover { background: #f8fafc; }
+/* ================= Landing pública (sobria, empresarial) ================= */
+.land { --navy: #0b1f2a; --navy-2: #132c3a; --acento: #0f766e; --acento-2: #0b5f58; --linea: #e3e8eb; --suave: #f6f8f9;
+  min-height: 100vh; background: #fff; color: var(--navy); font-feature-settings: 'tnum' 1; }
+.land a { text-underline-offset: 3px; }
+.land-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 32px; background: rgba(255,255,255,.96); backdrop-filter: saturate(1.2) blur(6px); border-bottom: 1px solid var(--linea); }
+.land-logo { display: flex; align-items: center; text-decoration: none; }
+.land-nav { display: flex; align-items: center; gap: 22px; }
+.land-nav a { color: #475862; text-decoration: none; font-size: 14px; font-weight: 500; }
+.land-nav a:hover { color: var(--navy); }
+.land-nav .primary, .land-btn { background: var(--navy); color: #fff !important; border: 1px solid var(--navy); border-radius: 6px; padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.land-nav .primary:hover, .land-btn:hover { background: var(--navy-2); }
+.land-nav .secondary, .land-btn-sec { background: transparent; color: var(--navy) !important; border: 1px solid #c9d3d8; border-radius: 6px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.land-nav .secondary:hover, .land-btn-sec:hover { border-color: var(--navy); }
+.land-btn-acento { background: var(--acento); border-color: var(--acento); }
+.land-btn-acento:hover { background: var(--acento-2); }
 
-.wpp-float { position: fixed; bottom: 22px; right: 22px; width: 58px; height: 58px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45); z-index: 100; transition: transform 0.18s ease, box-shadow 0.18s ease; }
-.wpp-float:hover { transform: scale(1.08); box-shadow: 0 8px 22px rgba(37, 211, 102, 0.55); }
-@media (max-width: 640px) { .wpp-float { width: 52px; height: 52px; bottom: 16px; right: 16px; } }
+.land-eyebrow { display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--acento); font-weight: 600; margin: 0; }
+.land-lead { font-size: 18px; line-height: 1.6; color: #475862; max-width: 52ch; }
+.land-ctas { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.land-ctas .button, .land-ctas button { border-radius: 6px; padding: 12px 20px; font-size: 15px; font-weight: 600; }
+.land-ctas .primary { background: var(--acento); color: #fff; border: 1px solid var(--acento); }
+.land-ctas .secondary { background: transparent; color: inherit; border: 1px solid currentColor; text-decoration: none; display: inline-flex; align-items: center; }
 
-.land-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 56px 28px 40px; align-items: center; position: relative; }
-.land-hero::before { content: ''; position: absolute; inset: 0; background: url('/hero-reciclaje.jpg') center/cover no-repeat; opacity: 0.15; filter: blur(2px); z-index: 0; pointer-events: none; }
-.land-hero > * { position: relative; z-index: 1; }
-.land-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); font-weight: 600; }
-.land-hero h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 700; margin: 16px 0 14px; line-height: 1.08; letter-spacing: -0.02em; }
-.land-lead { font-size: 18px; color: var(--gris); max-width: 46ch; }
-.land-ctas { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
-.land-ctas button, .land-ctas .button { padding: 12px 20px; font-size: 15px; font-weight: 600; border-radius: 10px; }
-.land-ctas .primary { background: var(--verde); color: #fff; border-color: var(--verde); }
-.land-ctas .primary:hover { background: var(--verde-oscuro); border-color: var(--verde-oscuro); }
-.land-ctas .secondary { background: #fff; color: var(--tinta); border: 1px solid var(--borde); text-decoration: none; display: inline-flex; align-items: center; }
+/* Hero oscuro */
+.land-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; max-width: 1200px; margin: 0 auto; padding: 88px 32px 80px; align-items: center; }
+.land-hero h1 { font-size: clamp(34px, 4.6vw, 54px); font-weight: 700; margin: 14px 0 18px; line-height: 1.08; letter-spacing: -.025em; }
+.land-oscuro { background: var(--navy); color: #fff; }
+.land-oscuro .land-lead { color: #b7c6cd; }
+.land-oscuro .land-eyebrow { color: #5fd0c2; }
+.land-oscuro .land-btn-sec { color: #fff !important; border-color: rgba(255,255,255,.35); }
+.land-oscuro .land-btn-sec:hover { border-color: #fff; }
+.land-hero-vid { display: flex; justify-content: center; justify-self: center; background: var(--navy-2); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px; }
+.land-hero-vid video { height: min(520px, 64vh); width: auto; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 8px; display: block; object-fit: cover; background: #0e2531; }
+
+/* Franja de garantías */
+.land-franja { border-top: 1px solid rgba(255,255,255,.08); }
+.land-franja ul { list-style: none; margin: 0 auto; padding: 22px 32px !important; max-width: 1200px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; }
+.land-franja b { display: block; font-size: 15px; color: #fff; }
+.land-franja span { font-size: 13px; color: #9fb2bb; }
+
+/* Secciones */
+.land-sec { padding: 88px 32px; }
+.land-sec.suave { background: var(--suave); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.land-sec-in { max-width: 1200px; margin: 0 auto; }
+.land-sec h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 700; letter-spacing: -.02em; margin: 10px 0 12px; line-height: 1.15; }
+.land-sec .land-sub { color: #475862; font-size: 17px; max-width: 62ch; margin: 0 0 40px; line-height: 1.6; }
+
+.land-perfiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+.land-perfiles a { background: #fff; padding: 26px 24px; text-decoration: none; color: var(--navy); display: flex; flex-direction: column; gap: 8px; transition: background .15s; }
+.land-perfiles a:hover { background: var(--suave); }
+.land-perfiles h3 { margin: 0; font-size: 17px; font-weight: 650; }
+.land-perfiles p { margin: 0; color: #5a6b74; font-size: 14px; line-height: 1.55; flex: 1; }
+.land-perfiles .ir { color: var(--acento); font-weight: 600; font-size: 14px; }
+
+.land-pasos { list-style: none; padding: 0 !important; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 32px; counter-reset: paso; }
+.land-pasos li { border-top: 2px solid var(--navy); padding-top: 18px; }
+.land-pasos li::before { counter-increment: paso; content: '0' counter(paso); display: block; font-size: 13px; font-weight: 700; color: var(--acento); letter-spacing: .08em; margin-bottom: 10px; }
+.land-pasos b { display: block; font-size: 17px; margin-bottom: 6px; }
+.land-pasos span { color: #5a6b74; font-size: 14px; line-height: 1.55; }
+
+.land-dos { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.land-lista { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: 0; border-top: 1px solid var(--linea); }
+.land-lista li { padding: 18px 0; border-bottom: 1px solid var(--linea); display: grid; grid-template-columns: 180px 1fr; gap: 16px; }
+.land-lista b { font-size: 15px; }
+.land-lista span { color: #5a6b74; font-size: 15px; line-height: 1.55; }
+
+.land-cta-final { text-align: center; padding: 80px 32px; }
+.land-cta-final h2 { color: #fff; margin: 0 0 12px; font-size: clamp(26px, 3.2vw, 36px); letter-spacing: -.02em; }
+.land-cta-final p { color: #b7c6cd; margin: 0 auto 28px; max-width: 56ch; font-size: 17px; }
+.land-cta-final .land-ctas { justify-content: center; }
+
+/* Compatibilidad con páginas que usan las clases anteriores */
+.land-prod { padding: 72px 32px; border-top: 1px solid var(--linea); }
+.land-prod h2, .land-demo h2 { max-width: 1200px; margin: 0 auto 24px; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.02em; }
+.land-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.land-grid article { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 22px; }
+.land-grid h3 { font-size: 16px; font-weight: 650; margin: 0 0 8px; color: var(--navy); }
+.land-grid p { font-size: 14px; color: #5a6b74; line-height: 1.55; }
+.land-demo { padding: 72px 32px; max-width: 1200px; margin: 0 auto; }
+.land-demos { list-style: none; margin: 20px 0 0; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.land-demos li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; }
+.land-demos b { display: block; font-size: 14px; }
 .land-puntos { list-style: none; margin: 28px 0 0; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .land-puntos-bajo { grid-column: 1 / -1; }
-.land-puntos li { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 2px solid var(--verde); }
-.land-puntos b { font-size: 14px; color: var(--tinta); }
-.land-puntos span { font-size: 13px; color: var(--gris); }
-.land-hero-vid { background: radial-gradient(120% 120% at 100% 0%, #134e4a 0%, #0d2a2e 60%); border-radius: 18px; padding: 16px; box-shadow: 0 20px 60px rgba(13, 42, 46, 0.3); }
-.land-hero-vid { display: flex; justify-content: center; width: fit-content; justify-self: center; }
-.land-hero-vid video { height: min(560px, 70vh); width: auto; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; display: block; background: #f0f7f5; object-fit: cover; }
+.land-puntos li { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 2px solid var(--acento); }
+.land-puntos b { font-size: 14px; }
+.land-puntos span { font-size: 13px; color: #5a6b74; }
+.wpp-float { position: fixed; bottom: 22px; right: 22px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.18); z-index: 100; }
 
-.land-prod { background: var(--fondo); padding: 72px 28px; position: relative; overflow: hidden; }
-.land-prod::before { content: ''; position: absolute; inset: 0; background: url('/bg-clasificacion.jpg') center/cover no-repeat; opacity: 0.12; filter: blur(3px); z-index: 0; pointer-events: none; }
-.land-prod > * { position: relative; z-index: 1; }
-.land-prod:nth-of-type(even)::before { background-image: url('/bg-contenedores.jpg'); }
-.land-prod h2, .land-demo h2 { max-width: 1240px; margin: 0 auto 24px; font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; }
-.land-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.land-grid article { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 22px; }
-.land-grid h3 { font-size: 16px; font-weight: 650; margin-bottom: 8px; color: var(--verde-oscuro); }
-.land-grid p { font-size: 14px; color: var(--gris); line-height: 1.55; }
+.land-foot { background: var(--navy); color: #9fb2bb; display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; padding: 32px; font-size: 13px; }
+.land-foot a { color: #c9d6dc; text-decoration: none; }
+.land-foot a:hover { color: #fff; }
 
-.land-demo { padding: 72px 28px; max-width: 1240px; margin: 0 auto; position: relative; overflow: hidden; }
-.land-demo::before { content: ''; position: absolute; inset: 0; background: url('/bg-materiales.jpg') center/cover no-repeat; opacity: 0.5; filter: blur(3px); z-index: 0; pointer-events: none; }
-.land-demo > * { position: relative; z-index: 1; }
-.land-demos { list-style: none; margin: 20px 0 0; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
-.land-demos li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; }
-.land-demos b { display: block; font-size: 14px; }
-
-.land-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 28px; border-top: 1px solid var(--borde); color: var(--gris); font-size: 13px; position: relative; overflow: hidden; }
-.land-foot::before { content: ''; position: absolute; inset: 0; background: url('/hero-reciclaje.jpg') center/cover no-repeat; opacity: 0.5; filter: blur(2px); z-index: 0; pointer-events: none; }
-.land-foot > * { position: relative; z-index: 1; }
-
-@media (max-width: 880px) {
-  .land-hero { grid-template-columns: 1fr; gap: 28px; padding: 32px 20px; }
-  .land-puntos { grid-template-columns: 1fr; }
-  .land-prod, .land-demo { padding: 48px 20px; }
+@media (max-width: 960px) {
+  .land-hero { grid-template-columns: 1fr; gap: 36px; padding: 56px 20px; }
+  .land-franja ul { grid-template-columns: 1fr 1fr; padding: 20px !important; }
+  .land-perfiles { grid-template-columns: 1fr 1fr; }
+  .land-pasos { grid-template-columns: 1fr 1fr; }
+  .land-dos { grid-template-columns: 1fr; gap: 28px; }
+  .land-sec, .land-prod, .land-demo { padding: 60px 20px; }
   .land-nav a:not(.primary):not(.secondary) { display: none; }
-  .land-ctas { flex-direction: column; }
-  .land-ctas .button { text-align: center; }
 }
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .land-top { padding: 10px 16px; }
   .land-top .land-logo img { height: 32px; }
   .land-nav { gap: 8px; }
   .land-nav .primary, .land-nav .secondary { padding: 8px 12px; font-size: 13px; }
-  .land-hero { padding: 24px 16px; }
-  .land-hero h1 { font-size: 26px; }
-  .land-lead { font-size: 14px; }
-  .land-hero-vid { padding: 6px; border-radius: 10px; margin: 0 -16px; width: calc(100% + 32px); box-shadow: none; }
+  .land-hero { padding: 40px 16px 48px; }
+  .land-hero h1 { font-size: 30px; }
+  .land-lead { font-size: 16px; }
+  .land-ctas { flex-direction: column; }
+  .land-ctas > * { width: 100%; }
+  .land-perfiles, .land-pasos { grid-template-columns: 1fr; }
+  .land-franja ul { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .land-lista li { grid-template-columns: 1fr; gap: 4px; }
+  .land-sec { padding: 48px 16px; }
+  .land-hero-vid { padding: 6px; }
+  .land-hero-vid video { height: min(420px, 58vh); }
+  .land-foot { flex-direction: column; align-items: flex-start; padding: 28px 16px; }
 }
 
 /* Calculadora de huella de carbono */

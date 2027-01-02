@@ -43,6 +43,8 @@ export default function Caja() {
   if (errorCarga) return <main style={caja}><h1 style={{ fontSize: 22 }}>Caja</h1><p>{errorCarga}</p></main>;
   if (!info) return <main style={caja}><p>Cargando…</p></main>;
 
+  if (info.aporta === 'carton') return <CajaCarton token={token} info={info} alCambiar={cargar} estilo={caja} />;
+
   return (
     <main style={caja}>
       <p style={{ margin: '0 0 4px', color: '#0f766e', fontWeight: 600 }}>Gestión RSU · Caja</p>
@@ -130,5 +132,47 @@ function MiBeneficio({ token, info, alGuardar }) {
       </div>
       <p style={{ margin: 0, fontSize: 13, color: '#4b5b57' }}>Los cambios rigen para los códigos nuevos. Los que ya generó un vecino se respetan.</p>
     </form>
+  );
+}
+
+// Comercio que aporta cartón: avisa con un toque que tiene cartón para el próximo retiro.
+function CajaCarton({ token, info, alCambiar, estilo }) {
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState(null);
+  const listo = Boolean(info.cartonListo);
+  async function avisar(v) {
+    setEnviando(true); setError(null);
+    try { await llamar(`/api/public/caja/${token}/carton-listo`, { listo: v }); alCambiar(); } catch (e) { setError(e.message); } finally { setEnviando(false); }
+  }
+  const kg = (n) => Number(n).toLocaleString('es-AR', { maximumFractionDigits: 1 });
+  return (
+    <main style={estilo}>
+      <p style={{ margin: '0 0 4px', color: '#0f766e', fontWeight: 600 }}>Gestión RSU · Retiro de cartón</p>
+      <h1 style={{ margin: '0 0 16px', fontSize: 26 }}>{info.nombre}</h1>
+      {listo ? (
+        <div style={{ background: '#dcfce7', border: '2px solid #16a34a', borderRadius: 16, padding: 22, textAlign: 'center' }}>
+          <div aria-hidden="true" style={{ fontSize: 40, color: '#166534', lineHeight: 1 }}>✓</div>
+          <p style={{ margin: '8px 0 4px', fontSize: 20, fontWeight: 700, color: '#14532d' }}>Avisado: pasamos en el próximo retiro</p>
+          <p style={{ margin: '0 0 14px', color: '#166534' }}>Desde el {fecha(info.cartonListo)}</p>
+          <button type="button" disabled={enviando} onClick={() => avisar(false)} style={{ background: '#fff', color: '#334155', border: '1px solid #cbd5d1', borderRadius: 12, padding: '12px 18px', fontSize: 16 }}>Cancelar aviso</button>
+        </div>
+      ) : (
+        <button type="button" disabled={enviando} onClick={() => avisar(true)} style={{ width: '100%', background: '#0f766e', color: '#fff', border: 'none', borderRadius: 16, padding: 22, fontSize: 21, fontWeight: 700 }}>
+          {enviando ? 'Avisando…' : 'Tengo cartón listo para retirar'}
+        </button>
+      )}
+      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}</p>}
+      <p style={{ margin: '16px 0 0', fontSize: 15, color: '#334155', lineHeight: 1.5 }}>Dejalo plegado, seco y atado. Pasamos una vez por semana por los comercios que avisaron.</p>
+      {info.retiros?.length > 0 && (
+        <>
+          <h2 style={{ fontSize: 17, margin: '22px 0 6px' }}>Últimos retiros</h2>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: 15, color: '#4b5b57' }}>
+            {info.retiros.map((r, i) => <li key={i} style={{ padding: '6px 0', borderTop: '1px solid #e5efec' }}>{fecha(r.fecha)} · {kg(r.kg)} kg</li>)}
+          </ul>
+        </>
+      )}
+      <a href={`/reporte/${token}`} style={{ display: 'block', marginTop: 20, textAlign: 'center', border: '2px solid #0f766e', color: '#0f766e', borderRadius: 12, padding: 14, fontSize: 16, fontWeight: 700, textDecoration: 'none' }}>Ver mi reporte mensual</a>
+      <p style={{ marginTop: 24, fontSize: 13, color: '#4b5b57' }}>Guardá este link en el celular del comercio. No lo compartas.</p>
+    </main>
   );
 }

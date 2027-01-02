@@ -125,4 +125,33 @@ describe('entregas en puntos de acopio y pesaje que valida puntos', () => {
     expect(res.body.porMes).toHaveLength(1);
     expect(JSON.stringify(res.body)).not.toMatch(/@/);
   });
+
+  it('la Copa Ecolonias ordena los lugares por kilos por vecino, sin datos personales', async () => {
+    const res = await request(app).get('/api/public/acopio/ranking?periodo=total');
+    expect(res.status).toBe(200);
+    const club = res.body.items.find((i) => i.nombre === 'Club Echagüe');
+    expect(club).toMatchObject({ kg: 8, vecinos: 2, kgPorVecino: 4 });
+    expect(res.body.totalKg).toBe(8);
+    expect(JSON.stringify(res.body)).not.toMatch(/@|codigo/);
+  });
+
+  it('la constancia pública de un lote muestra kilos y cooperativa, y no existe para un código inventado', async () => {
+    const lotes = await request(app).get('/api/acopio/lotes?estado=pesado').set(ctx.as(NV));
+    const codigo = (lotes.body.items ?? lotes.body).find((l) => l.estado === 'pesado').codigo;
+    const res = await request(app).get(`/api/public/acopio/constancias/${codigo}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ codigo, lugar: { nombre: 'Club Echagüe' }, cooperativa: expect.any(String) });
+    expect(res.body.pesos.length).toBeGreaterThan(0);
+    expect(JSON.stringify(res.body)).not.toMatch(/@/);
+    expect((await request(app).get('/api/public/acopio/constancias/ACO-2099-999999')).status).toBe(404);
+  });
+
+  it('las corrientes especiales solo se ofrecen donde hay contenedor y no suman puntos', async () => {
+    const info = await request(app).get(`/api/vecino/punto/${punto.codigo}`).set(vecino);
+    const ids = info.body.materiales.map((m) => m.id);
+    expect(ids).toContain('plastico');
+    expect(ids).toContain('aceite'); // el test anterior le marcó contenedor de aceite
+    expect(ids).not.toContain('textil');
+    expect(info.body.materiales.find((m) => m.id === 'aceite').puntosPorKg).toBe(0);
+  });
 });
