@@ -363,11 +363,12 @@ td.mono { white-space: nowrap; }
   .land-lead { font-size: 16px; }
   .land-ctas { flex-direction: column; }
   .land-ctas > * { width: 100%; }
-  .land-perfiles, .land-pasos, .land-franja ul { grid-template-columns: 1fr; }
+  .land-perfiles, .land-pasos { grid-template-columns: 1fr; }
+  .land-franja ul { grid-template-columns: 1fr 1fr; gap: 16px; }
   .land-lista li { grid-template-columns: 1fr; gap: 4px; }
   .land-sec { padding: 48px 16px; }
-  .land-hero-vid { width: 100%; padding: 6px; }
-  .land-hero-vid video { height: auto; width: 100%; }
+  .land-hero-vid { padding: 6px; }
+  .land-hero-vid video { height: min(420px, 58vh); }
   .land-foot { flex-direction: column; align-items: flex-start; padding: 28px 16px; }
 }
 
