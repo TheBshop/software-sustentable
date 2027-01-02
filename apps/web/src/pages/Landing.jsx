@@ -10,7 +10,7 @@ const WPP_DEMO = WPP + encodeURIComponent('Hola! Quiero ver una demo de Gestión
 
 const PERFILES = [
   { t: 'Vecinos', s: 'Entregá tus reciclables en un lugar de entrega del barrio, mirá los kilos reales y canjeá beneficios.', cta: 'Empezá a reciclar', to: '/register-vecino' },
-  { t: 'Empresas y hoteles', s: 'Retiro programado de cartón y papel, y un reporte mensual con los kilos recuperados y el CO₂ evitado.', cta: 'Cotizá tu retiro', to: '/calculadora-empresa' },
+  { t: 'Empresas y hoteles', s: 'Retiro programado de cartón y papel, y un reporte mensual con los kilos recuperados y el CO₂ evitado.', cta: 'Pedí tu retiro', to: '/calculadora-empresa' },
   { t: 'Comercios', s: 'Ofrecé un beneficio a quien recicla o aportá tu cartón: nosotros lo retiramos una vez por semana.', cta: 'Sumá tu comercio', to: '/sumar-comercio' },
   { t: 'Clubes y escuelas', s: 'Sé lugar de entrega y competí en la Copa Ecolonias por los kilos recuperados por socio.', cta: 'Quiero ser lugar de entrega', href: WPP_CLUB },
   { t: 'Municipios', s: 'Datos de lo que se recupera en cada barrio y de lo que deja de ir al relleno sanitario.', cta: 'Pedí una demo', href: WPP_DEMO },
@@ -57,7 +57,7 @@ export default function Landing() {
           <Link to="/donde-va">Guía de reciclaje</Link>
           <Link to="/ecolonias">Copa Ecolonias</Link>
           <Link to="/login" className="secondary button">Entrar</Link>
-          <Link to="/calculadora-empresa" className="primary button">Cotizá tu retiro</Link>
+          <Link to="/calculadora-empresa" className="primary button">Pedí tu retiro</Link>
         </nav>
       </header>
 
@@ -123,7 +123,7 @@ export default function Landing() {
           <p>Gratis para vecinos. Para empresas y comercios, coordinamos el primer retiro sin costo de alta.</p>
           <div className="land-ctas">
             <Link to="/register-vecino" className="land-btn land-btn-acento">Crear cuenta de vecino</Link>
-            <Link to="/calculadora-empresa" className="land-btn-sec">Cotizá el retiro para tu empresa</Link>
+            <Link to="/calculadora-empresa" className="land-btn-sec">Pedí el retiro para tu empresa</Link>
           </div>
         </section>
       </div>

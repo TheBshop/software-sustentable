@@ -25,9 +25,8 @@ export default function Marco({ titulo, descripcion, children }) {
         <nav className="land-nav">
           <Link to="/donde-va">Guía de reciclaje</Link>
           <Link to="/ecolonias">Copa Ecolonias</Link>
-          <Link to="/pedir-retiro">Pedí un retiro</Link>
           <Link to="/login" className="secondary button">Entrar</Link>
-          <Link to="/calculadora-empresa" className="primary button">Cotizá tu retiro</Link>
+          <Link to="/calculadora-empresa" className="primary button">Pedí tu retiro</Link>
         </nav>
       </header>
       <main style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 20px 64px' }}>{children}</main>
