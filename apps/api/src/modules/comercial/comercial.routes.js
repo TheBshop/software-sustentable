@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 // Comercial: stock y margen, padrón de clientes y proveedores, contratos de venta,
 // convenio con el municipio e ingresos de caja.
 import { Router } from 'express';
@@ -258,7 +259,7 @@ conveniosRouter.post('/:id/obligaciones', ADMIN, async (req, res) => {
     .parse(req.body);
   const cv = await Convenio.findById(req.params.id);
   if (!cv) throw new HttpError(404, 'Convenio no encontrado');
-  const ob = { id: `o${Date.now().toString(36)}`, ...o, ...(o.auto && { tipo: 'cantidad', unidad: 't' }) };
+  const ob = { id: `o${randomBytes(5).toString("hex")}`, ...o, ...(o.auto && { tipo: 'cantidad', unidad: 't' }) };
   cv.obligaciones.push(ob);
   await cv.save();
   res.status(201).json(ob);
